@@ -1,0 +1,10 @@
+{
+  "@@locale": "en",
+  "appName": "Thriio",
+  "welcome": "Welcome to Thriio",
+  "login": "Log In",
+  "createAccount": "Create Account",
+  "browseAsGuest": "Browse as Guest",
+  "workshopBuyer": "Workshop Buyer",
+  "sellerCompany": "Seller Company"
+}
