@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../core/constants/app_constants.dart';
+import '../../../../../core/storage/onboarding_preferences.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 
@@ -37,7 +38,13 @@ class _SplashScreenState extends State<SplashScreen> {
     _navigationTimer = Timer(widget.duration, () {
       if (!mounted) return;
 
-      context.go(AppRoutes.onboarding);
+      // First launch: show onboarding.
+      // Returning user: open the marketplace directly.
+      final bool hasSeenOnboarding = OnboardingPreferences.instance.isCompleted;
+
+      context.go(
+        hasSeenOnboarding ? AppRoutes.buyerHome : AppRoutes.onboarding,
+      );
     });
   }
 

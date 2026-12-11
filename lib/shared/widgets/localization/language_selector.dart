@@ -4,7 +4,11 @@ import '../../../core/localization/app_language_controller.dart';
 import '../../../core/theme/app_colors.dart';
 
 class LanguageSelector extends StatelessWidget {
-  const LanguageSelector({super.key});
+  const LanguageSelector({super.key, this.compact = false});
+
+  /// Smaller pill for tight spaces such as the Home header: no arrow and
+  /// less padding, but still a 46px-tall touch target.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +72,10 @@ class LanguageSelector extends StatelessWidget {
             ],
 
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 10 : 14,
+                vertical: 11,
+              ),
 
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -80,7 +87,7 @@ class LanguageSelector extends StatelessWidget {
                     size: 22,
                   ),
 
-                  const SizedBox(width: 8),
+                  SizedBox(width: compact ? 5 : 8),
 
                   Text(
                     controller.languageCode.toUpperCase(),
@@ -92,13 +99,15 @@ class LanguageSelector extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(width: 4),
+                  if (!compact) ...[
+                    const SizedBox(width: 4),
 
-                  const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 20,
-                    color: AppColors.primary,
-                  ),
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 20,
+                      color: AppColors.primary,
+                    ),
+                  ],
                 ],
               ),
             ),

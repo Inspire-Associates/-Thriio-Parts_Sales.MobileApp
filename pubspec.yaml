@@ -36,4 +36,8 @@ flutter:
     - assets/logos/
     - assets/images/onboarding/
     - assets/images/welcome/
+    - assets/images/home/banners/
+    - assets/images/home/categories/
+    - assets/images/home/products/
+    - assets/images/auth/
   generate: true

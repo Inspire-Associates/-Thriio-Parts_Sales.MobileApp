@@ -1,15 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/common/auth/presentation/screens/login_screen.dart';
+import '../../features/buyer/navigation/buyer_navigation_shell.dart';
 import '../../features/common/splash/presentation/screens/splash_screen.dart';
 import '../../features/common/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/common/welcome/presentation/screens/welcome_screen.dart';
+import '../../features/marketplace/home/presentation/screens/marketplace_home_screen.dart';
 import '../../shared/widgets/feedback/app_placeholder_screen.dart';
 
 import 'app_routes.dart';
 
+final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'root',
+);
+
+/// Creates a simple route for a screen that is not built yet.
+GoRoute _placeholderRoute({
+  required String path,
+  required String name,
+  required String title,
+  required IconData icon,
+  bool showHomeButton = true,
+}) {
+  return GoRoute(
+    path: path,
+    name: name,
+    builder: (context, state) {
+      return AppPlaceholderScreen(
+        title: title,
+        icon: icon,
+        showHomeButton: showHomeButton,
+      );
+    },
+  );
+}
+
 GoRouter createAppRouter() {
   return GoRouter(
+    navigatorKey: _rootNavigatorKey,
+
     initialLocation: AppRoutes.splash,
 
     routes: [
@@ -29,6 +59,7 @@ GoRouter createAppRouter() {
         },
       ),
 
+      // Kept for now, but no longer part of the startup flow.
       GoRoute(
         path: AppRoutes.welcome,
         name: 'welcome',
@@ -37,46 +68,147 @@ GoRouter createAppRouter() {
         },
       ),
 
+      // =====================================================
+      // Buyer tabs with the bottom navigation bar
+      // =====================================================
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return BuyerNavigationShell(navigationShell: navigationShell);
+        },
+
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.buyerHome,
+                name: 'buyerHome',
+                builder: (context, state) {
+                  return const MarketplaceHomeScreen();
+                },
+              ),
+            ],
+          ),
+
+          StatefulShellBranch(
+            routes: [
+              _placeholderRoute(
+                path: AppRoutes.buyerSearch,
+                name: 'buyerSearch',
+                title: 'Search Parts',
+                icon: Icons.search_rounded,
+                showHomeButton: false,
+              ),
+            ],
+          ),
+
+          StatefulShellBranch(
+            routes: [
+              _placeholderRoute(
+                path: AppRoutes.buyerRequests,
+                name: 'buyerRequests',
+                title: 'My Part Requests',
+                icon: Icons.send_rounded,
+                showHomeButton: false,
+              ),
+            ],
+          ),
+
+          StatefulShellBranch(
+            routes: [
+              _placeholderRoute(
+                path: AppRoutes.buyerOrders,
+                name: 'buyerOrders',
+                title: 'My Orders',
+                icon: Icons.inventory_2_rounded,
+                showHomeButton: false,
+              ),
+            ],
+          ),
+
+          StatefulShellBranch(
+            routes: [
+              _placeholderRoute(
+                path: AppRoutes.buyerAccount,
+                name: 'buyerAccount',
+                title: 'My Account',
+                icon: Icons.person_rounded,
+                showHomeButton: false,
+              ),
+            ],
+          ),
+        ],
+      ),
+
+      // =====================================================
+      // Screens opened on top of the tabs (no bottom bar)
+      // =====================================================
+      _placeholderRoute(
+        path: AppRoutes.categories,
+        name: 'categories',
+        title: 'Categories',
+        icon: Icons.grid_view_rounded,
+      ),
+
+      _placeholderRoute(
+        path: AppRoutes.vehicleSelection,
+        name: 'vehicleSelection',
+        title: 'Vehicle Selection',
+        icon: Icons.directions_car_filled_rounded,
+      ),
+
+      _placeholderRoute(
+        path: AppRoutes.notifications,
+        name: 'notifications',
+        title: 'Notifications',
+        icon: Icons.notifications_rounded,
+      ),
+
+      _placeholderRoute(
+        path: AppRoutes.cart,
+        name: 'cart',
+        title: 'Shopping Cart',
+        icon: Icons.shopping_cart_rounded,
+      ),
+
+      _placeholderRoute(
+        path: AppRoutes.requestPart,
+        name: 'requestPart',
+        title: 'Request a Part',
+        icon: Icons.send_rounded,
+      ),
+
+      _placeholderRoute(
+        path: AppRoutes.partDetails,
+        name: 'partDetails',
+        title: 'Part Details',
+        icon: Icons.inventory_2_rounded,
+      ),
+
       GoRoute(
         path: AppRoutes.login,
-
         name: 'login',
-
-        builder: (context, state) {
-          return const AppPlaceholderScreen(
-            title: 'Login',
-
-            icon: Icons.login_rounded,
-          );
-        },
+        builder: (context, state) => const LoginScreen(),
       ),
 
-      GoRoute(
+      _placeholderRoute(
         path: AppRoutes.register,
-
         name: 'register',
-
-        builder: (context, state) {
-          return const AppPlaceholderScreen(
-            title: 'Create an Account',
-
-            icon: Icons.person_add_alt_1_rounded,
-          );
-        },
+        title: 'Create an Account',
+        icon: Icons.person_add_alt_1_rounded,
       ),
 
-      GoRoute(
-        path: AppRoutes.buyerHome,
+      _placeholderRoute(
+        path: AppRoutes.workshopRegister,
+        name: 'workshopRegister',
+        title: 'Register Your Workshop',
+        icon: Icons.home_repair_service_rounded,
+      ),
 
-        name: 'buyerHome',
-
-        builder: (context, state) {
-          return const AppPlaceholderScreen(
-            title: 'Browse Automotive Parts',
-
-            icon: Icons.shopping_bag_outlined,
-          );
-        },
+      _placeholderRoute(
+        path: AppRoutes.sellerRegister,
+        name: 'sellerRegister',
+        title: 'Become a Seller',
+        icon: Icons.storefront_rounded,
       ),
     ],
 
@@ -96,9 +228,9 @@ GoRouter createAppRouter() {
 
               ElevatedButton(
                 onPressed: () {
-                  context.go(AppRoutes.splash);
+                  context.go(AppRoutes.buyerHome);
                 },
-                child: const Text('Restart'),
+                child: const Text('Go to Home'),
               ),
             ],
           ),

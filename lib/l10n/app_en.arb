@@ -6,5 +6,131 @@
   "createAccount": "Create Account",
   "browseAsGuest": "Browse as Guest",
   "workshopBuyer": "Workshop Buyer",
-  "sellerCompany": "Seller Company"
+  "sellerCompany": "Seller Company",
+  "navHome": "Home",
+  "navSearch": "Search",
+  "navRequests": "Requests",
+  "navOrders": "Orders",
+  "navAccount": "Account",
+  "profile": "Profile",
+  "menu": "Menu",
+  "notifications": "Notifications",
+  "cart": "Cart",
+  "cartWithCount": "Cart, {count} items",
+  "@cartWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBannerTaglineLine1": "Right Parts.",
+  "homeBannerTaglineLine2": "Smarter",
+  "homeBannerTaglineLine3": "Connections.",
+  "homeBannerVerifiedSellers": "Verified Sellers",
+  "homeBannerFastDelivery": "Fast Delivery",
+  "homeBannerQualityParts": "Quality Parts",
+  "homeBannerFitTitle": "Parts that fit your car",
+  "homeBannerFitSubtitle": "Select your vehicle and see only compatible parts.",
+  "homeBannerSellTitle": "Sell parts with AI",
+  "homeBannerSellSubtitle": "Take a photo. We identify the part and suggest a price.",
+  "homeBannerSlideLabel": "Slide {current} of {total}",
+  "@homeBannerSlideLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSearchHint": "Search parts or OEM number",
+  "homeSearchByPhoto": "Search by photo",
+  "homeSelectVehicleTitle": "Select Your Vehicle",
+  "homeSelectVehicleSubtitle": "Choose make, model, year and engine",
+  "homeShopByCategory": "Shop by Category",
+  "homeViewAll": "View All",
+  "categoryEngineParts": "Engine Parts",
+  "categoryElectrical": "Electrical",
+  "categorySuspension": "Suspension",
+  "categoryBodyParts": "Body Parts",
+  "categoryLighting": "Lighting",
+  "categoryFilters": "Filters",
+  "categoryBeltsDrive": "Belts & Drive",
+  "categoryMore": "More Categories",
+  "homeFeaturedParts": "Featured Parts",
+  "partVerifiedSeller": "Verified Seller",
+  "partConditionNew": "New",
+  "partConditionUsed": "Used",
+  "partAddToCart": "Add to cart",
+  "partAddedToCart": "{name} added to cart",
+  "@partAddedToCart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partAddToFavourites": "Add to favourites",
+  "partRemoveFromFavourites": "Remove from favourites",
+  "homeRequestPartTitle": "Request a Part",
+  "homeRequestPartSubtitle": "Can't find what you need? Send a request to multiple sellers.",
+  "homeCreateRequest": "Create Request",
+  "drawerLoginTitle": "Log in or create an account",
+  "drawerLoginSubtitle": "Buy and sell car parts, track orders, save vehicles.",
+  "drawerLanguage": "Language",
+  "drawerForBusinesses": "For businesses",
+  "drawerRegisterWorkshop": "Register your workshop",
+  "drawerRegisterWorkshopSubtitle": "Buy parts for your workshop",
+  "drawerBecomeSeller": "Sell automotive parts",
+  "drawerBecomeSellerSubtitle": "Open a verified seller account",
+  "accountTypeTitle": "Create an account",
+  "accountTypeSubtitle": "Choose the account that fits your business",
+  "back": "Back",
+  "loginWelcomeBack": "Welcome Back",
+  "emailLabel": "Email",
+  "emailHint": "Enter your email address",
+  "orContinueWith": "Or continue with",
+  "emailRequired": "Enter your email address",
+  "emailInvalid": "Enter a valid email address",
+  "loginSubtitle": "Log in with your email. No password needed.",
+  "loginContinue": "Continue",
+  "loginEmailHelp": "We'll email you a 6-digit code.",
+  "codeTitle": "Check your email",
+  "codeSubtitle": "Enter the 6-digit code we sent to {email}",
+  "@codeSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "codeFieldLabel": "6-digit code",
+  "codeVerify": "Verify and Log In",
+  "codeResend": "Resend code",
+  "codeResendIn": "Resend code in {seconds}s",
+  "@codeResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeResent": "A new code is on its way.",
+  "codeChangeEmail": "Change email",
+  "codeRequired": "Enter the 6-digit code",
+  "codeInvalid": "That code isn't right. Please check the email and try again.",
+  "codeExpired": "This code has expired. Tap Resend code to get a new one.",
+  "codeTooManyAttempts": "Too many tries. Please wait a few minutes and try again.",
+  "authNetworkError": "No connection. Check your internet and try again.",
+  "loginSuccess": "You're logged in.",
+  "socialComingSoon": "{provider} sign-in is coming soon.",
+  "@socialComingSoon": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  }
 }

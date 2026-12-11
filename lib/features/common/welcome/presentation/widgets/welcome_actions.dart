@@ -22,9 +22,11 @@ class WelcomeActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
+
       children: [
         // ==========================================
-        // Login
+        // Login Button
         // ==========================================
 
         AppPrimaryButton(
@@ -34,34 +36,35 @@ class WelcomeActions extends StatelessWidget {
 
           width: double.infinity,
 
-          height: 56,
+          height: 54,
 
           onPressed: onLogin,
         ),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
 
         // ==========================================
-        // Create Account
+        // Registration Button
         // ==========================================
         AppSecondaryButton(
           text: isFrench ? 'Créer un compte' : 'Create an Account',
 
           icon: Icons.person_add_alt_1_rounded,
 
-          height: 56,
+          height: 54,
 
           onPressed: onRegister,
         ),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
 
         // ==========================================
-        // Browse as Guest
+        // Browse as Guest Button
         // ==========================================
         SizedBox(
           width: double.infinity,
-          height: 56,
+
+          height: 54,
 
           child: TextButton(
             onPressed: onBrowseGuest,
@@ -85,10 +88,10 @@ class WelcomeActions extends StatelessWidget {
                 const Icon(
                   Icons.explore_outlined,
                   color: AppColors.primary,
-                  size: 25,
+                  size: 24,
                 ),
 
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
 
                 Flexible(
                   child: Text(
@@ -104,12 +107,12 @@ class WelcomeActions extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
 
                 const Icon(
                   Icons.arrow_forward_rounded,
                   color: AppColors.primary,
-                  size: 23,
+                  size: 22,
                 ),
               ],
             ),

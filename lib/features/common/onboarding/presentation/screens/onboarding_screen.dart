@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../core/constants/app_assets.dart';
+import '../../../../../core/storage/onboarding_preferences.dart';
 import '../../../../../core/theme/app_colors.dart';
 
 import 'identify_parts_screen.dart';
@@ -89,15 +90,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _completeOnboarding();
   }
 
-  void _completeOnboarding() {
+  Future<void> _completeOnboarding() async {
     if (_isCompleting || !mounted) {
       return;
     }
 
     _isCompleting = true;
 
-    // Replace onboarding with the Welcome Screen.
-    context.go(AppRoutes.welcome);
+    // Remember that onboarding was seen so it only shows on first launch.
+    await OnboardingPreferences.instance.markCompleted();
+
+    if (!mounted) return;
+
+    // Open the marketplace directly. Login is only asked for
+    // when the user needs it (checkout, orders, selling).
+    context.go(AppRoutes.buyerHome);
   }
 
   void _onPageChanged(int index) {

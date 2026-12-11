@@ -11,10 +11,14 @@ class AppPlaceholderScreen extends StatelessWidget {
     super.key,
     required this.title,
     required this.icon,
+    this.showHomeButton = true,
   });
 
   final String title;
   final IconData icon;
+
+  /// Hidden on bottom-navigation tabs, where Home is already one tap away.
+  final bool showHomeButton;
 
   @override
   Widget build(BuildContext context) {
@@ -74,17 +78,19 @@ class AppPlaceholderScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 30),
+                if (showHomeButton) ...[
+                  const SizedBox(height: 30),
 
-                AppPrimaryButton(
-                  text: 'Back to Welcome',
+                  AppPrimaryButton(
+                    text: 'Back to Home',
 
-                  width: double.infinity,
+                    width: double.infinity,
 
-                  onPressed: () {
-                    context.go(AppRoutes.welcome);
-                  },
-                ),
+                    onPressed: () {
+                      context.go(AppRoutes.buyerHome);
+                    },
+                  ),
+                ],
               ],
             ),
           ),
