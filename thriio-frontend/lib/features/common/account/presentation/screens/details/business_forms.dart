@@ -1,0 +1,463 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_typography.dart';
+import '../../../../../../l10n/app_localizations.dart';
+import '../../../../../../shared/widgets/buttons/app_primary_button.dart';
+import '../../../../auth/domain/entities/account_details.dart';
+import '../../../../auth/domain/entities/workshop_registration.dart';
+import '../../../../auth/domain/repositories/auth_repository.dart';
+import '../../../../auth/presentation/providers/auth_repository_provider.dart';
+import '../../../../auth/presentation/widgets/auth_ui.dart';
+import '../../../../registration/presentation/providers/postal_code_provider.dart';
+import '../../../../registration/presentation/widgets/address_fields.dart';
+import '../../../application/account_controller.dart';
+import 'account_detail_scaffold.dart';
+
+/// Loads the workshop and shows [builder], or a note if there is none.
+class _WorkshopLoader extends StatelessWidget {
+  const _WorkshopLoader({required this.title, required this.builder});
+
+  final String title;
+  final Widget Function(WorkshopDetails workshop) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return AccountDetailsLoader(
+      title: title,
+      builder: (details) {
+        final workshop = details.workshop;
+        return [
+          workshop == null
+              ? Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Text(
+                    l10n.accountNoWorkshop,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.body,
+                  ),
+                )
+              : builder(workshop),
+        ];
+      },
+    );
+  }
+}
+
+/// Saves [update], reloads the account and goes back, with a message either
+/// way. Returns when the request has finished.
+Future<void> _saveWorkshop(
+  BuildContext context,
+  WidgetRef ref,
+  WorkshopUpdate update,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final navigator = Navigator.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
+
+  try {
+    await ref.read(authRepositoryProvider).updateWorkshop(update);
+    container.invalidate(accountDetailsProvider);
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.accountChangesSaved),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.primary,
+      ),
+    );
+    if (context.mounted) navigator.pop();
+  } on AuthFailure catch (failure) {
+    if (context.mounted) {
+      showAuthSnackBar(context, authFailureMessage(l10n, failure));
+    }
+  }
+}
+
+// ==========================================
+// Workshop information
+// ==========================================
+
+class WorkshopInformationScreen extends StatelessWidget {
+  const WorkshopInformationScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return _WorkshopLoader(
+      title: AppLocalizations.of(context).accountWorkshopInfo,
+      builder: (workshop) => _WorkshopInformationForm(workshop),
+    );
+  }
+}
+
+class _WorkshopInformationForm extends ConsumerStatefulWidget {
+  const _WorkshopInformationForm(this.workshop);
+
+  final WorkshopDetails workshop;
+
+  @override
+  ConsumerState<_WorkshopInformationForm> createState() =>
+      _WorkshopInformationFormState();
+}
+
+class _WorkshopInformationFormState
+    extends ConsumerState<_WorkshopInformationForm> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.workshop.name);
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
+
+    setState(() => _saving = true);
+    await _saveWorkshop(context, ref, WorkshopUpdate(name: _name.text.trim()));
+    if (mounted) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final code = widget.workshop.country;
+    final country = SupportedCountry.values
+        .where((c) => c.isoCode == code)
+        .firstOrNull;
+
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextFormField(
+            controller: _name,
+            enabled: !_saving,
+            maxLength: 160,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l10n.accountWorkshopName,
+              counterText: '',
+              prefixIcon: const Icon(
+                Icons.storefront_outlined,
+                color: AppColors.darkTeal,
+              ),
+            ),
+            validator: (value) =>
+                (value?.trim() ?? '').isEmpty ? l10n.fieldRequired : null,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            initialValue: country == null ? code : countryName(l10n, country),
+            enabled: false,
+            decoration: InputDecoration(
+              labelText: l10n.countryLabel,
+              helperText: l10n.accountCountryLocked,
+              helperMaxLines: 3,
+              prefixIcon: const Icon(
+                Icons.public_rounded,
+                color: AppColors.darkTeal,
+              ),
+            ),
+          ),
+          const SizedBox(height: 28),
+          AppPrimaryButton(
+            text: l10n.accountSaveChanges,
+            width: double.infinity,
+            height: 50,
+            isLoading: _saving,
+            onPressed: _save,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==========================================
+// Business registration & VAT
+// ==========================================
+
+class BusinessRegistrationScreen extends StatelessWidget {
+  const BusinessRegistrationScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return _WorkshopLoader(
+      title: AppLocalizations.of(context).accountRegistrationVat,
+      builder: (workshop) => _RegistrationForm(workshop),
+    );
+  }
+}
+
+class _RegistrationForm extends ConsumerStatefulWidget {
+  const _RegistrationForm(this.workshop);
+
+  final WorkshopDetails workshop;
+
+  @override
+  ConsumerState<_RegistrationForm> createState() => _RegistrationFormState();
+}
+
+class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
+  final _formKey = GlobalKey<FormState>();
+  late final _number = TextEditingController(
+    text: widget.workshop.companyNumber,
+  );
+  late final _vat = TextEditingController(text: widget.workshop.vatNumber);
+  bool _saving = false;
+
+  bool get _isFrance => widget.workshop.country == SupportedCountry.fr.isoCode;
+
+  @override
+  void dispose() {
+    _number.dispose();
+    _vat.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
+
+    setState(() => _saving = true);
+    await _saveWorkshop(
+      context,
+      ref,
+      WorkshopUpdate(
+        companyNumber: _number.text.replaceAll(' ', ''),
+        vatNumber: _vat.text.replaceAll(' ', '').toUpperCase(),
+      ),
+    );
+    if (mounted) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextFormField(
+            controller: _number,
+            enabled: !_saving,
+            keyboardType: _isFrance ? TextInputType.number : TextInputType.text,
+            decoration: InputDecoration(
+              labelText: _isFrance ? l10n.siretLabel : l10n.companyNumberLabel,
+              errorMaxLines: 3,
+              prefixIcon: const Icon(
+                Icons.badge_outlined,
+                color: AppColors.darkTeal,
+              ),
+            ),
+            validator: (value) {
+              final text = (value ?? '').replaceAll(' ', '');
+              if (text.isEmpty) return l10n.fieldRequired;
+              if (_isFrance && !RegExp(r'^\d{14}$').hasMatch(text)) {
+                return l10n.siretInvalid;
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _vat,
+            enabled: !_saving,
+            maxLength: 20,
+            textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(
+              labelText: l10n.vatLabel,
+              counterText: '',
+              prefixIcon: const Icon(
+                Icons.receipt_long_outlined,
+                color: AppColors.darkTeal,
+              ),
+            ),
+          ),
+          const SizedBox(height: 28),
+          AppPrimaryButton(
+            text: l10n.accountSaveChanges,
+            width: double.infinity,
+            height: 50,
+            isLoading: _saving,
+            onPressed: _save,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==========================================
+// Billing & delivery addresses
+// ==========================================
+
+class AddressManagementScreen extends StatelessWidget {
+  const AddressManagementScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return _WorkshopLoader(
+      title: AppLocalizations.of(context).accountBillingDelivery,
+      builder: (workshop) => _AddressesForm(workshop),
+    );
+  }
+}
+
+class _AddressesForm extends ConsumerStatefulWidget {
+  const _AddressesForm(this.workshop);
+
+  final WorkshopDetails workshop;
+
+  @override
+  ConsumerState<_AddressesForm> createState() => _AddressesFormState();
+}
+
+class _AddressesFormState extends ConsumerState<_AddressesForm> {
+  final _formKey = GlobalKey<FormState>();
+  late final _billing = _controllers(widget.workshop.billingAddress);
+  late final _delivery = _controllers(widget.workshop.deliveryAddress);
+  late bool _same = _equal(
+    widget.workshop.billingAddress,
+    widget.workshop.deliveryAddress,
+  );
+  bool _saving = false;
+
+  static AddressFormControllers _controllers(AddressDetails address) {
+    final controllers = AddressFormControllers(
+      country: SupportedCountry.values.firstWhere(
+        (c) => c.isoCode == address.country,
+        orElse: () => SupportedCountry.fr,
+      ),
+    );
+    controllers.line1.text = address.line1;
+    controllers.line2.text = address.line2 ?? '';
+    controllers.postalCode.text = address.postalCode;
+    controllers.city.text = address.city;
+    return controllers;
+  }
+
+  static bool _equal(AddressDetails a, AddressDetails b) =>
+      a.line1 == b.line1 &&
+      (a.line2 ?? '') == (b.line2 ?? '') &&
+      a.postalCode == b.postalCode &&
+      a.city == b.city &&
+      a.country == b.country;
+
+  static AddressDetails _details(AddressFormControllers controllers) {
+    final address = controllers.toAddress();
+    return AddressDetails(
+      line1: address.line1,
+      line2: address.line2,
+      postalCode: address.postalCode,
+      city: address.city,
+      country: address.country.isoCode,
+    );
+  }
+
+  @override
+  void dispose() {
+    _billing.dispose();
+    _delivery.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+
+    try {
+      // The postal-code check needs the bundled lists.
+      await ref.read(postalCodeDirectoryProvider.future);
+      if (!mounted) return;
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || !(_formKey.currentState?.validate() ?? false)) return;
+
+      final billing = _details(_billing);
+      await _saveWorkshop(
+        context,
+        ref,
+        WorkshopUpdate(
+          billingAddress: billing,
+          deliveryAddress: _same ? billing : _details(_delivery),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final postalCodes = ref.watch(postalCodeDirectoryProvider).value;
+
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DetailCard(
+            title: l10n.accountBillingAddress,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: AddressFields(
+                  controllers: _billing,
+                  postalCodes: postalCodes,
+                  enabled: !_saving,
+                  onCountryChanged: (country) =>
+                      setState(() => _billing.country = country),
+                ),
+              ),
+            ],
+          ),
+          DetailCard(
+            title: l10n.accountDeliveryAddress,
+            children: [
+              SwitchListTile(
+                value: _same,
+                onChanged: _saving
+                    ? null
+                    : (value) => setState(() => _same = value),
+                activeTrackColor: AppColors.darkTeal,
+                title: Text(
+                  l10n.deliverySameAsBilling,
+                  style: AppTypography.navigation,
+                ),
+              ),
+              if (!_same)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: AddressFields(
+                    controllers: _delivery,
+                    postalCodes: postalCodes,
+                    enabled: !_saving,
+                    onCountryChanged: (country) =>
+                        setState(() => _delivery.country = country),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          AppPrimaryButton(
+            text: l10n.accountSaveChanges,
+            width: double.infinity,
+            height: 50,
+            isLoading: _saving,
+            onPressed: _save,
+          ),
+        ],
+      ),
+    );
+  }
+}
