@@ -1,0 +1,3374 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fr'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Thriio'**
+  String get appName;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Thriio'**
+  String get welcome;
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Log In'**
+  String get login;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get createAccount;
+
+  /// No description provided for @browseAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse as Guest'**
+  String get browseAsGuest;
+
+  /// No description provided for @workshopBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop Buyer'**
+  String get workshopBuyer;
+
+  /// No description provided for @sellerCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller Company'**
+  String get sellerCompany;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get navSearch;
+
+  /// No description provided for @navRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get navRequests;
+
+  /// No description provided for @navOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get navOrders;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccount;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menu;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @cart.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get cart;
+
+  /// No description provided for @cartWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cart, 1 item} other{Cart, {count} items}}'**
+  String cartWithCount(int count);
+
+  /// No description provided for @homeBannerTaglineLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Right Parts.'**
+  String get homeBannerTaglineLine1;
+
+  /// No description provided for @homeBannerTaglineLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Smarter'**
+  String get homeBannerTaglineLine2;
+
+  /// No description provided for @homeBannerTaglineLine3.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections.'**
+  String get homeBannerTaglineLine3;
+
+  /// No description provided for @homeBannerVerifiedSellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified Sellers'**
+  String get homeBannerVerifiedSellers;
+
+  /// No description provided for @homeBannerFastDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast Delivery'**
+  String get homeBannerFastDelivery;
+
+  /// No description provided for @homeBannerQualityParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality Parts'**
+  String get homeBannerQualityParts;
+
+  /// No description provided for @homeBannerFitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts that fit your car'**
+  String get homeBannerFitTitle;
+
+  /// No description provided for @homeBannerFitSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your vehicle and see only compatible parts.'**
+  String get homeBannerFitSubtitle;
+
+  /// No description provided for @homeBannerSellTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell parts with AI'**
+  String get homeBannerSellTitle;
+
+  /// No description provided for @homeBannerSellSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo. We identify the part and suggest a price.'**
+  String get homeBannerSellSubtitle;
+
+  /// No description provided for @homeBannerSlideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide {current} of {total}'**
+  String homeBannerSlideLabel(int current, int total);
+
+  /// No description provided for @homeSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search parts or OEM number'**
+  String get homeSearchHint;
+
+  /// No description provided for @homeSearchByPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by photo'**
+  String get homeSearchByPhoto;
+
+  /// No description provided for @homeSelectVehicleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Your Vehicle'**
+  String get homeSelectVehicleTitle;
+
+  /// No description provided for @homeSelectVehicleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose make, model, year and engine'**
+  String get homeSelectVehicleSubtitle;
+
+  /// No description provided for @homeShopByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop by Category'**
+  String get homeShopByCategory;
+
+  /// No description provided for @homeViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get homeViewAll;
+
+  /// No description provided for @categoryEngineParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine Parts'**
+  String get categoryEngineParts;
+
+  /// No description provided for @categoryElectrical.
+  ///
+  /// In en, this message translates to:
+  /// **'Electrical'**
+  String get categoryElectrical;
+
+  /// No description provided for @categorySuspension.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspension'**
+  String get categorySuspension;
+
+  /// No description provided for @categoryBodyParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Body Parts'**
+  String get categoryBodyParts;
+
+  /// No description provided for @categoryLighting.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighting'**
+  String get categoryLighting;
+
+  /// No description provided for @categoryFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get categoryFilters;
+
+  /// No description provided for @categoryBeltsDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Belts & Drive'**
+  String get categoryBeltsDrive;
+
+  /// No description provided for @categoryMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More Categories'**
+  String get categoryMore;
+
+  /// No description provided for @homeFeaturedParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured Parts'**
+  String get homeFeaturedParts;
+
+  /// No description provided for @partVerifiedSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified Seller'**
+  String get partVerifiedSeller;
+
+  /// No description provided for @partConditionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get partConditionNew;
+
+  /// No description provided for @partConditionUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get partConditionUsed;
+
+  /// No description provided for @partAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to cart'**
+  String get partAddToCart;
+
+  /// No description provided for @partAddedToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added to cart'**
+  String partAddedToCart(String name);
+
+  /// No description provided for @partAddToFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get partAddToFavourites;
+
+  /// No description provided for @partRemoveFromFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get partRemoveFromFavourites;
+
+  /// No description provided for @homeRequestPartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a Part'**
+  String get homeRequestPartTitle;
+
+  /// No description provided for @homeRequestPartSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find what you need? Send a request to multiple sellers.'**
+  String get homeRequestPartSubtitle;
+
+  /// No description provided for @homeCreateRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Request'**
+  String get homeCreateRequest;
+
+  /// No description provided for @drawerLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in or create an account'**
+  String get drawerLoginTitle;
+
+  /// No description provided for @drawerLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell car parts, track orders, save vehicles.'**
+  String get drawerLoginSubtitle;
+
+  /// No description provided for @drawerLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get drawerLanguage;
+
+  /// No description provided for @drawerForBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'For businesses'**
+  String get drawerForBusinesses;
+
+  /// No description provided for @drawerRegisterWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Register your workshop'**
+  String get drawerRegisterWorkshop;
+
+  /// No description provided for @drawerRegisterWorkshopSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy parts for your workshop'**
+  String get drawerRegisterWorkshopSubtitle;
+
+  /// No description provided for @drawerBecomeSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell automotive parts'**
+  String get drawerBecomeSeller;
+
+  /// No description provided for @drawerBecomeSellerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a verified seller account'**
+  String get drawerBecomeSellerSubtitle;
+
+  /// No description provided for @accountTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get accountTypeTitle;
+
+  /// No description provided for @accountTypeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the account that fits your business'**
+  String get accountTypeSubtitle;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @loginWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome Back'**
+  String get loginWelcomeBack;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address'**
+  String get emailHint;
+
+  /// No description provided for @orContinueWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Or continue with'**
+  String get orContinueWith;
+
+  /// No description provided for @emailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address'**
+  String get emailRequired;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get emailInvalid;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with your email, then your password or a code.'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get loginContinue;
+
+  /// No description provided for @loginEmailHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'If you\'ve created a password we\'ll ask for it; otherwise we\'ll email you a 4-digit code.'**
+  String get loginEmailHelp;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Your Email'**
+  String get codeTitle;
+
+  /// No description provided for @codeFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'4-digit code'**
+  String get codeFieldLabel;
+
+  /// No description provided for @codeVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Email'**
+  String get codeVerify;
+
+  /// No description provided for @codeResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Code'**
+  String get codeResend;
+
+  /// No description provided for @codeResent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code is on its way.'**
+  String get codeResent;
+
+  /// No description provided for @codeChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Email Address'**
+  String get codeChangeEmail;
+
+  /// No description provided for @codeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 4-digit code'**
+  String get codeRequired;
+
+  /// No description provided for @codeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t right. Please check the email and try again.'**
+  String get codeInvalid;
+
+  /// No description provided for @codeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Tap Resend code to get a new one.'**
+  String get codeExpired;
+
+  /// No description provided for @codeTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Please wait a few minutes and try again.'**
+  String get codeTooManyAttempts;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get authNetworkError;
+
+  /// No description provided for @loginSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re logged in.'**
+  String get loginSuccess;
+
+  /// No description provided for @socialComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} sign-in is coming soon.'**
+  String socialComingSoon(String provider);
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve sent a 4-digit verification code to'**
+  String get codeSentTo;
+
+  /// No description provided for @codeDidntReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t receive the code?'**
+  String get codeDidntReceive;
+
+  /// No description provided for @registerWorkshopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Your Workshop'**
+  String get registerWorkshopTitle;
+
+  /// No description provided for @registerWorkshopSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy parts for your workshop and keep every invoice in one place.'**
+  String get registerWorkshopSubtitle;
+
+  /// No description provided for @registerQuickSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up faster with'**
+  String get registerQuickSignUp;
+
+  /// No description provided for @registerOrFillDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Or enter your details'**
+  String get registerOrFillDetails;
+
+  /// No description provided for @registerSectionWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop details'**
+  String get registerSectionWorkshop;
+
+  /// No description provided for @registerSectionContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact person'**
+  String get registerSectionContact;
+
+  /// No description provided for @registerSectionBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing address'**
+  String get registerSectionBilling;
+
+  /// No description provided for @registerSectionDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get registerSectionDelivery;
+
+  /// No description provided for @workshopNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop name'**
+  String get workshopNameLabel;
+
+  /// No description provided for @workshopNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Garage Dupont'**
+  String get workshopNameHint;
+
+  /// No description provided for @siretLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SIRET number'**
+  String get siretLabel;
+
+  /// No description provided for @siretHint.
+  ///
+  /// In en, this message translates to:
+  /// **'14 digits'**
+  String get siretHint;
+
+  /// No description provided for @siretInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 14-digit SIRET number'**
+  String get siretInvalid;
+
+  /// No description provided for @companyNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Company registration number'**
+  String get companyNumberLabel;
+
+  /// No description provided for @companyNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As shown on your registration'**
+  String get companyNumberHint;
+
+  /// No description provided for @vatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT number'**
+  String get vatLabel;
+
+  /// No description provided for @vatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. FR44732829320'**
+  String get vatHint;
+
+  /// No description provided for @fullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullNameLabel;
+
+  /// No description provided for @fullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name'**
+  String get fullNameHint;
+
+  /// No description provided for @emailAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailAddressLabel;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneLabel;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. +33 6 12 34 56 78'**
+  String get phoneHint;
+
+  /// No description provided for @phoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get phoneInvalid;
+
+  /// No description provided for @countryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Country / Region'**
+  String get countryLabel;
+
+  /// No description provided for @addressLine1Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Street address'**
+  String get addressLine1Label;
+
+  /// No description provided for @addressLine1Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start typing the street, e.g. Rue de la Paix'**
+  String get addressLine1Hint;
+
+  /// No description provided for @addressLine2Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Apartment, unit, etc. (optional)'**
+  String get addressLine2Label;
+
+  /// No description provided for @addressLine2Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Building, floor, unit'**
+  String get addressLine2Hint;
+
+  /// No description provided for @postalCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get postalCodeLabel;
+
+  /// No description provided for @postalCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 75001'**
+  String get postalCodeHint;
+
+  /// No description provided for @postalCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid postal code'**
+  String get postalCodeInvalid;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get cityLabel;
+
+  /// No description provided for @cityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Paris'**
+  String get cityHint;
+
+  /// No description provided for @deliverySameAsBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as billing address'**
+  String get deliverySameAsBilling;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get fieldRequired;
+
+  /// No description provided for @termsAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the Terms of Service and Privacy Policy'**
+  String get termsAgreement;
+
+  /// No description provided for @termsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the terms to continue'**
+  String get termsRequired;
+
+  /// No description provided for @registerCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get registerCreateAccount;
+
+  /// No description provided for @registerEmailHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll email you a code to verify this address.'**
+  String get registerEmailHelp;
+
+  /// No description provided for @registerFixErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the highlighted fields.'**
+  String get registerFixErrors;
+
+  /// No description provided for @emailAlreadyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered. Log in instead, or use a different email.'**
+  String get emailAlreadyUsed;
+
+  /// No description provided for @registerSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop account created. Welcome to Thriio!'**
+  String get registerSuccess;
+
+  /// No description provided for @socialFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Details added from {provider}. Please complete the rest.'**
+  String socialFilled(String provider);
+
+  /// No description provided for @registerHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get registerHaveAccount;
+
+  /// No description provided for @countryFrance.
+  ///
+  /// In en, this message translates to:
+  /// **'France'**
+  String get countryFrance;
+
+  /// No description provided for @countryBelgium.
+  ///
+  /// In en, this message translates to:
+  /// **'Belgium'**
+  String get countryBelgium;
+
+  /// No description provided for @countryLuxembourg.
+  ///
+  /// In en, this message translates to:
+  /// **'Luxembourg'**
+  String get countryLuxembourg;
+
+  /// No description provided for @countrySwitzerland.
+  ///
+  /// In en, this message translates to:
+  /// **'Switzerland'**
+  String get countrySwitzerland;
+
+  /// No description provided for @countryMonaco.
+  ///
+  /// In en, this message translates to:
+  /// **'Monaco'**
+  String get countryMonaco;
+
+  /// No description provided for @registerStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String registerStepOf(int current, int total);
+
+  /// No description provided for @registerNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get registerNext;
+
+  /// No description provided for @registerPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get registerPrevious;
+
+  /// No description provided for @registerStepAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get registerStepAccount;
+
+  /// No description provided for @registerStepWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop'**
+  String get registerStepWorkshop;
+
+  /// No description provided for @registerStepAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses'**
+  String get registerStepAddress;
+
+  /// No description provided for @registerStepAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get registerStepAccountTitle;
+
+  /// No description provided for @registerStepWorkshopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop details'**
+  String get registerStepWorkshopTitle;
+
+  /// No description provided for @registerStepWorkshopSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about your business.'**
+  String get registerStepWorkshopSubtitle;
+
+  /// No description provided for @registerStepAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses'**
+  String get registerStepAddressTitle;
+
+  /// No description provided for @registerStepAddressSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should we send invoices and parts?'**
+  String get registerStepAddressSubtitle;
+
+  /// No description provided for @registerStepVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get registerStepVerify;
+
+  /// No description provided for @registerEmailVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified. Now tell us about your workshop.'**
+  String get registerEmailVerified;
+
+  /// No description provided for @registerAccountExistsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an account'**
+  String get registerAccountExistsTitle;
+
+  /// No description provided for @registerAccountExistsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is linked to an existing Thriio account. Log in to it, or use a different email to register your workshop.'**
+  String get registerAccountExistsBody;
+
+  /// No description provided for @registerUseAnotherEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another email'**
+  String get registerUseAnotherEmail;
+
+  /// No description provided for @postalCodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This postal code doesn\'t exist in the selected country'**
+  String get postalCodeNotFound;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logout;
+
+  /// No description provided for @logoutCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get logoutCancel;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need to log in again to use your account.'**
+  String get logoutConfirmBody;
+
+  /// No description provided for @logoutSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re logged out.'**
+  String get logoutSuccess;
+
+  /// No description provided for @companyNumberAlreadyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'A workshop with this SIRET / company number is already registered. Check the number, or log in to the existing account.'**
+  String get companyNumberAlreadyUsed;
+
+  /// No description provided for @accountWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Thriio'**
+  String get accountWelcomeTitle;
+
+  /// No description provided for @accountWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to manage your orders, save your vehicles and get a personalised experience.'**
+  String get accountWelcomeSubtitle;
+
+  /// No description provided for @accountSignInRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in / Register'**
+  String get accountSignInRegister;
+
+  /// No description provided for @accountNewToThriio.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Thriio? Create an account'**
+  String get accountNewToThriio;
+
+  /// No description provided for @accountMyOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'My orders'**
+  String get accountMyOrders;
+
+  /// No description provided for @accountWorkshopOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop orders'**
+  String get accountWorkshopOrders;
+
+  /// No description provided for @accountToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get accountToPay;
+
+  /// No description provided for @accountToShip.
+  ///
+  /// In en, this message translates to:
+  /// **'To ship'**
+  String get accountToShip;
+
+  /// No description provided for @accountShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipped'**
+  String get accountShipped;
+
+  /// No description provided for @accountToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'To review'**
+  String get accountToReview;
+
+  /// No description provided for @accountReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get accountReturns;
+
+  /// No description provided for @accountMyActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'My activity'**
+  String get accountMyActivity;
+
+  /// No description provided for @accountPurchasing.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchasing'**
+  String get accountPurchasing;
+
+  /// No description provided for @accountPartRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Part requests'**
+  String get accountPartRequests;
+
+  /// No description provided for @accountSavedParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved parts'**
+  String get accountSavedParts;
+
+  /// No description provided for @accountMyVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'My vehicles'**
+  String get accountMyVehicles;
+
+  /// No description provided for @accountSavedVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved vehicles'**
+  String get accountSavedVehicles;
+
+  /// No description provided for @accountInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get accountInvoices;
+
+  /// No description provided for @accountQuickReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick reorder'**
+  String get accountQuickReorder;
+
+  /// No description provided for @accountForBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'For businesses'**
+  String get accountForBusinesses;
+
+  /// No description provided for @accountSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & information'**
+  String get accountSupport;
+
+  /// No description provided for @accountSettingsSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings & support'**
+  String get accountSettingsSupport;
+
+  /// No description provided for @accountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get accountHelp;
+
+  /// No description provided for @accountTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get accountTerms;
+
+  /// No description provided for @accountPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get accountPrivacyPolicy;
+
+  /// No description provided for @accountAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About Thriio'**
+  String get accountAbout;
+
+  /// No description provided for @accountMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get accountMyAccount;
+
+  /// No description provided for @accountPersonalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get accountPersonalInfo;
+
+  /// No description provided for @accountSavedAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved addresses'**
+  String get accountSavedAddresses;
+
+  /// No description provided for @accountBusinessManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Business management'**
+  String get accountBusinessManagement;
+
+  /// No description provided for @accountWorkshopInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop information'**
+  String get accountWorkshopInfo;
+
+  /// No description provided for @accountRepresentative.
+  ///
+  /// In en, this message translates to:
+  /// **'Representative details'**
+  String get accountRepresentative;
+
+  /// No description provided for @accountRegistrationVat.
+  ///
+  /// In en, this message translates to:
+  /// **'Business registration & VAT'**
+  String get accountRegistrationVat;
+
+  /// No description provided for @accountBillingDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing & delivery addresses'**
+  String get accountBillingDelivery;
+
+  /// No description provided for @accountNotificationPrefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification preferences'**
+  String get accountNotificationPrefs;
+
+  /// No description provided for @accountPrivacySecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & security'**
+  String get accountPrivacySecurity;
+
+  /// No description provided for @accountEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get accountEditProfile;
+
+  /// No description provided for @accountTypePersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal account'**
+  String get accountTypePersonal;
+
+  /// No description provided for @accountTypeWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop buyer'**
+  String get accountTypeWorkshop;
+
+  /// No description provided for @accountTypeSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller account'**
+  String get accountTypeSeller;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignIn;
+
+  /// No description provided for @accountSignInPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to unlock your experience'**
+  String get accountSignInPrompt;
+
+  /// No description provided for @accountAllOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get accountAllOrders;
+
+  /// No description provided for @accountNotProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'Not provided'**
+  String get accountNotProvided;
+
+  /// No description provided for @accountTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get accountTryAgain;
+
+  /// No description provided for @authSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Please log in again.'**
+  String get authSessionExpired;
+
+  /// No description provided for @accountProfileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile has been updated.'**
+  String get accountProfileSaved;
+
+  /// No description provided for @accountNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name'**
+  String get accountNameRequired;
+
+  /// No description provided for @accountEmailLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the email you log in with, so it can’t be changed here.'**
+  String get accountEmailLocked;
+
+  /// No description provided for @accountSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get accountSaveChanges;
+
+  /// No description provided for @accountPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get accountPhone;
+
+  /// No description provided for @accountWorkshopName.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop name'**
+  String get accountWorkshopName;
+
+  /// No description provided for @accountCompanyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'SIRET / company number'**
+  String get accountCompanyNumber;
+
+  /// No description provided for @accountVatNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT number'**
+  String get accountVatNumber;
+
+  /// No description provided for @accountAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get accountAddress;
+
+  /// No description provided for @accountBillingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing address'**
+  String get accountBillingAddress;
+
+  /// No description provided for @accountDeliveryAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get accountDeliveryAddress;
+
+  /// No description provided for @accountEmptyOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven’t placed any orders yet. They’ll appear here.'**
+  String get accountEmptyOrders;
+
+  /// No description provided for @accountEmptyToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders waiting for payment.'**
+  String get accountEmptyToPay;
+
+  /// No description provided for @accountEmptyToShip.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders waiting to be shipped.'**
+  String get accountEmptyToShip;
+
+  /// No description provided for @accountEmptyShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders on their way right now.'**
+  String get accountEmptyShipped;
+
+  /// No description provided for @accountEmptyToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders waiting for your review.'**
+  String get accountEmptyToReview;
+
+  /// No description provided for @accountEmptyReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no returns.'**
+  String get accountEmptyReturns;
+
+  /// No description provided for @accountEmptyInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'No invoices yet. They’ll appear here after your first order.'**
+  String get accountEmptyInvoices;
+
+  /// No description provided for @accountEmptyQuickReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts you’ve bought before will appear here, so you can order them again in one tap.'**
+  String get accountEmptyQuickReorder;
+
+  /// No description provided for @accountEmptyVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved vehicles yet. Saved vehicles make it faster to find parts that fit.'**
+  String get accountEmptyVehicles;
+
+  /// No description provided for @accountEmptySavedParts.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved parts yet. Parts you save will appear here.'**
+  String get accountEmptySavedParts;
+
+  /// No description provided for @accountEmptyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven’t requested any parts yet.'**
+  String get accountEmptyRequests;
+
+  /// No description provided for @accountEmptyAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved addresses yet.'**
+  String get accountEmptyAddresses;
+
+  /// No description provided for @accountLegalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'This document is being prepared and will be published here before Thriio launches.'**
+  String get accountLegalPending;
+
+  /// No description provided for @accountNotifyOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Order updates'**
+  String get accountNotifyOrders;
+
+  /// No description provided for @accountNotifyOrdersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment, shipping and delivery of your orders'**
+  String get accountNotifyOrdersBody;
+
+  /// No description provided for @accountNotifyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Part requests'**
+  String get accountNotifyRequests;
+
+  /// No description provided for @accountNotifyRequestsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies to the parts you’ve requested'**
+  String get accountNotifyRequestsBody;
+
+  /// No description provided for @accountNotifyOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers and news'**
+  String get accountNotifyOffers;
+
+  /// No description provided for @accountNotifyOffersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts and new features from Thriio'**
+  String get accountNotifyOffersBody;
+
+  /// No description provided for @accountSignInSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in and security'**
+  String get accountSignInSecurity;
+
+  /// No description provided for @accountSignInMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'How you log in'**
+  String get accountSignInMethod;
+
+  /// No description provided for @accountSignInMethodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With your password if you\'ve created one, a one-time code sent to your email, or Google.'**
+  String get accountSignInMethodBody;
+
+  /// No description provided for @accountYourData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get accountYourData;
+
+  /// No description provided for @accountWhatWeStore.
+  ///
+  /// In en, this message translates to:
+  /// **'What Thriio stores'**
+  String get accountWhatWeStore;
+
+  /// No description provided for @accountWhatWeStoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, email and phone number. For workshops, also the business name, company and VAT numbers, and addresses.'**
+  String get accountWhatWeStoreBody;
+
+  /// No description provided for @accountYourRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rights'**
+  String get accountYourRights;
+
+  /// No description provided for @accountYourRightsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Under the GDPR you can ask to see, correct, export or delete your personal data.'**
+  String get accountYourRightsBody;
+
+  /// No description provided for @accountAboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thriio is a marketplace for vehicle parts. It helps workshops and drivers find the right part and connects them with sellers.'**
+  String get accountAboutBody;
+
+  /// No description provided for @helpLoginQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I log in?'**
+  String get helpLoginQ;
+
+  /// No description provided for @helpLoginA.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and tap Continue. If you\'ve created a password, enter it; otherwise we\'ll send you a 4-digit code. You can also use Google. Create or reset a password in Manage profile.'**
+  String get helpLoginA;
+
+  /// No description provided for @helpCodeQ.
+  ///
+  /// In en, this message translates to:
+  /// **'I didn’t receive my code'**
+  String get helpCodeQ;
+
+  /// No description provided for @helpCodeA.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your spam folder and that the email address is right. You can ask for a new code after 2 minutes. A code is valid for 5 minutes.'**
+  String get helpCodeA;
+
+  /// No description provided for @helpProfileQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I change my name or phone number?'**
+  String get helpProfileQ;
+
+  /// No description provided for @helpProfileA.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Account tab and tap Manage profile, then Representative details. On a personal account, tap Edit profile.'**
+  String get helpProfileA;
+
+  /// No description provided for @helpLanguageQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I change the language?'**
+  String get helpLanguageQ;
+
+  /// No description provided for @helpLanguageA.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the EN or FR button at the top of the Home or Account tab.'**
+  String get helpLanguageA;
+
+  /// No description provided for @helpSiretQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Why does it say my SIRET is already registered?'**
+  String get helpSiretQ;
+
+  /// No description provided for @helpSiretA.
+  ///
+  /// In en, this message translates to:
+  /// **'Each workshop location can have one Thriio account. Check the number, or log in with the email that was used to register it.'**
+  String get helpSiretA;
+
+  /// No description provided for @accountManageProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage profile'**
+  String get accountManageProfile;
+
+  /// No description provided for @accountBusinessDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Business details'**
+  String get accountBusinessDetails;
+
+  /// No description provided for @accountAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses'**
+  String get accountAddresses;
+
+  /// No description provided for @accountEmailVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified email'**
+  String get accountEmailVerified;
+
+  /// No description provided for @accountChangesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes have been saved.'**
+  String get accountChangesSaved;
+
+  /// No description provided for @accountCountryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The country is set when the workshop is registered.'**
+  String get accountCountryLocked;
+
+  /// No description provided for @accountNoWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no workshop details.'**
+  String get accountNoWorkshop;
+
+  /// No description provided for @authAccountNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This email isn\'t registered. Check the address, or create an account from the Account tab.'**
+  String get authAccountNotFound;
+
+  /// No description provided for @legalDraftNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft. This text is waiting for legal review and will change before Thriio launches.'**
+  String get legalDraftNotice;
+
+  /// No description provided for @photoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get photoProfile;
+
+  /// No description provided for @photoWorkshopLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop logo'**
+  String get photoWorkshopLogo;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoTake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get photoChoose;
+
+  /// No description provided for @photoUploadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a file'**
+  String get photoUploadFile;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get photoRemove;
+
+  /// No description provided for @photoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo saved'**
+  String get photoSaved;
+
+  /// No description provided for @photoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo removed'**
+  String get photoRemoved;
+
+  /// No description provided for @photoInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPEG, PNG or WebP image under 8 MB.'**
+  String get photoInvalid;
+
+  /// No description provided for @photoNeedsServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos need the Thriio server. Run the app with dev.json.'**
+  String get photoNeedsServer;
+
+  /// No description provided for @photoNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access to the camera or your photos in Settings, then try again.'**
+  String get photoNoAccess;
+
+  /// No description provided for @cartSellerNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller accounts can’t buy parts. Use a personal or workshop account.'**
+  String get cartSellerNotAllowed;
+
+  /// No description provided for @sellerRegTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Garage Registration'**
+  String get sellerRegTitle;
+
+  /// No description provided for @sellerRegSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Register your garage / business and start selling on Thriio.'**
+  String get sellerRegSubtitle;
+
+  /// No description provided for @sellerStepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Details'**
+  String get sellerStepDetails;
+
+  /// No description provided for @sellerStepVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification'**
+  String get sellerStepVerification;
+
+  /// No description provided for @sellerBusinessInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Information'**
+  String get sellerBusinessInfoTitle;
+
+  /// No description provided for @sellerBusinessInfoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about your garage / business.'**
+  String get sellerBusinessInfoSubtitle;
+
+  /// No description provided for @sellerBusinessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Name'**
+  String get sellerBusinessName;
+
+  /// No description provided for @sellerBusinessNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Lyon Auto Garage'**
+  String get sellerBusinessNameHint;
+
+  /// No description provided for @sellerBusinessType.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Type'**
+  String get sellerBusinessType;
+
+  /// No description provided for @sellerTypePartsStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Automotive Parts Store'**
+  String get sellerTypePartsStore;
+
+  /// No description provided for @sellerTypeGarage.
+  ///
+  /// In en, this message translates to:
+  /// **'Car Service & Parts'**
+  String get sellerTypeGarage;
+
+  /// No description provided for @sellerTypeDismantler.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Dismantler'**
+  String get sellerTypeDismantler;
+
+  /// No description provided for @sellerTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get sellerTypeOther;
+
+  /// No description provided for @sellerContactPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Person'**
+  String get sellerContactPerson;
+
+  /// No description provided for @sellerBusinessEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Email'**
+  String get sellerBusinessEmail;
+
+  /// No description provided for @sellerBusinessPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Phone'**
+  String get sellerBusinessPhone;
+
+  /// No description provided for @sellerAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Address'**
+  String get sellerAddressTitle;
+
+  /// No description provided for @sellerAddressSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is your garage / business located?'**
+  String get sellerAddressSubtitle;
+
+  /// No description provided for @sellerCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get sellerCountry;
+
+  /// No description provided for @sellerStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Street Address'**
+  String get sellerStreet;
+
+  /// No description provided for @sellerCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get sellerCity;
+
+  /// No description provided for @sellerPostalCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal Code'**
+  String get sellerPostalCode;
+
+  /// No description provided for @sellerSecureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Information is Secure'**
+  String get sellerSecureTitle;
+
+  /// No description provided for @sellerSecureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We keep your data safe and use it only for verification and account setup.'**
+  String get sellerSecureBody;
+
+  /// No description provided for @sellerSaveContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Continue'**
+  String get sellerSaveContinue;
+
+  /// No description provided for @sellerFinishLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and finish later'**
+  String get sellerFinishLater;
+
+  /// No description provided for @sellerSavedForLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Finish your verification any time from the Account tab.'**
+  String get sellerSavedForLater;
+
+  /// No description provided for @sellerAccountExistsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has a Thriio account. Log in with it, or use another email for your business.'**
+  String get sellerAccountExistsBody;
+
+  /// No description provided for @sellerVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Verification'**
+  String get sellerVerifyTitle;
+
+  /// No description provided for @sellerVerifySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your business to start selling securely on Thriio.'**
+  String get sellerVerifySubtitle;
+
+  /// No description provided for @sellerDetailsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Details Completed'**
+  String get sellerDetailsCompleted;
+
+  /// No description provided for @sellerEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Details'**
+  String get sellerEditDetails;
+
+  /// No description provided for @sellerTaxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration & Tax Details'**
+  String get sellerTaxTitle;
+
+  /// No description provided for @sellerRegistrationNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Registration Number'**
+  String get sellerRegistrationNumber;
+
+  /// No description provided for @sellerRegistrationHintFr.
+  ///
+  /// In en, this message translates to:
+  /// **'SIRET (14 digits)'**
+  String get sellerRegistrationHintFr;
+
+  /// No description provided for @sellerRegistrationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. BR/JA/2022/01567'**
+  String get sellerRegistrationHint;
+
+  /// No description provided for @sellerRegistrationInvalidFr.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 14-digit SIRET number.'**
+  String get sellerRegistrationInvalidFr;
+
+  /// No description provided for @sellerTaxStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Registration Status'**
+  String get sellerTaxStatus;
+
+  /// No description provided for @sellerVatRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT Registered'**
+  String get sellerVatRegistered;
+
+  /// No description provided for @sellerNotVatRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not VAT Registered'**
+  String get sellerNotVatRegistered;
+
+  /// No description provided for @sellerVatNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT Number'**
+  String get sellerVatNumber;
+
+  /// No description provided for @sellerVatNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. FR44732829320'**
+  String get sellerVatNumberHint;
+
+  /// No description provided for @sellerDocsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification Documents'**
+  String get sellerDocsTitle;
+
+  /// No description provided for @sellerDocsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload the required documents to verify your business. (PDF, JPG, PNG)'**
+  String get sellerDocsSubtitle;
+
+  /// No description provided for @sellerDocBusinessReg.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Registration Certificate'**
+  String get sellerDocBusinessReg;
+
+  /// No description provided for @sellerDocBusinessRegHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Company / Business registration proof'**
+  String get sellerDocBusinessRegHint;
+
+  /// No description provided for @sellerDocTax.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT / Tax Certificate'**
+  String get sellerDocTax;
+
+  /// No description provided for @sellerDocTaxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT registration or tax document'**
+  String get sellerDocTaxHint;
+
+  /// No description provided for @sellerDocId.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorized Representative ID'**
+  String get sellerDocId;
+
+  /// No description provided for @sellerDocIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner\'s ID or authorized person ID'**
+  String get sellerDocIdHint;
+
+  /// No description provided for @sellerUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get sellerUpload;
+
+  /// No description provided for @sellerUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get sellerUploaded;
+
+  /// No description provided for @sellerViewDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'View document'**
+  String get sellerViewDocument;
+
+  /// No description provided for @sellerDeleteDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete document'**
+  String get sellerDeleteDocument;
+
+  /// No description provided for @sellerDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this document? You can upload another one afterwards.'**
+  String get sellerDeleteConfirm;
+
+  /// No description provided for @sellerDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get sellerDelete;
+
+  /// No description provided for @sellerCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get sellerCancel;
+
+  /// No description provided for @sellerConfirmText.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that the information provided is accurate and complete, and I agree to the'**
+  String get sellerConfirmText;
+
+  /// No description provided for @sellerTermsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Thriio Seller Terms and Conditions'**
+  String get sellerTermsLink;
+
+  /// No description provided for @sellerConfirmRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm to continue.'**
+  String get sellerConfirmRequired;
+
+  /// No description provided for @sellerSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for Verification'**
+  String get sellerSubmit;
+
+  /// No description provided for @sellerSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Application submitted. We\'ll let you know once it\'s reviewed.'**
+  String get sellerSubmitted;
+
+  /// No description provided for @sellerDocsFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents are stored privately and only used for verification.'**
+  String get sellerDocsFooter;
+
+  /// No description provided for @sellerFileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PDF, JPG or PNG file.'**
+  String get sellerFileInvalid;
+
+  /// No description provided for @sellerFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is larger than 10 MB.'**
+  String get sellerFileTooLarge;
+
+  /// No description provided for @sellerDocumentsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload all three documents before submitting.'**
+  String get sellerDocumentsMissing;
+
+  /// No description provided for @sellerApplicationLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application is being reviewed and can\'t be changed now.'**
+  String get sellerApplicationLocked;
+
+  /// No description provided for @sellerViewNeedsServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents can only be opened when the app is connected to the Thriio server.'**
+  String get sellerViewNeedsServer;
+
+  /// No description provided for @sellerStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification Status'**
+  String get sellerStatusTitle;
+
+  /// No description provided for @sellerStatusSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your business verification progress and requirements.'**
+  String get sellerStatusSubtitle;
+
+  /// No description provided for @sellerApplicationId.
+  ///
+  /// In en, this message translates to:
+  /// **'Application ID: {id}'**
+  String sellerApplicationId(String id);
+
+  /// No description provided for @sellerChipDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted'**
+  String get sellerChipDraft;
+
+  /// No description provided for @sellerChipUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Review'**
+  String get sellerChipUnderReview;
+
+  /// No description provided for @sellerChipVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get sellerChipVerified;
+
+  /// No description provided for @sellerChipRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Action needed'**
+  String get sellerChipRejected;
+
+  /// No description provided for @sellerTimelineSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get sellerTimelineSubmitted;
+
+  /// No description provided for @sellerTimelineReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Review'**
+  String get sellerTimelineReview;
+
+  /// No description provided for @sellerTimelineVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get sellerTimelineVerified;
+
+  /// No description provided for @sellerTimelineInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get sellerTimelineInProgress;
+
+  /// No description provided for @sellerBannerReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Application is Under Review'**
+  String get sellerBannerReviewTitle;
+
+  /// No description provided for @sellerBannerReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team is reviewing your submitted business information and documents. We will notify you once the verification is complete.'**
+  String get sellerBannerReviewBody;
+
+  /// No description provided for @sellerBannerVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Business is Verified'**
+  String get sellerBannerVerifiedTitle;
+
+  /// No description provided for @sellerBannerVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! You can now start selling on Thriio.'**
+  String get sellerBannerVerifiedBody;
+
+  /// No description provided for @sellerBannerRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Application Needs Changes'**
+  String get sellerBannerRejectedTitle;
+
+  /// No description provided for @sellerBannerRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some information or documents could not be verified. Please update them and submit again.'**
+  String get sellerBannerRejectedBody;
+
+  /// No description provided for @sellerBannerDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Application is Not Submitted Yet'**
+  String get sellerBannerDraftTitle;
+
+  /// No description provided for @sellerBannerDraftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your registration details and documents, then submit them for verification.'**
+  String get sellerBannerDraftBody;
+
+  /// No description provided for @sellerUpdateApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Update application'**
+  String get sellerUpdateApplication;
+
+  /// No description provided for @sellerSubmittedDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted Documents'**
+  String get sellerSubmittedDocs;
+
+  /// No description provided for @sellerDocPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get sellerDocPending;
+
+  /// No description provided for @sellerDocApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get sellerDocApproved;
+
+  /// No description provided for @sellerDocRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get sellerDocRejected;
+
+  /// No description provided for @sellerBackHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get sellerBackHome;
+
+  /// No description provided for @sellerNeedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need assistance?'**
+  String get sellerNeedHelp;
+
+  /// No description provided for @sellerContactSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Thriio Support'**
+  String get sellerContactSupport;
+
+  /// No description provided for @sellerAccountVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller verification'**
+  String get sellerAccountVerification;
+
+  /// No description provided for @sellerLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your seller application.'**
+  String get sellerLoadError;
+
+  /// No description provided for @sellerRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get sellerRetry;
+
+  /// No description provided for @cartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping Cart'**
+  String get cartTitle;
+
+  /// No description provided for @cartSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get cartSubtotal;
+
+  /// No description provided for @cartPaymentLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is not taken in the app yet: the seller will contact you to arrange it.'**
+  String get cartPaymentLater;
+
+  /// No description provided for @cartCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get cartCheckout;
+
+  /// No description provided for @cartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty'**
+  String get cartEmpty;
+
+  /// No description provided for @cartBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse parts'**
+  String get cartBrowse;
+
+  /// No description provided for @cartDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease quantity'**
+  String get cartDecrease;
+
+  /// No description provided for @cartIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase quantity'**
+  String get cartIncrease;
+
+  /// No description provided for @cartRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from cart'**
+  String get cartRemove;
+
+  /// No description provided for @cartQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity {count}'**
+  String cartQuantity(int count);
+
+  /// No description provided for @checkoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkoutTitle;
+
+  /// No description provided for @checkoutEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email'**
+  String get checkoutEmailTitle;
+
+  /// No description provided for @checkoutEmailSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send you a 4-digit code. Next time, the same email logs you back in with your addresses and orders.'**
+  String get checkoutEmailSubtitle;
+
+  /// No description provided for @checkoutContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get checkoutContinue;
+
+  /// No description provided for @checkoutWorkshopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying for a workshop?'**
+  String get checkoutWorkshopTitle;
+
+  /// No description provided for @checkoutWorkshopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshops register first, then log in with their workshop account.'**
+  String get checkoutWorkshopBody;
+
+  /// No description provided for @checkoutWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back! You\'re logged in.'**
+  String get checkoutWelcomeBack;
+
+  /// No description provided for @checkoutAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery details'**
+  String get checkoutAddressTitle;
+
+  /// No description provided for @checkoutAddressSubtitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should we deliver? This creates your account for {email}.'**
+  String checkoutAddressSubtitleNew(String email);
+
+  /// No description provided for @checkoutAddressSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your addresses are saved for your next orders.'**
+  String get checkoutAddressSubtitle;
+
+  /// No description provided for @checkoutRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get checkoutRecipient;
+
+  /// No description provided for @checkoutDeliveryAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get checkoutDeliveryAddress;
+
+  /// No description provided for @checkoutBillingSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing address is the same'**
+  String get checkoutBillingSame;
+
+  /// No description provided for @checkoutBillingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing address'**
+  String get checkoutBillingAddress;
+
+  /// No description provided for @checkoutSaveAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to review'**
+  String get checkoutSaveAddress;
+
+  /// No description provided for @checkoutAccountCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. You\'re logged in.'**
+  String get checkoutAccountCreated;
+
+  /// No description provided for @checkoutSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordering as {name} ({email})'**
+  String checkoutSignedInAs(String name, String email);
+
+  /// No description provided for @checkoutItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get checkoutItems;
+
+  /// No description provided for @checkoutTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get checkoutTotal;
+
+  /// No description provided for @checkoutChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get checkoutChange;
+
+  /// No description provided for @checkoutWorkshopAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop addresses can be changed in Account > Workshop details.'**
+  String get checkoutWorkshopAddressHint;
+
+  /// No description provided for @checkoutPlaceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Place order'**
+  String get checkoutPlaceOrder;
+
+  /// No description provided for @checkoutOrderPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number} placed. You\'ll find it in My Orders.'**
+  String checkoutOrderPlaced(String number);
+
+  /// No description provided for @checkoutPartUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A part in your cart is no longer available.'**
+  String get checkoutPartUnavailable;
+
+  /// No description provided for @checkoutAddressRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a delivery address first.'**
+  String get checkoutAddressRequired;
+
+  /// No description provided for @ordersGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to see your orders.'**
+  String get ordersGuest;
+
+  /// No description provided for @orderStatusPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed'**
+  String get orderStatusPlaced;
+
+  /// No description provided for @orderStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get orderStatusConfirmed;
+
+  /// No description provided for @orderStatusShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipped'**
+  String get orderStatusShipped;
+
+  /// No description provided for @orderStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get orderStatusDelivered;
+
+  /// No description provided for @orderStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orderStatusCancelled;
+
+  /// No description provided for @orderDeliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to: {address}'**
+  String orderDeliverTo(String address);
+
+  /// No description provided for @orderItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String orderItems(int count);
+
+  /// Suffix after the label of an optional seller registration field.
+  ///
+  /// In en, this message translates to:
+  /// **'(optional)'**
+  String get sellerOptional;
+
+  /// No description provided for @loginPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get loginPasswordTitle;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get passwordHint;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get passwordRequired;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get passwordHide;
+
+  /// No description provided for @loginWithPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Log In'**
+  String get loginWithPassword;
+
+  /// No description provided for @loginUseCodeInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me a code instead'**
+  String get loginUseCodeInstead;
+
+  /// No description provided for @forgotPasswordLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordLink;
+
+  /// No description provided for @invalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password. Try again, or use Forgot password.'**
+  String get invalidCredentials;
+
+  /// No description provided for @wrongCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current password is wrong.'**
+  String get wrongCurrentPassword;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No worries! Enter your email address and we\'ll send you a code to reset your password.'**
+  String get forgotSubtitle;
+
+  /// No description provided for @forgotEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your registered email address'**
+  String get forgotEmailHint;
+
+  /// No description provided for @forgotSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reset Code'**
+  String get forgotSend;
+
+  /// No description provided for @forgotInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a 4-digit reset code to your email. Please check your inbox (and spam folder).'**
+  String get forgotInfo;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Log In'**
+  String get backToLogin;
+
+  /// No description provided for @resetCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the reset code'**
+  String get resetCodeTitle;
+
+  /// No description provided for @createPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Password'**
+  String get createPasswordTitle;
+
+  /// No description provided for @createPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a strong new password for your account.'**
+  String get createPasswordSubtitle;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @currentPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password'**
+  String get currentPasswordHint;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @newPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter new password'**
+  String get newPasswordHint;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @confirmPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter new password'**
+  String get confirmPasswordHint;
+
+  /// No description provided for @passwordsDontMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords don\'t match'**
+  String get passwordsDontMatch;
+
+  /// No description provided for @passwordTooWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet every rule below'**
+  String get passwordTooWeak;
+
+  /// No description provided for @passwordStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Strength:'**
+  String get passwordStrength;
+
+  /// No description provided for @passwordStrengthWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get passwordStrengthWeak;
+
+  /// No description provided for @passwordStrengthFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get passwordStrengthFair;
+
+  /// No description provided for @passwordStrengthGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get passwordStrengthGood;
+
+  /// No description provided for @passwordStrengthStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get passwordStrengthStrong;
+
+  /// No description provided for @passwordRuleLength.
+  ///
+  /// In en, this message translates to:
+  /// **'8+ characters'**
+  String get passwordRuleLength;
+
+  /// No description provided for @passwordRuleUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'Uppercase letter (A–Z)'**
+  String get passwordRuleUpper;
+
+  /// No description provided for @passwordRuleLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowercase letter (a–z)'**
+  String get passwordRuleLower;
+
+  /// No description provided for @passwordRuleNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number (0–9)'**
+  String get passwordRuleNumber;
+
+  /// No description provided for @passwordRuleSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Special character (!@#\$%^)'**
+  String get passwordRuleSpecial;
+
+  /// No description provided for @updatePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Password'**
+  String get updatePassword;
+
+  /// No description provided for @passwordCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password created. You can now log in with it.'**
+  String get passwordCreated;
+
+  /// No description provided for @passwordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated'**
+  String get passwordUpdated;
+
+  /// No description provided for @passwordResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset. You\'re logged in.'**
+  String get passwordResetDone;
+
+  /// No description provided for @manageCreatePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Create password'**
+  String get manageCreatePassword;
+
+  /// No description provided for @manageCreatePasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with your email and a password'**
+  String get manageCreatePasswordSubtitle;
+
+  /// No description provided for @manageChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get manageChangePassword;
+
+  /// No description provided for @manageChangePasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your current password'**
+  String get manageChangePasswordSubtitle;
+
+  /// No description provided for @manageForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get manageForgotPassword;
+
+  /// No description provided for @manageForgotPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset it with a code sent to your email'**
+  String get manageForgotPasswordSubtitle;
+
+  /// No description provided for @streetNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Street number'**
+  String get streetNumberLabel;
+
+  /// No description provided for @streetNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 12'**
+  String get streetNumberHint;
+
+  /// No description provided for @streetNumberInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number, e.g. 12 or 12 bis'**
+  String get streetNumberInvalid;
+
+  /// No description provided for @postalCodeCityMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This postal code doesn\'t match the city'**
+  String get postalCodeCityMismatch;
+
+  /// No description provided for @vatRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the VAT number'**
+  String get vatRequired;
+
+  /// No description provided for @vatInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid VAT number, e.g. FR44732829320'**
+  String get vatInvalid;
+
+  /// No description provided for @phoneInvalidCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number ({country}, {code}), e.g. {example}'**
+  String phoneInvalidCountry(String country, String code, String example);
+
+  /// No description provided for @phoneCountryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Country code'**
+  String get phoneCountryCode;
+
+  /// No description provided for @phoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number'**
+  String get phoneRequired;
+
+  /// No description provided for @passwordTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong passwords. Wait 15 minutes, or reset your password.'**
+  String get passwordTooManyAttempts;
+
+  /// No description provided for @accountPasswordSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Password & login'**
+  String get accountPasswordSection;
+
+  /// No description provided for @accountRegistrationLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The SIRET / company number and VAT number are verified at registration and can\'t be changed. If they are wrong, contact support.'**
+  String get accountRegistrationLocked;
+
+  /// No description provided for @resetVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get resetVerifyTitle;
+
+  /// No description provided for @resetVerifySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 4-digit code we sent you. You\'ll choose your new password next.'**
+  String get resetVerifySubtitle;
+
+  /// No description provided for @resetVerifyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Code'**
+  String get resetVerifyButton;
+
+  /// No description provided for @authorizedIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorized person ID'**
+  String get authorizedIdLabel;
+
+  /// No description provided for @authorizedIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card or passport of the owner or an authorized person. PDF, JPG or PNG, max 10 MB.'**
+  String get authorizedIdHint;
+
+  /// No description provided for @authorizedIdUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get authorizedIdUpload;
+
+  /// No description provided for @authorizedIdReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get authorizedIdReplace;
+
+  /// No description provided for @authorizedIdMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload the ID of the owner or an authorized person.'**
+  String get authorizedIdMissing;
+
+  /// No description provided for @authorizedIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The authorized person ID is required. Upload it and try again.'**
+  String get authorizedIdRequired;
+
+  /// No description provided for @authorizedIdUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'ID uploaded'**
+  String get authorizedIdUploaded;
+
+  /// No description provided for @authorizedIdSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ID has been updated.'**
+  String get authorizedIdSaved;
+
+  /// No description provided for @authorizedIdAddLater.
+  ///
+  /// In en, this message translates to:
+  /// **'No ID on file yet. Upload it so we can verify your workshop.'**
+  String get authorizedIdAddLater;
+
+  /// No description provided for @categoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesTitle;
+
+  /// No description provided for @categoriesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse by automotive part categories'**
+  String get categoriesSubtitle;
+
+  /// No description provided for @categoriesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search category, part or brand...'**
+  String get categoriesSearchHint;
+
+  /// No description provided for @categoriesNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No category matches “{query}”. Search all parts instead.'**
+  String categoriesNoMatch(String query);
+
+  /// No description provided for @categoriesSearchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all parts'**
+  String get categoriesSearchAll;
+
+  /// Number of parts in a category, already formatted (1,240).
+  ///
+  /// In en, this message translates to:
+  /// **'{count}+ items'**
+  String categoryItemCount(String count);
+
+  /// No description provided for @categoryCooling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooling System'**
+  String get categoryCooling;
+
+  /// No description provided for @categoryTransmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmission'**
+  String get categoryTransmission;
+
+  /// No description provided for @categoryExhaust.
+  ///
+  /// In en, this message translates to:
+  /// **'Exhaust System'**
+  String get categoryExhaust;
+
+  /// No description provided for @categoryInterior.
+  ///
+  /// In en, this message translates to:
+  /// **'Interior Parts'**
+  String get categoryInterior;
+
+  /// No description provided for @categoryAccessories.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories'**
+  String get categoryAccessories;
+
+  /// No description provided for @categoryOilsFluids.
+  ///
+  /// In en, this message translates to:
+  /// **'Oils & Fluids'**
+  String get categoryOilsFluids;
+
+  /// No description provided for @categoryAcHeating.
+  ///
+  /// In en, this message translates to:
+  /// **'AC & Heating'**
+  String get categoryAcHeating;
+
+  /// No description provided for @categoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Categories'**
+  String get categoryAll;
+
+  /// No description provided for @categoryAllSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View everything'**
+  String get categoryAllSubtitle;
+
+  /// No description provided for @cartView.
+  ///
+  /// In en, this message translates to:
+  /// **'View cart'**
+  String get cartView;
+
+  /// No description provided for @cartGuestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is kept on this phone. At checkout you sign in with your email, and it stays in your cart.'**
+  String get cartGuestNote;
+
+  /// No description provided for @partSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved to favourites'**
+  String partSaved(String name);
+
+  /// No description provided for @partUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed from favourites'**
+  String partUnsaved(String name);
+
+  /// No description provided for @savedPartsView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get savedPartsView;
+
+  /// No description provided for @savedPartsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone. They stay when you sign in.'**
+  String get savedPartsNote;
+
+  /// No description provided for @savedPartsInCart.
+  ///
+  /// In en, this message translates to:
+  /// **'In cart'**
+  String get savedPartsInCart;
+
+  /// No description provided for @passwordMissingTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your password'**
+  String get passwordMissingTag;
+
+  /// No description provided for @passwordRecommendedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get passwordRecommendedTag;
+
+  /// No description provided for @passwordAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add password'**
+  String get passwordAddAction;
+
+  /// No description provided for @logoutNoPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added a password yet. To log back in, we\'ll email you a 4-digit code. Add a password now to log in faster next time.'**
+  String get logoutNoPasswordBody;
+
+  /// No description provided for @vehicleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Selection'**
+  String get vehicleTitle;
+
+  /// No description provided for @vehicleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your vehicle details to find the right and compatible parts'**
+  String get vehicleSubtitle;
+
+  /// No description provided for @vehicleMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make (Brand)'**
+  String get vehicleMake;
+
+  /// No description provided for @vehicleModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get vehicleModel;
+
+  /// No description provided for @vehicleYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get vehicleYear;
+
+  /// No description provided for @vehicleEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine'**
+  String get vehicleEngine;
+
+  /// No description provided for @vehicleVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant'**
+  String get vehicleVariant;
+
+  /// No description provided for @vehicleSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get vehicleSelect;
+
+  /// No description provided for @vehicleChooseAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the one above first'**
+  String get vehicleChooseAbove;
+
+  /// No description provided for @vehicleSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Vehicle'**
+  String get vehicleSelected;
+
+  /// No description provided for @vehicleFindParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Compatible Parts'**
+  String get vehicleFindParts;
+
+  /// No description provided for @vehicleSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Saved Vehicles'**
+  String get vehicleSavedTitle;
+
+  /// No description provided for @vehicleManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Vehicles'**
+  String get vehicleManage;
+
+  /// No description provided for @vehicleSavedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles you choose are saved here for next time.'**
+  String get vehicleSavedEmpty;
+
+  /// No description provided for @vehicleMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main vehicle'**
+  String get vehicleMain;
+
+  /// No description provided for @vehicleRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove vehicle'**
+  String get vehicleRemove;
+
+  /// No description provided for @vehicleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a vehicle'**
+  String get vehicleAdd;
+
+  /// No description provided for @vehicleChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get vehicleChange;
+
+  /// No description provided for @vehicleTapToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a vehicle to show parts for it.'**
+  String get vehicleTapToUse;
+
+  /// No description provided for @vehicleFuelPetrol.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrol'**
+  String get vehicleFuelPetrol;
+
+  /// No description provided for @vehicleFuelDiesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get vehicleFuelDiesel;
+
+  /// No description provided for @vehicleFuelHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get vehicleFuelHybrid;
+
+  /// No description provided for @passwordPromptShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a password to log in faster'**
+  String get passwordPromptShort;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -1,0 +1,204 @@
+// Thriio database (PostgreSQL).
+// One email = one account across every role: User.email is unique and always
+// stored lower-case.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  WORKSHOP
+  SELLER
+}
+
+enum AuthProvider {
+  GOOGLE
+  APPLE
+}
+
+model User {
+  id         String           @id @default(uuid())
+  email      String           @unique
+  fullName   String
+  phone      String?
+  role       Role
+  /// Object key of the profile photo in S3 storage. The file is not in the DB.
+  avatarKey  String?
+  /// scrypt hash of the optional password. Null: email code / Google only.
+  passwordHash String?
+  /// Set for personal accounts; workshops keep theirs on WorkshopProfile.
+  acceptedTermsAt DateTime?
+  /// Saved at checkout for personal accounts; workshops keep theirs on
+  /// WorkshopProfile.
+  deliveryAddress Json?
+  billingAddress  Json?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  identities AuthIdentity[]
+  workshop   WorkshopProfile?
+  seller     SellerProfile?
+  sessions   RefreshToken[]
+  orders     Order[]
+}
+
+/// A Google / Apple account linked to a user.
+model AuthIdentity {
+  id        String       @id @default(uuid())
+  provider  AuthProvider
+  subject   String
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+
+  @@unique([provider, subject])
+}
+
+model WorkshopProfile {
+  userId          String   @id
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workshopName    String
+  /// SIRET in France, national company number elsewhere.
+  companyNumber   String
+  vatNumber       String?
+  /// Object key of the workshop logo in S3 storage.
+  logoKey         String?
+  /// ISO country code of the business, e.g. FR.
+  country         String
+  billingAddress  Json
+  deliveryAddress Json
+  acceptedTermsAt DateTime
+
+  /// ID of the person authorized to buy for the workshop, in private S3
+  /// storage (never the public /media route). Required at registration;
+  /// null only for workshops registered before it was asked.
+  authorizedIdKey         String?
+  authorizedIdFileName    String?
+  authorizedIdContentType String?
+  authorizedIdSize        Int?
+  authorizedIdStatus      DocumentStatus?
+  authorizedIdUploadedAt  DateTime?
+
+  /// One account per establishment. Numbers are only unique within a country.
+  @@unique([country, companyNumber])
+}
+
+/// Only a SHA-256 hash of each refresh token is stored.
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+enum SellerStatus {
+  /// Business details saved, documents not submitted yet.
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum SellerDocumentType {
+  BUSINESS_REGISTRATION
+  TAX_CERTIFICATE
+  REPRESENTATIVE_ID
+}
+
+enum DocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// A seller's business and the state of its verification.
+model SellerProfile {
+  userId             String           @id
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Shown as SEL-<year>-<number>.
+  applicationNumber  Int              @unique @default(autoincrement())
+  businessName       String
+  /// PARTS_STORE, GARAGE, DISMANTLER or OTHER.
+  businessType       String
+  /// ISO country code, e.g. FR.
+  country            String
+  address            Json
+  registrationNumber String?
+  vatRegistered      Boolean?
+  vatNumber          String?
+  status             SellerStatus     @default(DRAFT)
+  submittedAt        DateTime?
+  reviewStartedAt    DateTime?
+  verifiedAt         DateTime?
+  acceptedTermsAt    DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  documents          SellerDocument[]
+}
+
+/// A verification document. The file is in private S3 storage, never public.
+model SellerDocument {
+  id          String             @id @default(uuid())
+  sellerId    String
+  seller      SellerProfile      @relation(fields: [sellerId], references: [userId], onDelete: Cascade)
+  type        SellerDocumentType
+  key         String
+  fileName    String
+  contentType String
+  size        Int
+  status      DocumentStatus     @default(PENDING)
+  uploadedAt  DateTime           @default(now())
+
+  @@unique([sellerId, type])
+}
+
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+/// A purchase by a customer or a workshop. There is no payment yet.
+model Order {
+  id              String      @id @default(uuid())
+  /// Shown to the buyer as TH-000123.
+  orderNumber     Int         @unique @default(autoincrement())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          OrderStatus @default(PLACED)
+  currency        String      @default("EUR")
+  totalCents      Int
+  /// Copies of the addresses at the time of the order.
+  deliveryAddress Json
+  billingAddress  Json
+  createdAt       DateTime    @default(now())
+  items           OrderItem[]
+
+  @@index([userId, createdAt])
+}
+
+/// Name and price are copied, so later catalogue changes don't alter
+/// past orders.
+model OrderItem {
+  id             String @id @default(uuid())
+  orderId        String
+  order          Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  partId         String
+  name           String
+  vehicle        String
+  unitPriceCents Int
+  quantity       Int
+}
