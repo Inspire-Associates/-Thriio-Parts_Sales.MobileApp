@@ -15,6 +15,14 @@ import {
   type ValidationArguments,
   type ValidatorConstraintInterface,
 } from 'class-validator';
+import {
+  PHONE_PATTERN,
+  phoneValue,
+  STREET_NUMBER_PATTERN,
+  trimValue,
+  VAT_PATTERN,
+  vatValue,
+} from '../../common/validation.js';
 import { normalizeEmail } from './email.dto.js';
 
 /** Same rules as the app's SupportedCountry. */
@@ -40,6 +48,13 @@ class PostalCodeForCountry implements ValidatorConstraintInterface {
 }
 
 export class AddressDto {
+  /** House number, asked before the street. */
+  @Transform(trimValue)
+  @IsString()
+  @Matches(STREET_NUMBER_PATTERN)
+  streetNumber: string;
+
+  /** The street, without the house number. */
   @IsString()
   @IsNotEmpty()
   @MaxLength(200)
@@ -74,10 +89,10 @@ export class RegisterWorkshopDto {
   @MaxLength(40)
   companyNumber: string;
 
-  @IsOptional()
+  @Transform(vatValue)
   @IsString()
-  @MaxLength(20)
-  vatNumber?: string | null;
+  @Matches(VAT_PATTERN)
+  vatNumber: string;
 
   @IsString()
   @IsNotEmpty()
@@ -88,9 +103,10 @@ export class RegisterWorkshopDto {
   @IsEmail()
   email: string;
 
-  @IsOptional()
-  @Matches(/^\+?[\d\s().-]{8,20}$/)
-  phone?: string | null;
+  @Transform(phoneValue)
+  @IsString()
+  @Matches(PHONE_PATTERN)
+  phone: string;
 
   @ValidateNested()
   @Type(() => AddressDto)
@@ -109,4 +125,13 @@ export class RegisterWorkshopDto {
   @IsNotEmpty()
   @MaxLength(4096)
   verificationToken: string;
+
+  /**
+   * From PUT /auth/register/workshop/authorized-id: the authorized
+   * person's ID, required.
+   */
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(4096)
+  authorizedIdToken: string;
 }

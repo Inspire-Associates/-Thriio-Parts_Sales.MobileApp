@@ -150,7 +150,7 @@ void main() {
   test('login code saves the session', () async {
     api.routes['/auth/otp/verify'] = (200, _session);
 
-    await repository.verifyEmailCode(email: 'a@b.fr', code: '123456');
+    await repository.verifyEmailCode(email: 'a@b.fr', code: '1234');
 
     expect(tokens.access, 'access-1');
     expect(tokens.refresh, 'refresh-1');
@@ -186,7 +186,7 @@ void main() {
     );
     final free = await repository.verifyRegistrationCode(
       email: 'new@b.fr',
-      code: '123456',
+      code: '1234',
     );
     expect(free.status, RegistrationEmailStatus.available);
     expect(free.onboardingToken, 'onb-1');
@@ -198,7 +198,7 @@ void main() {
     );
     final existing = await repository.verifyRegistrationCode(
       email: 'old@b.fr',
-      code: '123456',
+      code: '1234',
     );
     expect(existing.status, RegistrationEmailStatus.accountExists);
     expect(tokens.access, 'access-1'); // "Log In" needs no second code
@@ -256,7 +256,8 @@ void main() {
     api.routes['/auth/register/workshop'] = (201, _session);
 
     const address = PostalAddress(
-      line1: '12 rue de la Paix',
+      streetNumber: '12',
+      line1: 'Rue de la Paix',
       postalCode: '75002',
       city: 'Paris',
       country: SupportedCountry.fr,
@@ -266,19 +267,26 @@ void main() {
       const WorkshopRegistration(
         workshopName: 'Garage Dupont',
         companyNumber: '73282932000074',
+        vatNumber: 'FR44732829320',
         fullName: 'Marie Dupont',
         email: 'garage@example.fr',
+        phone: '+33 6 12 34 56 78',
         billingAddress: address,
         deliveryAddress: address,
         acceptedTerms: true,
         verificationToken: 'onb-1',
+        authorizedIdToken: 'aid-1',
       ),
     );
 
     final body = api.sent.single.$2;
     expect(body['verificationToken'], 'onb-1');
+    expect(body['authorizedIdToken'], 'aid-1');
+    expect(body['vatNumber'], 'FR44732829320');
+    expect(body['phone'], '+33 6 12 34 56 78');
     expect(body['billingAddress'], {
-      'line1': '12 rue de la Paix',
+      'streetNumber': '12',
+      'line1': 'Rue de la Paix',
       'line2': null,
       'postalCode': '75002',
       'city': 'Paris',
@@ -287,11 +295,69 @@ void main() {
     expect(tokens.access, 'access-1');
   });
 
+  test(
+    'Continue says password or code; password login saves the session',
+    () async {
+      api.routes['/auth/login/start'] = (200, {'method': 'password'});
+      expect(await repository.startLogin('a@b.fr'), LoginMethod.password);
+
+      api.routes['/auth/login/start'] = (200, {'method': 'code'});
+      expect(await repository.startLogin('a@b.fr'), LoginMethod.code);
+
+      api.routes['/auth/password/login'] = (
+        401,
+        {'code': 'INVALID_CREDENTIALS'},
+      );
+      expect(
+        await reasonOf(
+          repository.loginWithPassword(email: 'a@b.fr', password: 'x'),
+        ),
+        AuthFailureReason.invalidCredentials,
+      );
+
+      api.routes['/auth/password/login'] = (200, _session);
+      await repository.loginWithPassword(
+        email: 'a@b.fr',
+        password: 'Pass#2026',
+      );
+      expect(api.sent.last.$2, {'email': 'a@b.fr', 'password': 'Pass#2026'});
+      expect(tokens.access, 'access-1');
+    },
+  );
+
+  test('password reset: code -> token, then token + new password', () async {
+    api.routes['/auth/password/forgot'] = (204, null);
+    api.routes['/auth/password/reset/verify'] = (200, {'resetToken': 'rt-1'});
+    api.routes['/auth/password/reset'] = (200, _session);
+
+    await repository.requestPasswordReset(' a@b.fr ');
+    expect(api.sent.last.$2['email'], 'a@b.fr');
+
+    final token = await repository.verifyResetCode(
+      email: 'a@b.fr',
+      code: '4821',
+    );
+    expect(token, 'rt-1');
+    expect(api.sent.last.$2, {'email': 'a@b.fr', 'code': '4821'});
+    // Checking the code alone doesn't sign in.
+    expect(tokens.access, isNull);
+
+    await repository.resetPassword(
+      resetToken: token,
+      newPassword: 'Reset#2026',
+    );
+    expect(api.sent.last.$2, {
+      'resetToken': 'rt-1',
+      'newPassword': 'Reset#2026',
+    });
+    expect(tokens.access, 'access-1');
+  });
+
   test('login sets the user; logout clears it and tells the API', () async {
     api.routes['/auth/otp/verify'] = (200, _session);
     api.routes['/auth/logout'] = (204, null);
 
-    await repository.verifyEmailCode(email: 'a@b.fr', code: '123456');
+    await repository.verifyEmailCode(email: 'a@b.fr', code: '1234');
     expect(repository.currentUser.value?.email, 'a@b.fr');
 
     await repository.logout();
@@ -343,9 +409,7 @@ void main() {
     );
 
     expect(
-      await reasonOf(
-        repository.verifyEmailCode(email: 'a@b.fr', code: '123456'),
-      ),
+      await reasonOf(repository.verifyEmailCode(email: 'a@b.fr', code: '1234')),
       AuthFailureReason.companyNumberAlreadyUsed,
     );
   });

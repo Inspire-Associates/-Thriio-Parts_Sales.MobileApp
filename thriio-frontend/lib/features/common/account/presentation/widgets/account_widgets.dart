@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/network/api_client.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_radius.dart';
 import '../../../../../core/theme/app_typography.dart';
@@ -7,7 +8,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/entities/auth_user.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 
-/// Round avatar with the user's initial.
+/// Round avatar: the user's photo, or their initial.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,
@@ -22,6 +23,22 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final url = user.avatarUrl;
+    if (url == null) return _initial();
+
+    return ClipOval(
+      child: Image.network(
+        resolveMediaUrl(url),
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => _initial(),
+      ),
+    );
+  }
+
+  Widget _initial() {
     return Container(
       width: size,
       height: size,
@@ -70,33 +87,58 @@ class LogoutButton extends StatelessWidget {
   }
 }
 
+enum _LogoutChoice { cancel, addPassword, logout }
+
 /// Asks for confirmation, then signs the user out.
+///
+/// An account without a password ([onAddPassword] given) is warned that it
+/// will need an email code to come back, and offered to add one first.
 Future<void> confirmLogout(
   BuildContext context,
-  AuthRepository repository,
-) async {
+  AuthRepository repository, {
+  VoidCallback? onAddPassword,
+}) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
 
-  final confirmed = await showDialog<bool>(
+  final choice = await showDialog<_LogoutChoice>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.logoutConfirmTitle),
-      content: Text(l10n.logoutConfirmBody),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(l10n.logoutCancel),
+    builder: (dialogContext) {
+      void close(_LogoutChoice choice) =>
+          Navigator.of(dialogContext).pop(choice);
+
+      return AlertDialog(
+        title: Text(l10n.logoutConfirmTitle),
+        content: Text(
+          onAddPassword == null
+              ? l10n.logoutConfirmBody
+              : l10n.logoutNoPasswordBody,
         ),
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(l10n.logout),
-        ),
-      ],
-    ),
+        actions: [
+          TextButton(
+            onPressed: () => close(_LogoutChoice.cancel),
+            child: Text(l10n.logoutCancel),
+          ),
+          if (onAddPassword != null)
+            FilledButton.icon(
+              onPressed: () => close(_LogoutChoice.addPassword),
+              icon: const Icon(Icons.key_rounded, size: 18),
+              label: Text(l10n.passwordAddAction),
+            ),
+          TextButton(
+            onPressed: () => close(_LogoutChoice.logout),
+            child: Text(l10n.logout),
+          ),
+        ],
+      );
+    },
   );
 
-  if (confirmed != true) return;
+  if (choice == _LogoutChoice.addPassword) {
+    onAddPassword?.call();
+    return;
+  }
+  if (choice != _LogoutChoice.logout) return;
 
   await repository.logout();
 

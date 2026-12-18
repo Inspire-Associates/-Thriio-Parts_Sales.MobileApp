@@ -98,7 +98,7 @@ function codeOf(error: unknown) {
 const email = 'garage@example.fr';
 
 describe('OtpService', () => {
-  it('emails a 6-digit code and stores only its hash', async () => {
+  it('emails a 4-digit code and stores only its hash', async () => {
     const { otp, redis, sent } = setup();
 
     await otp.request(email, 'login', 'fr');
@@ -110,7 +110,7 @@ describe('OtpService', () => {
       locale: 'fr',
       validMinutes: 5,
     });
-    expect(sent[0].code).toMatch(/^\d{6}$/);
+    expect(sent[0].code).toMatch(/^\d{4}$/);
 
     const stored = redis.hashes.get(`otp:login:${email}`)!;
     expect(stored.hash).not.toContain(sent[0].code);
@@ -159,7 +159,7 @@ describe('OtpService', () => {
   it(`stops after ${MAX_ATTEMPTS} wrong codes`, async () => {
     const { otp, sent } = setup();
     await otp.request(email, 'login', 'fr');
-    const wrong = sent[0].code === '000000' ? '111111' : '000000';
+    const wrong = sent[0].code === '0000' ? '1111' : '0000';
 
     for (let i = 0; i < MAX_ATTEMPTS; i++) {
       const error = await otp.verify(email, 'login', wrong).catch((e) => e);
@@ -185,13 +185,13 @@ describe('OtpService', () => {
   });
 
   it('uses OTP_DEV_CODE outside production only', async () => {
-    const dev = setup({ OTP_DEV_CODE: '123456' });
+    const dev = setup({ OTP_DEV_CODE: '1234' });
     await dev.otp.request(email, 'login', 'fr');
-    expect(dev.sent[0].code).toBe('123456');
+    expect(dev.sent[0].code).toBe('1234');
 
-    const prod = setup({ OTP_DEV_CODE: '123456', NODE_ENV: 'production' });
+    const prod = setup({ OTP_DEV_CODE: '1234', NODE_ENV: 'production' });
     await prod.otp.request(email, 'login', 'fr');
-    // A random code could equal 123456 once in a million; fine for a test.
-    expect(prod.sent[0].code).not.toBe('123456');
+    // A random code could equal 1234 once in ten thousand; fine for a test.
+    expect(prod.sent[0].code).not.toBe('1234');
   });
 });

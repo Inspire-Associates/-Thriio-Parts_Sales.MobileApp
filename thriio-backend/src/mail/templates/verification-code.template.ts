@@ -12,6 +12,7 @@ const copy = {
     intro: {
       login: 'Utilisez ce code pour vous connecter à Thriio :',
       registration: 'Utilisez ce code pour vérifier votre adresse e-mail :',
+      reset: 'Utilisez ce code pour choisir un nouveau mot de passe :',
     },
     valid: (minutes: number) => `Ce code est valable ${minutes} minutes.`,
     ignore:
@@ -22,6 +23,7 @@ const copy = {
     intro: {
       login: 'Use this code to log in to Thriio:',
       registration: 'Use this code to verify your email address:',
+      reset: 'Use this code to set a new password:',
     },
     valid: (minutes: number) => `This code is valid for ${minutes} minutes.`,
     ignore:
@@ -29,7 +31,7 @@ const copy = {
   },
 } as const;
 
-/** French / English email with the 6-digit code. */
+/** French / English email with the 4-digit code. */
 export function renderVerificationCodeEmail(
   job: VerificationCodeJob,
 ): RenderedEmail {

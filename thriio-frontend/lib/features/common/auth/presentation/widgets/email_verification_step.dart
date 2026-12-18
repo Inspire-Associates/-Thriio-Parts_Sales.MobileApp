@@ -7,6 +7,8 @@ import '../../../../../shared/widgets/buttons/app_primary_button.dart';
 import 'email_code_field.dart';
 import 'email_verification_hero.dart';
 
+export 'email_code_field.dart' show kEmailCodeLength;
+
 /// "Verify Your Email" step shared by login and registration.
 class EmailVerificationStep extends StatelessWidget {
   const EmailVerificationStep({
@@ -120,7 +122,7 @@ class EmailVerificationStep extends StatelessWidget {
           semanticLabel: l10n.codeFieldLabel,
           enabled: !isLoading,
           hasError: errorText != null,
-          length: 6,
+          length: kEmailCodeLength,
           onCompleted: (_) => onVerify(),
         ),
 

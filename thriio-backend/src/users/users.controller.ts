@@ -8,6 +8,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { UpdateAddressesDto } from './dto/update-addresses.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { UpdateWorkshopDto } from './dto/update-workshop.dto.js';
 import { JwtAuthGuard, type AuthedRequest } from '../auth/jwt-auth.guard.js';
@@ -43,6 +44,16 @@ export class UsersController {
     @Body() body: UpdateWorkshopDto,
   ) {
     return this.users.updateWorkshop(request.auth.sub, body);
+  }
+
+  /** A personal account's delivery and billing addresses. */
+  @Patch('me/addresses')
+  @HttpCode(HttpStatus.OK)
+  updateAddresses(
+    @Req() request: AuthedRequest,
+    @Body() body: UpdateAddressesDto,
+  ) {
+    return this.users.updateAddresses(request.auth.sub, body);
   }
 
   @Patch('me')

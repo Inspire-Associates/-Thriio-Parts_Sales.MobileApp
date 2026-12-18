@@ -53,21 +53,21 @@ class HomeHeader extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           const LanguageSelector(compact: true),
           const SizedBox(width: AppSpacing.sm),
-          _HeaderIconButton(
+          HeaderIconButton(
             icon: Icons.notifications_none_rounded,
             tooltip: l10n.notifications,
             onPressed: onNotificationsPressed,
-            badge: hasUnreadNotifications ? const _Dot() : null,
+            badge: hasUnreadNotifications ? const HeaderDot() : null,
           ),
           if (showCart) ...[
             const SizedBox(width: AppSpacing.sm),
-            _HeaderIconButton(
+            HeaderIconButton(
               icon: Icons.shopping_cart_outlined,
               tooltip: cartItemCount == 0
                   ? l10n.cart
                   : l10n.cartWithCount(cartItemCount),
               onPressed: onCartPressed,
-              badge: cartItemCount > 0 ? _CountBadge(cartItemCount) : null,
+              badge: cartItemCount > 0 ? HeaderCountBadge(cartItemCount) : null,
             ),
           ],
         ],
@@ -76,8 +76,10 @@ class HomeHeader extends StatelessWidget {
   }
 }
 
-class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({
+/// White rounded icon button of the top bars, with an optional badge.
+class HeaderIconButton extends StatelessWidget {
+  const HeaderIconButton({
+    super.key,
     required this.icon,
     required this.tooltip,
     required this.onPressed,
@@ -134,8 +136,8 @@ class _HeaderIconButton extends StatelessWidget {
 }
 
 /// Purple dot for unread notifications.
-class _Dot extends StatelessWidget {
-  const _Dot();
+class HeaderDot extends StatelessWidget {
+  const HeaderDot({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -152,8 +154,8 @@ class _Dot extends StatelessWidget {
   }
 }
 
-class _CountBadge extends StatelessWidget {
-  const _CountBadge(this.count);
+class HeaderCountBadge extends StatelessWidget {
+  const HeaderCountBadge(this.count, {super.key});
 
   final int count;
 

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../buyer/saved_parts/presentation/screens/saved_parts_screen.dart';
+
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/entities/auth_user.dart';
@@ -8,6 +10,7 @@ import '../widgets/account_section.dart';
 import '../widgets/logout_button.dart';
 import 'signed_in_account_page.dart';
 import 'details/account_detail_scaffold.dart';
+import '../../../../buyer/vehicle_selection/presentation/screens/saved_vehicles_screen.dart';
 import 'details/account_empty_screen.dart';
 import 'details/account_orders_screen.dart';
 import 'details/notification_preferences_screen.dart';
@@ -125,24 +128,13 @@ class WorkshopAccountScreen extends StatelessWidget {
               l10n.accountSavedVehicles,
               () => openAccountPage(
                 context,
-                AccountEmptyScreen(
-                  title: l10n.accountSavedVehicles,
-                  icon: Icons.directions_car_outlined,
-                  message: l10n.accountEmptyVehicles,
-                ),
+                SavedVehiclesScreen(title: l10n.accountSavedVehicles),
               ),
             ),
             AccountItem(
               Icons.favorite_border_rounded,
               l10n.accountSavedParts,
-              () => openAccountPage(
-                context,
-                AccountEmptyScreen(
-                  title: l10n.accountSavedParts,
-                  icon: Icons.favorite_border_rounded,
-                  message: l10n.accountEmptySavedParts,
-                ),
-              ),
+              () => openAccountPage(context, const SavedPartsScreen()),
             ),
           ],
         ),

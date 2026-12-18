@@ -1,20 +1,28 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { apiError } from '../common/api-error.js';
+import { mediaUrl } from '../media/media-url.js';
+import type { RegisterPersonalDto } from '../auth/dto/register-personal.dto.js';
 import { Prisma, type User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
   AddressDto,
   RegisterWorkshopDto,
 } from '../auth/dto/register-workshop.dto.js';
+import type { UpdateAddressesDto } from './dto/update-addresses.dto.js';
 import type { UpdateWorkshopDto } from './dto/update-workshop.dto.js';
 import type { VerifiedSocialIdentity } from '../auth/google.service.js';
 import type { OnboardingIdentity } from '../auth/token.service.js';
+import {
+  authorizedIdColumns,
+  type StoredAuthorizedId,
+} from '../workshops/authorized-id.js';
 
 export interface PublicUser {
   id: string;
   email: string;
   fullName: string;
   role: User['role'];
+  avatarUrl: string | null;
 }
 
 export function toPublicUser(user: User): PublicUser {
@@ -23,12 +31,14 @@ export function toPublicUser(user: User): PublicUser {
     email: user.email,
     fullName: user.fullName,
     role: user.role,
+    avatarUrl: mediaUrl(user.avatarKey),
   };
 }
 
-/** Stored as JSON on the workshop profile. */
-function toAddressJson(address: AddressDto) {
+/** Stored as JSON on the workshop profile, the user and orders. */
+export function toAddressJson(address: AddressDto) {
   return {
+    streetNumber: address.streetNumber.trim(),
     line1: address.line1.trim(),
     line2: address.line2?.trim() || null,
     postalCode: address.postalCode.trim().toUpperCase(),
@@ -63,33 +73,183 @@ export class UsersService {
   }
 
   /** The user with their workshop profile, limited to what the app shows. */
-  findAccount(id: string) {
-    return this.prisma.user.findUnique({
+  async findAccount(id: string) {
+    const account = await this.prisma.user.findUnique({
       where: { id },
       select: {
         email: true,
         fullName: true,
         phone: true,
         role: true,
+        avatarKey: true,
+        passwordHash: true,
+        deliveryAddress: true,
+        billingAddress: true,
         workshop: {
           select: {
+            logoKey: true,
             workshopName: true,
             companyNumber: true,
             vatNumber: true,
             country: true,
             billingAddress: true,
             deliveryAddress: true,
+            authorizedIdFileName: true,
+            authorizedIdContentType: true,
+            authorizedIdSize: true,
+            authorizedIdStatus: true,
+            authorizedIdUploadedAt: true,
           },
         },
       },
     });
+    if (!account) return null;
+
+    // Storage keys stay internal; the app gets URLs.
+    const {
+      avatarKey,
+      passwordHash,
+      workshop,
+      deliveryAddress,
+      billingAddress,
+      ...base
+    } = account;
+    // The hash never leaves the server: only whether there is one.
+    const rest = { ...base, hasPassword: passwordHash !== null };
+    // A workshop's addresses live on its profile.
+    const addresses = workshop
+      ? {
+          deliveryAddress: workshop.deliveryAddress,
+          billingAddress: workshop.billingAddress,
+        }
+      : {
+          deliveryAddress: deliveryAddress ?? null,
+          billingAddress: billingAddress ?? deliveryAddress ?? null,
+        };
+    if (!workshop) {
+      return {
+        ...rest,
+        ...addresses,
+        avatarUrl: mediaUrl(avatarKey),
+        workshop: null,
+      };
+    }
+
+    const {
+      logoKey,
+      authorizedIdFileName,
+      authorizedIdContentType,
+      authorizedIdSize,
+      authorizedIdStatus,
+      authorizedIdUploadedAt,
+      ...details
+    } = workshop;
+    // Null for workshops registered before the ID was asked.
+    const authorizedId =
+      authorizedIdFileName && authorizedIdContentType
+        ? {
+            fileName: authorizedIdFileName,
+            contentType: authorizedIdContentType,
+            size: authorizedIdSize ?? 0,
+            status: authorizedIdStatus ?? 'PENDING',
+            uploadedAt: authorizedIdUploadedAt,
+          }
+        : null;
+    return {
+      ...rest,
+      ...addresses,
+      avatarUrl: mediaUrl(avatarKey),
+      workshop: { ...details, logoUrl: mediaUrl(logoKey), authorizedId },
+    };
   }
 
-  updateProfile(id: string, data: { fullName: string; phone?: string | null }) {
+  /** Creates a personal (non-workshop) buyer account. */
+  async createPersonal(
+    email: string,
+    dto: RegisterPersonalDto,
+    identity?: OnboardingIdentity,
+  ) {
+    try {
+      return await this.prisma.user.create({
+        data: {
+          email,
+          fullName: dto.fullName.trim(),
+          phone: dto.phone?.trim() || null,
+          role: 'CUSTOMER',
+          acceptedTermsAt: new Date(),
+          deliveryAddress: toAddressJson(dto.deliveryAddress),
+          billingAddress: toAddressJson(
+            dto.billingAddress ?? dto.deliveryAddress,
+          ),
+          identities: identity
+            ? {
+                create: {
+                  provider: identity.provider,
+                  subject: identity.subject,
+                },
+              }
+            : undefined,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw apiError(
+          HttpStatus.CONFLICT,
+          'EMAIL_ALREADY_USED',
+          'This email already has a Thriio account',
+        );
+      }
+      throw error;
+    }
+  }
+
+  /** Every account (buyer, workshop, seller) must keep a phone number. */
+  async updateProfile(
+    id: string,
+    data: { fullName: string; phone?: string | null },
+  ) {
+    const user = await this.findById(id);
+    if (!user) throw apiError(HttpStatus.UNAUTHORIZED, 'INVALID_TOKEN');
+    if (!data.phone?.trim()) {
+      throw apiError(
+        HttpStatus.BAD_REQUEST,
+        'VALIDATION_FAILED',
+        'A phone number is required',
+      );
+    }
+
     return this.prisma.user.update({
       where: { id },
       data: { fullName: data.fullName, phone: data.phone?.trim() || null },
     });
+  }
+
+  /**
+   * A personal account's saved addresses. Workshops change theirs with
+   * updateWorkshop; sellers don't buy.
+   */
+  async updateAddresses(userId: string, dto: UpdateAddressesDto) {
+    const user = await this.findById(userId);
+    if (!user) throw apiError(HttpStatus.UNAUTHORIZED, 'INVALID_TOKEN');
+    if (user.role !== 'CUSTOMER') {
+      throw apiError(
+        HttpStatus.FORBIDDEN,
+        'FORBIDDEN',
+        'Only personal accounts keep their addresses here',
+      );
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        deliveryAddress: toAddressJson(dto.deliveryAddress),
+        billingAddress: toAddressJson(dto.billingAddress),
+      },
+    });
+    return this.findAccount(userId);
   }
 
   /** Updates the user's workshop and returns the refreshed account. */
@@ -105,56 +265,16 @@ export class UsersService {
       );
     }
 
-    const { country } = current;
-    let companyNumber: string | undefined;
-
-    if (dto.companyNumber !== undefined) {
-      companyNumber = normalizeCompanyNumber(dto.companyNumber);
-
-      const valid =
-        country === 'FR' ? /^\d{14}$/.test(companyNumber) : !!companyNumber;
-      if (!valid) {
-        throw apiError(
-          HttpStatus.BAD_REQUEST,
-          'VALIDATION_FAILED',
-          'The company number is invalid',
-        );
-      }
-
-      if (
-        companyNumber !== current.companyNumber &&
-        (await this.companyNumberTaken(country, companyNumber))
-      ) {
-        throw companyNumberAlreadyUsed();
-      }
-    }
-
-    try {
-      await this.prisma.workshopProfile.update({
-        where: { userId },
-        data: {
-          workshopName: dto.workshopName,
-          companyNumber,
-          vatNumber:
-            dto.vatNumber === undefined
-              ? undefined
-              : dto.vatNumber.replace(/\s/g, '').toUpperCase() || null,
-          billingAddress:
-            dto.billingAddress && toAddressJson(dto.billingAddress),
-          deliveryAddress:
-            dto.deliveryAddress && toAddressJson(dto.deliveryAddress),
-        },
-      });
-    } catch (error) {
-      // Another workshop took the number between the check and the update.
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw companyNumberAlreadyUsed();
-      }
-      throw error;
-    }
+    // The SIRET / company number and VAT number stay as registered.
+    await this.prisma.workshopProfile.update({
+      where: { userId },
+      data: {
+        workshopName: dto.workshopName,
+        billingAddress: dto.billingAddress && toAddressJson(dto.billingAddress),
+        deliveryAddress:
+          dto.deliveryAddress && toAddressJson(dto.deliveryAddress),
+      },
+    });
 
     return this.findAccount(userId);
   }
@@ -193,6 +313,7 @@ export class UsersService {
   async createWorkshop(
     email: string,
     dto: RegisterWorkshopDto,
+    authorizedId: StoredAuthorizedId,
     identity?: OnboardingIdentity,
   ) {
     const country = dto.billingAddress.country;
@@ -213,12 +334,12 @@ export class UsersService {
             create: {
               workshopName: dto.workshopName.trim(),
               companyNumber,
-              vatNumber:
-                dto.vatNumber?.replace(/\s/g, '').toUpperCase() || null,
+              vatNumber: dto.vatNumber,
               country,
               billingAddress: toAddressJson(dto.billingAddress),
               deliveryAddress: toAddressJson(dto.deliveryAddress),
               acceptedTermsAt: new Date(),
+              ...authorizedIdColumns(authorizedId),
             },
           },
           identities: identity

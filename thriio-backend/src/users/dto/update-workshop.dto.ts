@@ -14,7 +14,11 @@ const trim = ({ value }: { value: unknown }) =>
 /** A field that may be left out, but not sent as null. */
 const Present = () => ValidateIf((_, value) => value !== undefined);
 
-/** Every field is optional: only what is sent is changed. */
+/**
+ * Every field is optional: only what is sent is changed. The SIRET /
+ * company number and the VAT number are set at registration and can't
+ * change: sending them is refused (unknown fields are rejected).
+ */
 export class UpdateWorkshopDto {
   @Present()
   @Transform(trim)
@@ -22,20 +26,6 @@ export class UpdateWorkshopDto {
   @IsNotEmpty()
   @MaxLength(160)
   workshopName?: string;
-
-  @Present()
-  @Transform(trim)
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(40)
-  companyNumber?: string;
-
-  /** An empty string removes the VAT number. */
-  @Present()
-  @Transform(trim)
-  @IsString()
-  @MaxLength(20)
-  vatNumber?: string;
 
   @Present()
   @ValidateNested()

@@ -23,9 +23,11 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "users:delete": "node scripts/delete-users.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1192.0",
     "@nestjs/bullmq": "^12.0.2",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.1",
@@ -45,7 +47,8 @@
     "nodemailer": "^10.6.7",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",

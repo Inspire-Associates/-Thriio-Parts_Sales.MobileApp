@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/theme/app_colors.dart';
+import '../../../../registration/domain/phone_number.dart';
+import '../../../../registration/presentation/widgets/phone_country_prefix.dart';
 import '../../../../../../l10n/app_localizations.dart';
 import '../../../../../../shared/widgets/buttons/app_primary_button.dart';
 import '../../../../auth/domain/entities/account_details.dart';
@@ -36,11 +38,9 @@ class _ProfileForm extends ConsumerStatefulWidget {
 }
 
 class _ProfileFormState extends ConsumerState<_ProfileForm> {
-  static final RegExp _phonePattern = RegExp(r'^\+?[\d\s().-]{8,20}$');
-
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.details.fullName);
-  late final _phone = TextEditingController(text: widget.details.phone ?? '');
+  late final _phone = PhoneNumberController(initial: widget.details.phone);
 
   bool _saving = false;
 
@@ -57,7 +57,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     final l10n = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final phone = _phone.text.trim();
+    final phone = _phone.e164;
 
     setState(() => _saving = true);
 
@@ -114,20 +114,23 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                 (value?.trim() ?? '').isEmpty ? l10n.accountNameRequired : null,
           ),
           const SizedBox(height: 16),
-          TextFormField(
-            controller: _phone,
-            enabled: !_saving,
-            keyboardType: TextInputType.phone,
-            autofillHints: const [AutofillHints.telephoneNumber],
-            decoration: field(
-              l10n.phoneLabel,
-              Icons.phone_outlined,
-            ).copyWith(hintText: l10n.phoneHint),
-            validator: (value) {
-              final text = value?.trim() ?? '';
-              if (text.isEmpty || _phonePattern.hasMatch(text)) return null;
-              return l10n.phoneInvalid;
-            },
+          ValueListenableBuilder(
+            valueListenable: _phone.country,
+            builder: (context, country, _) => TextFormField(
+              controller: _phone.number,
+              enabled: !_saving,
+              keyboardType: TextInputType.phone,
+              autofillHints: const [AutofillHints.telephoneNumberNational],
+              decoration: field(l10n.phoneLabel, Icons.phone_outlined).copyWith(
+                hintText: country.phoneExample,
+                prefixIcon: PhoneCountryPrefix(
+                  controller: _phone,
+                  enabled: !_saving,
+                ),
+              ),
+              // Every account (buyer, workshop, seller) must keep a number.
+              validator: (value) => _phone.validate(l10n, value),
+            ),
           ),
           const SizedBox(height: 16),
           TextFormField(

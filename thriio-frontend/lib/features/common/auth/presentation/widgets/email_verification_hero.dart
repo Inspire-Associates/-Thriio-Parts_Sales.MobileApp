@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/constants/auth_assets.dart';
 import '../../../../../core/theme/app_colors.dart';
 
-/// Illustration above the 6-digit code boxes.
+/// Illustration above the code boxes.
 ///
 /// Shows [AuthAssets.emailVerificationHero] if that image is added;
 /// otherwise draws a branded envelope in Flutter. No brake parts or tyres.

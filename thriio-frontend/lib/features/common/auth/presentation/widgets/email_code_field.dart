@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 
-/// Reusable OTP input with six visible digit boxes.
+/// Digits in every email code (login, registration, checkout, reset).
+const int kEmailCodeLength = 4;
+
+/// Reusable OTP input with one box per digit ([kEmailCodeLength]).
 ///
 /// Uses a single TextField to support:
 /// - OTP autofill
@@ -20,7 +23,7 @@ class EmailCodeField extends StatefulWidget {
     this.focusNode,
     this.hasError = false,
     this.enabled = true,
-    this.length = 6,
+    this.length = kEmailCodeLength,
   }) : assert(length > 0);
 
   final TextEditingController controller;

@@ -58,7 +58,7 @@ class AppPlaceholderScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
 
                   style: const TextStyle(
-fontFamily: 'Manrope',
+                    fontFamily: 'Manrope',
                     color: AppColors.primary,
                     fontSize: 28,
                     fontWeight: FontWeight.w800,

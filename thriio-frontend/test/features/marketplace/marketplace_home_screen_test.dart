@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:thriio/app/router/app_routes.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,7 +11,10 @@ import 'package:thriio/features/common/auth/domain/entities/account_details.dart
 import 'package:thriio/core/theme/app_theme.dart';
 import 'package:thriio/features/buyer/navigation/buyer_navigation_shell.dart';
 import 'package:thriio/features/common/auth/domain/entities/auth_user.dart';
+import 'package:thriio/core/storage/device_store.dart';
 import 'package:thriio/features/buyer/cart/application/cart_controller.dart';
+import 'package:thriio/features/buyer/saved_parts/application/saved_parts_controller.dart';
+import 'package:thriio/features/marketplace/home/data/home_sample_data.dart';
 import 'package:thriio/features/common/account/presentation/screens/account_screen.dart';
 import 'package:thriio/features/common/auth/data/repositories/fake_auth_repository.dart';
 import 'package:thriio/features/common/auth/presentation/providers/auth_repository_provider.dart';
@@ -42,7 +47,7 @@ class _SignedInRepository extends FakeAuthRepository {
   Future<AccountDetails> fetchAccount() async => AccountDetails(
     email: 'test@example.fr',
     fullName: _user.value!.fullName,
-    phone: '+33 6 12 34 56 78',
+    phone: '+33 6 98 76 54 32',
     workshop: const WorkshopDetails(
       name: 'Garage Martin',
       companyNumber: '73282932000074',
@@ -74,9 +79,11 @@ Widget _buildHome({
   double textScale = 1,
   FakeAuthRepository? repository,
   Widget home = const MarketplaceHomeScreen(),
+  DeviceStore? store,
 }) {
   return ProviderScope(
     overrides: [
+      deviceStoreProvider.overrideWithValue(store ?? MemoryDeviceStore()),
       if (repository != null)
         authRepositoryProvider.overrideWithValue(repository),
     ],
@@ -144,41 +151,224 @@ void main() {
     expect(find.text('Request a Part'), findsOneWidget);
   });
 
-  testWidgets('Add to cart confirms with a message', (tester) async {
-    await _setPhoneSize(tester);
+  for (final (role, expected) in [
+    (
+      'SELLER',
+      'Seller accounts can’t buy parts. Use a personal or workshop account.',
+    ),
+    ('CUSTOMER', 'Alternator (Valeo) added to cart'),
+    ('WORKSHOP', 'Alternator (Valeo) added to cart'),
+  ]) {
+    testWidgets('Add to cart as $role', (tester) async {
+      await _setPhoneSize(tester);
 
-    await tester.pumpWidget(_buildHome());
+      await tester.pumpWidget(
+        _buildHome(repository: _SignedInRepository(role)),
+      );
+      await tester.pump();
+
+      await tester.scrollUntilVisible(
+        find.text('Alternator (Valeo)'),
+        300,
+        scrollable: _pageScrollable,
+      );
+
+      // Tap the add-to-cart button inside the Alternator card itself,
+      // so the test does not depend on the order of featured parts.
+      final Finder alternatorCard = find.ancestor(
+        of: find.text('Alternator (Valeo)'),
+        matching: find.byType(ProductCard),
+      );
+
+      final Finder addToCartButton = find.descendant(
+        of: alternatorCard,
+        matching: find.byIcon(Icons.shopping_cart_outlined),
+      );
+
+      await tester.ensureVisible(addToCartButton);
+      await tester.pump();
+
+      await tester.tap(addToCartButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text(expected), findsOneWidget);
+    });
+  }
+
+  /// Home in a router with stand-in cart and saved-parts pages.
+  Future<ProviderContainer> pumpRoutedHome(
+    WidgetTester tester,
+    DeviceStore store,
+  ) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const MarketplaceHomeScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.cart,
+          builder: (context, state) => const Text('Cart page'),
+        ),
+        GoRoute(
+          path: AppRoutes.savedParts,
+          builder: (context, state) => const Text('Saved parts page'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [deviceStoreProvider.overrideWithValue(store)],
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          routerConfig: router,
+        ),
+      ),
+    );
     await tester.pump();
 
+    return ProviderScope.containerOf(
+      tester.element(find.byType(MarketplaceHomeScreen)),
+    );
+  }
+
+  /// The [tooltip] or [icon] button inside the Alternator card.
+  Future<void> tapInAlternatorCard(
+    WidgetTester tester, {
+    IconData? icon,
+    String? tooltip,
+  }) async {
     await tester.scrollUntilVisible(
       find.text('Alternator (Valeo)'),
       300,
       scrollable: _pageScrollable,
     );
-
-    // Tap the add-to-cart button inside the Alternator card itself,
-    // so the test does not depend on the order of featured parts.
-    final Finder alternatorCard = find.ancestor(
-      of: find.text('Alternator (Valeo)'),
-      matching: find.byType(ProductCard),
+    final button = find.descendant(
+      of: find.ancestor(
+        of: find.text('Alternator (Valeo)'),
+        matching: find.byType(ProductCard),
+      ),
+      matching: tooltip != null ? find.byTooltip(tooltip) : find.byIcon(icon!),
     );
+    await tester.ensureVisible(button);
+    await tester.pump();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
 
-    final Finder addToCartButton = find.descendant(
-      of: alternatorCard,
-      matching: find.byIcon(Icons.shopping_cart_outlined),
-    );
+  testWidgets('Guest add to cart stays on Home, is kept, opens the cart', (
+    tester,
+  ) async {
+    await _setPhoneSize(tester);
+    final store = MemoryDeviceStore();
+    final container = await pumpRoutedHome(tester, store);
 
-    await tester.ensureVisible(addToCartButton);
+    await tapInAlternatorCard(tester, icon: Icons.shopping_cart_outlined);
+
+    expect(find.byType(MarketplaceHomeScreen), findsOneWidget);
+    expect(find.text('Alternator (Valeo) added to cart'), findsOneWidget);
+    expect(container.read(cartItemCountProvider), 1);
+    expect(find.byTooltip('Cart, 1 item'), findsOneWidget);
+    expect(store.values[CartController.storageKey], isNotEmpty);
+
+    await tester.tap(find.text('View cart'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cart page'), findsOneWidget);
+  });
+
+  testWidgets('The heart saves the part; "View" opens saved parts', (
+    tester,
+  ) async {
+    await _setPhoneSize(tester);
+    final store = MemoryDeviceStore();
+    final container = await pumpRoutedHome(tester, store);
+
+    await tapInAlternatorCard(tester, tooltip: 'Add to favourites');
+
+    expect(find.text('Alternator (Valeo) saved to favourites'), findsOneWidget);
+    expect(container.read(savedPartsProvider), hasLength(1));
+    expect(store.values[SavedPartsController.storageKey], hasLength(1));
+
+    await tester.tap(find.text('View'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved parts page'), findsOneWidget);
+  });
+
+  testWidgets('The saved message goes away after 5 seconds', (tester) async {
+    await _setPhoneSize(tester);
+    await pumpRoutedHome(tester, MemoryDeviceStore());
+
+    await tapInAlternatorCard(tester, tooltip: 'Add to favourites');
+    const message = 'Alternator (Valeo) saved to favourites';
+    expect(find.text(message), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text(message), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
+  });
+
+  testWidgets('Cart and saved parts come back after the app restarts', (
+    tester,
+  ) async {
+    await _setPhoneSize(tester);
+    final partId = HomeSampleData.featuredParts.first.id;
+    final store = MemoryDeviceStore({
+      CartController.storageKey: {partId: 3},
+      SavedPartsController.storageKey: [partId],
+    });
+
+    final container = await pumpRoutedHome(tester, store);
     await tester.pump();
 
-    await tester.tap(addToCartButton);
-    await tester.pump();
+    expect(container.read(cartProvider), {partId: 3});
+    expect(container.read(savedPartsProvider), [partId]);
+    expect(find.byTooltip('Cart, 3 items'), findsOneWidget);
+  });
 
-    expect(find.byType(SnackBar), findsOneWidget);
+  testWidgets('Signing in keeps the cart; logging out empties it', (
+    tester,
+  ) async {
+    await _setPhoneSize(tester);
+    final repository = _SignedInRepository('CUSTOMER');
+    await repository.logout();
+    final store = MemoryDeviceStore();
+
+    await tester.pumpWidget(_buildHome(repository: repository, store: store));
+    await tester.pump();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MarketplaceHomeScreen)),
+    );
+    container.read(cartProvider.notifier).add('p-1001');
+    container.read(savedPartsProvider.notifier).toggle('p-1001');
+
+    repository._user.value = const AuthUser(email: 'test@example.fr');
+    await tester.pump();
+    expect(container.read(cartProvider), {'p-1001': 1});
+    expect(container.read(savedPartsProvider), ['p-1001']);
+
+    await repository.logout();
+    await tester.pump();
+    expect(container.read(cartProvider), isEmpty);
+    expect(container.read(savedPartsProvider), isEmpty);
+    expect(store.values, isEmpty);
   });
 
   for (final (role, hasCart) in [
-    (null, false),
+    // Guests keep a cart on the phone; sellers don't buy.
+    (null, true),
     ('SELLER', false),
     ('CUSTOMER', true),
     ('WORKSHOP', true),
@@ -216,7 +406,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(prompt), findsNothing);
 
-    await tester.pumpWidget(_buildHome(home: nav(4)));
+    // Five tabs: categories are reached from Home, not from the bar.
+    expect(find.text('Categories'), findsNothing);
+    for (final tab in ['Home', 'Search', 'Requests', 'Orders', 'Account']) {
+      expect(find.text(tab), findsOneWidget, reason: tab);
+    }
+
+    await tester.pumpWidget(
+      _buildHome(home: nav(BuyerBottomNavigation.accountIndex)),
+    );
     await tester.pumpAndSettle();
     expect(find.text(prompt), findsOneWidget);
 
@@ -226,9 +424,17 @@ void main() {
 
     final repository = _SignedInRepository('WORKSHOP');
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(_buildHome(repository: repository, home: nav(4)));
+    await tester.pumpWidget(
+      _buildHome(
+        repository: repository,
+        home: nav(BuyerBottomNavigation.accountIndex),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text(prompt), findsNothing);
+    // This account has no password: the same strip offers to add one.
+    expect(find.text('Add a password to log in faster'), findsOneWidget);
+    expect(find.text('Add password'), findsOneWidget);
 
     await repository.logout();
     await tester.pumpAndSettle();
@@ -287,7 +493,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome to Thriio'), findsOneWidget);
-    expect(find.text('My orders'), findsOneWidget);
+    // Orders are only for logged-in accounts; saved parts and the cart
+    // are kept on the phone for guests too.
+    expect(find.text('My orders'), findsNothing);
+    expect(find.text('Saved parts'), findsOneWidget);
+    expect(find.text('Shopping Cart'), findsOneWidget);
+    expect(find.text('Part requests'), findsNothing);
     expect(find.text('Log out'), findsNothing);
     expect(find.text('Log In'), findsNothing);
 
@@ -340,6 +551,80 @@ void main() {
     expect(repository.currentUser.value, isNull);
   });
 
+  for (final withPassword in [false, true]) {
+    testWidgets(
+      'No password: tag and logout warning (password: $withPassword)',
+      (tester) async {
+        await _setPhoneSize(tester);
+        final repository = FakeAuthRepository(delay: Duration.zero);
+        if (withPassword) repository.passwords['marie@example.fr'] = 'Ab#12345';
+
+        await tester.pumpWidget(
+          _buildHome(repository: repository, home: const AccountScreen()),
+        );
+        final login = repository.verifyEmailCode(
+          email: 'marie@example.fr',
+          code: FakeAuthRepository.testCode,
+        );
+        await tester.pump(const Duration(milliseconds: 1));
+        await login;
+        await tester.pumpAndSettle();
+
+        // The tag in the profile card.
+        expect(
+          find.text('Add your password'),
+          withPassword ? findsNothing : findsOneWidget,
+        );
+
+        await tester.scrollUntilVisible(
+          find.text('Log out'),
+          250,
+          scrollable: _pageScrollable,
+        );
+        await tester.ensureVisible(find.text('Log out'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Log out'));
+        await tester.pumpAndSettle();
+
+        const warning = "You haven't added a password yet.";
+        if (withPassword) {
+          expect(find.textContaining(warning), findsNothing);
+          expect(find.text('Add password'), findsNothing);
+          return;
+        }
+
+        expect(find.textContaining(warning), findsOneWidget);
+        await tester.tap(find.text('Add password'));
+        await tester.pumpAndSettle();
+
+        // Still signed in, on Create password.
+        expect(find.text('Create New Password'), findsWidgets);
+        expect(repository.currentUser.value, isNotNull);
+      },
+    );
+  }
+
+  testWidgets('The "Add your password" tag opens Create password', (
+    tester,
+  ) async {
+    await _setPhoneSize(tester);
+    final repository = FakeAuthRepository(delay: Duration.zero);
+    await tester.pumpWidget(
+      _buildHome(repository: repository, home: const AccountScreen()),
+    );
+    final login = repository.verifyEmailCode(
+      email: 'marie@example.fr',
+      code: FakeAuthRepository.testCode,
+    );
+    await tester.pump(const Duration(milliseconds: 1));
+    await login;
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add your password'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create New Password'), findsWidgets);
+  });
+
   // Every entry of the workshop Account tab opens a page with content.
   for (final (entry, expected) in [
     ('To pay', 'No orders waiting for payment.'),
@@ -362,9 +647,12 @@ void main() {
     ),
     ('Saved parts', 'No saved parts yet. Parts you save will appear here.'),
     ('Manage profile > Workshop information', 'Garage Martin'),
-    ('Manage profile > Representative details', '+33 6 12 34 56 78'),
+    ('Manage profile > Representative details', '6 98 76 54 32'),
     ('Manage profile > Business registration & VAT', 'FR44732829320'),
-    ('Manage profile > Billing & delivery addresses', '5 avenue Foch'),
+    // An address saved as one line is split: number 5, street.
+    ('Manage profile > Billing & delivery addresses', 'avenue Foch'),
+    ('Manage profile > Create password', 'Create New Password'),
+    ('Manage profile > Forgot password', 'Forgot Password?'),
     ('Notification preferences', 'Offers and news'),
     ('Privacy & security', 'How you log in'),
     ('Help & support', 'How do I log in?'),
@@ -397,14 +685,8 @@ void main() {
 
   for (final (entry, expected) in [
     ('Help & support', 'How do I log in?'),
-    (
-      'Terms of Service',
-      'This document is being prepared and will be published here before Thriio launches.',
-    ),
-    (
-      'Privacy Policy',
-      'This document is being prepared and will be published here before Thriio launches.',
-    ),
+    ('Terms of Service', '1. Who we are'),
+    ('Privacy Policy', '1. Data controller'),
     ('About Thriio', 'About Thriio'),
   ]) {
     testWidgets('Guest account: "$entry" opens its page', (tester) async {
@@ -448,9 +730,7 @@ void main() {
     expect(find.text('Business details'), findsOneWidget);
   });
 
-  testWidgets('Saving registration details sends the number and VAT', (
-    tester,
-  ) async {
+  testWidgets('SIRET and VAT are shown but cannot be changed', (tester) async {
     await _setPhoneSize(tester);
     final repository = _SignedInRepository('WORKSHOP');
 
@@ -464,23 +744,15 @@ void main() {
     await tester.tap(find.text('Business registration & VAT'));
     await tester.pumpAndSettle();
 
-    final fields = find.byType(TextFormField);
-
-    // A short SIRET is stopped before anything is sent.
-    await tester.enterText(fields.first, '123');
-    await tester.tap(find.text('Save changes'));
-    await tester.pumpAndSettle();
+    expect(find.text('73282932000074'), findsOneWidget);
+    expect(find.text('FR44732829320'), findsOneWidget);
+    final fields = tester.widgetList<TextField>(find.byType(TextField));
+    expect(fields, hasLength(2));
+    expect(fields.every((field) => field.enabled == false), isTrue);
+    expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(2));
+    expect(find.text('Save changes'), findsNothing);
+    expect(find.textContaining("can't be changed"), findsOneWidget);
     expect(repository.workshopUpdates, isEmpty);
-
-    await tester.enterText(fields.first, '12345678901234');
-    await tester.enterText(fields.last, 'fr12345678901');
-    await tester.tap(find.text('Save changes'));
-    await tester.pumpAndSettle();
-
-    expect(repository.workshopUpdates.single.toJson(), {
-      'companyNumber': '12345678901234',
-      'vatNumber': 'FR12345678901',
-    });
   });
 
   testWidgets('Workshop account fits: small phone, French, large text', (

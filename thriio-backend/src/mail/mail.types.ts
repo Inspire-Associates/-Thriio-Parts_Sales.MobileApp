@@ -1,6 +1,6 @@
 export const MAIL_QUEUE = 'mail';
 
-export type CodePurpose = 'login' | 'registration';
+export type CodePurpose = 'login' | 'registration' | 'reset';
 export type MailLocale = 'fr' | 'en';
 
 export interface VerificationCodeJob {

@@ -16,7 +16,7 @@ export const RESEND_LOCK_SECONDS = 2 * 60;
 export const MAX_ATTEMPTS = 5;
 
 /**
- * 6-digit email codes, kept in Redis:
+ * 4-digit email codes, kept in Redis:
  * - `otp:{purpose}:{email}` hash { hash, attempts }, expires after 5 min
  * - `otp:lock:{purpose}:{email}` blocks a new code for 2 min
  *
@@ -64,7 +64,7 @@ export class OtpService {
     }
 
     const code =
-      this.devCode ?? randomInt(0, 1_000_000).toString().padStart(6, '0');
+      this.devCode ?? randomInt(0, 10_000).toString().padStart(4, '0');
     const key = this.codeKey(purpose, email);
 
     await this.redis

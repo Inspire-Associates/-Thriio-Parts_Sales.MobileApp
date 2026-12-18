@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_radius.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../buyer/vehicle_selection/application/my_vehicles_controller.dart';
 
-/// Lavender card: "Select Your Vehicle".
-class SelectVehicleCard extends StatelessWidget {
+/// Lavender card: "Select Your Vehicle", or the chosen vehicle with
+/// "Change".
+class SelectVehicleCard extends ConsumerWidget {
   const SelectVehicleCard({super.key, required this.onTap});
 
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final vehicle = ref.watch(myVehiclesProvider.select((v) => v.selected));
 
     return Material(
       color: AppColors.lavender,
@@ -47,7 +51,9 @@ class SelectVehicleCard extends StatelessWidget {
 
                   children: [
                     Text(
-                      l10n.homeSelectVehicleTitle,
+                      vehicle == null
+                          ? l10n.homeSelectVehicleTitle
+                          : '${vehicle.name} ${vehicle.variant}',
                       style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 16,
@@ -58,7 +64,9 @@ class SelectVehicleCard extends StatelessWidget {
                     const SizedBox(height: 2),
 
                     Text(
-                      l10n.homeSelectVehicleSubtitle,
+                      vehicle == null
+                          ? l10n.homeSelectVehicleSubtitle
+                          : '${vehicle.year} • ${vehicle.engineLabel(l10n)}',
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
@@ -67,6 +75,19 @@ class SelectVehicleCard extends StatelessWidget {
                   ],
                 ),
               ),
+
+              if (vehicle != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: Text(
+                    l10n.vehicleChange,
+                    style: const TextStyle(
+                      color: AppColors.darkPurple,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
 
               const Icon(
                 Icons.chevron_right_rounded,

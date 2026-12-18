@@ -72,6 +72,80 @@ class PostalCodeDirectory {
     return _codes[country]?[key] ?? const {};
   }
 
+  /// True when [city] is one of the places of [postalCode]. Countries
+  /// without a file, and unknown codes, are not checked here (see
+  /// [covers] and [contains]).
+  ///
+  /// Case, accents, hyphens and "St" / "Ste" don't matter, and a city
+  /// name alone matches its districts ("Paris" for "Paris 02").
+  bool matchesCity(SupportedCountry country, String postalCode, String city) {
+    final places = placesFor(country, postalCode);
+    if (places.isEmpty) return true;
+
+    final wanted = comparablePlace(city);
+    if (wanted.isEmpty) return true;
+
+    for (final place in places) {
+      final known = comparablePlace(place);
+      if (known == wanted) return true;
+      // "Lyon 06" -> "Lyon"; "Marseille 01" -> "Marseille".
+      final withoutDistrict = known.replaceFirst(RegExp(r' \d+( \w+)*$'), '');
+      if (withoutDistrict == wanted) return true;
+    }
+    return false;
+  }
+
+  static const Map<String, String> _accents = {
+    'à': 'a',
+    'â': 'a',
+    'ä': 'a',
+    'á': 'a',
+    'ã': 'a',
+    'å': 'a',
+    'ç': 'c',
+    'é': 'e',
+    'è': 'e',
+    'ê': 'e',
+    'ë': 'e',
+    'î': 'i',
+    'ï': 'i',
+    'í': 'i',
+    'ì': 'i',
+    'ô': 'o',
+    'ö': 'o',
+    'ó': 'o',
+    'ò': 'o',
+    'õ': 'o',
+    'û': 'u',
+    'ü': 'u',
+    'ù': 'u',
+    'ú': 'u',
+    'ÿ': 'y',
+    'ñ': 'n',
+    'œ': 'oe',
+    'æ': 'ae',
+    'ß': 'ss',
+  };
+
+  /// "Saint-Étienne CEDEX 2" -> "saint etienne".
+  static String comparablePlace(String value) {
+    final lower = value.toLowerCase();
+    final plain = StringBuffer();
+    for (final char in lower.split('')) {
+      plain.write(_accents[char] ?? char);
+    }
+    var text = plain
+        .toString()
+        .replaceAll(RegExp(r"[-'’.,/()]"), ' ')
+        .replaceAll(RegExp(r'\bcedex\b.*$'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    text = text
+        .replaceAll(RegExp(r'\bste\b'), 'sainte')
+        .replaceAll(RegExp(r'\bst\b'), 'saint');
+    return text;
+  }
+
   /// Lookup key: the digits of the code, so `L-1009`, `94391 CEDEX` and
   /// `94391` all match their plain number.
   static String? normalize(String raw) {

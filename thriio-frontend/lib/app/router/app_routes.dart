@@ -9,6 +9,8 @@ class AppRoutes {
 
   static const String login = '/login';
 
+  static const String forgotPassword = '/forgot-password';
+
   static const String register = '/register';
 
   // Buyer bottom-navigation tabs
@@ -25,11 +27,20 @@ class AppRoutes {
   // Buyer screens opened on top of the tabs
   static const String categories = '/buyer/categories';
 
+  static const String categoryParts = '/buyer/category/:categoryId';
+
+  static String categoryPartsFor(String categoryId) =>
+      '/buyer/category/$categoryId';
+
   static const String vehicleSelection = '/buyer/vehicle-selection';
 
   static const String notifications = '/buyer/notifications';
 
   static const String cart = '/buyer/cart';
+
+  static const String savedParts = '/buyer/saved-parts';
+
+  static const String checkout = '/buyer/checkout';
 
   static const String requestPart = '/buyer/request-part';
 
@@ -37,10 +48,14 @@ class AppRoutes {
 
   static String partDetailsFor(String partId) => '/buyer/parts/$partId';
 
-  // Business registration
+  // Registration
   static const String workshopRegister = '/workshop/register';
 
   static const String sellerRegister = '/seller/register';
+
+  static const String sellerVerification = '/seller/verification';
+
+  static const String sellerStatus = '/seller/status';
 
   static const String sellerDashboard = '/seller/dashboard';
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +13,10 @@ import 'package:thriio/features/common/auth/presentation/providers/auth_reposito
 import 'package:thriio/features/common/registration/data/postal_code_directory.dart';
 import 'package:thriio/features/common/registration/presentation/providers/postal_code_provider.dart';
 import 'package:thriio/features/common/registration/presentation/screens/workshop_register_screen.dart';
+import 'package:thriio/features/common/registration/presentation/widgets/authorized_id_upload.dart';
 import 'package:thriio/l10n/app_localizations.dart';
+
+import '../../support/labeled_field.dart';
 
 /// Small in-memory postal list instead of the CSV assets.
 final _testPostalCodes = PostalCodeDirectory.fromCsv({
@@ -26,6 +31,7 @@ ProviderScope _scope(Widget child) => ProviderScope(
       FakeAuthRepository(delay: Duration.zero),
     ),
     postalCodeDirectoryProvider.overrideWith((ref) async => _testPostalCodes),
+    documentPickerProvider.overrideWithValue(_FakePicker()),
   ],
   child: child,
 );
@@ -64,14 +70,19 @@ Future<void> _setSize(
   addTearDown(tester.view.reset);
 }
 
-/// Text field whose label (above it) is [label].
-Finder _field(String label) => find.descendant(
-  of: find.ancestor(of: find.text(label), matching: find.byType(Column)).first,
-  matching: find.byType(TextFormField),
-);
+/// The file picker, without the platform dialog.
+class _FakePicker implements DocumentPicker {
+  @override
+  Future<PickedDocument?> pick({
+    List<String> extensions = kDocumentExtensions,
+    int maxBytes = kMaxDocumentBytes,
+  }) async => PickedDocument(bytes: Uint8List(4), fileName: 'passport.pdf');
+}
+
+Finder _field(WidgetTester tester, String label) => labeledField(tester, label);
 
 Future<void> _enter(WidgetTester tester, String label, String value) async {
-  final field = _field(label);
+  final field = _field(tester, label);
   await tester.ensureVisible(field);
   await tester.enterText(field, value);
 }
@@ -92,11 +103,12 @@ Future<void> _completeStep1(
 }) async {
   await _enter(tester, 'Full name', 'Marie Dupont');
   await _enter(tester, 'Email address', email);
+  await _enter(tester, 'Phone number', '+33 6 12 34 56 78');
   await _tap(tester, find.text('Next'));
 }
 
-/// Step 2: type the code (verifies on the 6th digit).
-Future<void> _verify(WidgetTester tester, [String code = '123456']) async {
+/// Step 2: type the code (verifies on the 4th digit).
+Future<void> _verify(WidgetTester tester, [String code = '1234']) async {
   await tester.enterText(find.byType(TextField), code);
   await tester.pumpAndSettle();
 }
@@ -113,11 +125,14 @@ Future<void> _verifyAndDismiss(WidgetTester tester) async {
 Future<void> _completeStep2(WidgetTester tester) async {
   await _enter(tester, 'Workshop name', 'Garage Dupont');
   await _enter(tester, 'SIRET number', '732 829 320 00074');
+  await _enter(tester, 'VAT number', 'FR 44 732 829 320');
+  await _tap(tester, find.byKey(const Key('authorized-id-upload')));
   await _tap(tester, find.text('Next'));
 }
 
 Future<void> _completeStep3(WidgetTester tester) async {
-  await _enter(tester, 'Street address', '12 rue de la Paix');
+  await _enter(tester, 'Street number', '12');
+  await _enter(tester, 'Street address', 'Rue de la Paix');
   await _enter(tester, 'Postal code', '75002');
   await _enter(tester, 'City', 'Paris');
   await _tap(
@@ -128,7 +143,7 @@ Future<void> _completeStep3(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('Step 1: account fields, phone optional, no extra texts', (
+  testWidgets('Step 1: account fields, phone required, no extra texts', (
     tester,
   ) async {
     await _setSize(tester);
@@ -140,7 +155,8 @@ void main() {
     expect(find.text('Google'), findsOneWidget);
     expect(find.text('Full name'), findsOneWidget);
     expect(find.text('Email address'), findsOneWidget);
-    expect(find.text('Phone number (optional)'), findsOneWidget);
+    expect(find.text('Phone number'), findsOneWidget);
+    expect(find.textContaining('(optional)'), findsNothing);
     expect(
       find.text("We'll email you a code to verify this address."),
       findsOneWidget,
@@ -169,12 +185,15 @@ void main() {
     expect(find.text('This field is required'), findsOneWidget); // name
     expect(find.text('Enter your email address'), findsWidgets); // email
 
-    // Phone is optional: a bad number is rejected, empty is fine.
-    await _enter(tester, 'Phone number (optional)', '12');
+    // Phone is required, and must be a real number.
+    expect(find.text('Enter a phone number'), findsOneWidget);
+    await _enter(tester, 'Phone number', '12');
     await _tap(tester, find.text('Next'));
-    expect(find.text('Enter a valid phone number'), findsOneWidget);
+    expect(
+      find.text('Enter a valid number (France, +33), e.g. 6 12 34 56 78'),
+      findsOneWidget,
+    );
 
-    await _enter(tester, 'Phone number (optional)', '');
     await _completeStep1(tester);
 
     // Email verified before any business details.
@@ -184,7 +203,7 @@ void main() {
     expect(find.text('Workshop name'), findsNothing);
 
     // Wrong code stays here.
-    await _verify(tester, '000000');
+    await _verify(tester, '0000');
     expect(find.text('Verify Your Email'), findsOneWidget);
 
     await _verify(tester);
@@ -210,6 +229,19 @@ void main() {
     await _enter(tester, 'SIRET number', '123');
     await _tap(tester, find.text('Next'));
     expect(find.text('Enter the 14-digit SIRET number'), findsOneWidget);
+    // The VAT number is required too, in a valid format.
+    expect(find.text('Enter the VAT number'), findsOneWidget);
+    // So is the authorized person's ID.
+    expect(
+      find.text('Upload the ID of the owner or an authorized person.'),
+      findsOneWidget,
+    );
+    await _enter(tester, 'VAT number', 'FR123');
+    await _tap(tester, find.text('Next'));
+    expect(
+      find.text('Enter a valid VAT number, e.g. FR44732829320'),
+      findsOneWidget,
+    );
 
     await _tap(tester, find.text('Back'));
     expect(find.text('Step 1 of 4'), findsOneWidget);
@@ -225,6 +257,30 @@ void main() {
     await _enter(tester, 'Email address', 'other@example.fr');
     await _tap(tester, find.text('Next'));
     expect(find.text('Verify Your Email'), findsOneWidget);
+  });
+
+  testWidgets('SIRET and VAT boxes on one line; ID upload shows the file', (
+    tester,
+  ) async {
+    await _setSize(tester);
+    await tester.pumpWidget(_buildScreen());
+    await tester.pumpAndSettle();
+
+    await _completeStep1(tester);
+    await _verifyAndDismiss(tester);
+
+    final siret = tester.getRect(_field(tester, 'SIRET number'));
+    final vat = tester.getRect(_field(tester, 'VAT number'));
+    expect(siret.top, closeTo(vat.top, 0.5));
+    expect(siret.right, lessThan(vat.left));
+
+    expect(
+      find.textContaining('Authorized person ID', findRichText: true),
+      findsOneWidget,
+    );
+    await _tap(tester, find.byKey(const Key('authorized-id-upload')));
+    expect(find.text('passport.pdf'), findsOneWidget);
+    expect(find.text('Replace'), findsOneWidget);
   });
 
   testWidgets('Step 4: postal code checked against the CSV list', (
@@ -258,14 +314,58 @@ void main() {
       findsOneWidget,
     );
 
-    // Listed code passes.
+    // Listed code, but another city's.
     await _enter(tester, 'Postal code', '69001');
+    await _enter(tester, 'City', 'Paris');
+    await _tap(tester, find.text('Create Account'));
+    expect(
+      find.text("This postal code doesn't match the city"),
+      findsOneWidget,
+    );
+
+    // The city's own code passes (case and accents don't matter).
+    await _enter(tester, 'City', 'LYON');
     await _tap(tester, find.text('Create Account'));
     expect(find.text('Enter a valid postal code'), findsNothing);
     expect(
       find.text("This postal code doesn't exist in the selected country"),
       findsNothing,
     );
+    expect(find.text("This postal code doesn't match the city"), findsNothing);
+
+    // The street number comes before the street, and is required.
+    final number = tester.getTopLeft(find.text('Street number').first);
+    final street = tester.getTopLeft(find.text('Street address').first);
+    expect(number.dx, lessThan(street.dx));
+    expect(find.text('This field is required'), findsWidgets);
+  });
+
+  testWidgets('Typing the street suggests addresses; picking one fills them', (
+    tester,
+  ) async {
+    await _setSize(tester, const Size(390, 1400));
+    await tester.pumpWidget(_buildScreen());
+    await tester.pumpAndSettle();
+
+    await _completeStep1(tester);
+    await _verifyAndDismiss(tester);
+    await _completeStep2(tester);
+
+    await _enter(tester, 'Street address', 'rue de la paix');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    final suggestion = find.text('75002 Paris');
+    expect(suggestion, findsOneWidget);
+    await tester.tap(suggestion);
+    await tester.pumpAndSettle();
+
+    String text(String label) =>
+        tester.widget<TextFormField>(_field(tester, label)).controller!.text;
+    expect(text('Street number'), '12');
+    expect(text('Street address'), 'Rue de la Paix');
+    expect(text('Postal code'), '75002');
+    expect(text('City'), 'Paris');
   });
 
   testWidgets('Country menu is as wide as the input field', (tester) async {
@@ -343,14 +443,12 @@ void main() {
     expect(find.text('Verify Your Email'), findsNothing);
     expect(find.byType(WorkshopRegisterScreen), findsNothing);
     expect(
-      find.text(
-        "Workshop account created. Welcome to Thriio!",
-      ),
+      find.text("Workshop account created. Welcome to Thriio!"),
       findsOneWidget,
     );
   });
 
-  testWidgets('An email that already has an account is offered a login', (
+  testWidgets('An already registered email is refused before any code', (
     tester,
   ) async {
     await _setSize(tester);
@@ -359,20 +457,16 @@ void main() {
 
     await _completeStep1(tester, email: FakeAuthRepository.takenEmail);
 
-    // Nothing is revealed before the code is verified.
-    expect(find.text('Verify Your Email'), findsOneWidget);
-    expect(find.text('You already have an account'), findsNothing);
-
-    await _verifyAndDismiss(tester);
-
-    expect(find.text('You already have an account'), findsOneWidget);
-    expect(find.text('Log In'), findsWidgets);
-
-    await tester.tap(find.text('Use another email'));
-    await tester.pumpAndSettle();
-
+    // No code is sent: the email step stays, with the message.
+    expect(find.text('Verify Your Email'), findsNothing);
+    expect(
+      find.text(
+        'This email is already registered. Log in instead, or use a '
+        'different email.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Step 1 of 4'), findsOneWidget);
-    expect(find.text('Workshop name'), findsNothing);
   });
 
   testWidgets('No overflow on any step: small phone in French, large text', (

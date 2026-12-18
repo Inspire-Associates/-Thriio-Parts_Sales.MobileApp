@@ -16,7 +16,7 @@
   "menu": "Menu",
   "notifications": "Notifications",
   "cart": "Cart",
-  "cartWithCount": "Cart, {count} items",
+  "cartWithCount": "{count, plural, =1{Cart, 1 item} other{Cart, {count} items}}",
   "@cartWithCount": {
     "placeholders": {
       "count": {
@@ -94,16 +94,16 @@
   "orContinueWith": "Or continue with",
   "emailRequired": "Enter your email address",
   "emailInvalid": "Enter a valid email address",
-  "loginSubtitle": "Log in with your email. No password needed.",
+  "loginSubtitle": "Log in with your email, then your password or a code.",
   "loginContinue": "Continue",
-  "loginEmailHelp": "We'll email you a 6-digit code.",
+  "loginEmailHelp": "If you've created a password we'll ask for it; otherwise we'll email you a 4-digit code.",
   "codeTitle": "Verify Your Email",
-  "codeFieldLabel": "6-digit code",
+  "codeFieldLabel": "4-digit code",
   "codeVerify": "Verify Email",
   "codeResend": "Resend Code",
   "codeResent": "A new code is on its way.",
   "codeChangeEmail": "Change Email Address",
-  "codeRequired": "Enter the 6-digit code",
+  "codeRequired": "Enter the 4-digit code",
   "codeInvalid": "That code isn't right. Please check the email and try again.",
   "codeExpired": "This code has expired. Tap Resend code to get a new one.",
   "codeTooManyAttempts": "Too many tries. Please wait a few minutes and try again.",
@@ -117,7 +117,7 @@
       }
     }
   },
-  "codeSentTo": "We've sent a 6-digit verification code to",
+  "codeSentTo": "We've sent a 4-digit verification code to",
   "codeDidntReceive": "Didn't receive the code?",
   "registerWorkshopTitle": "Register Your Workshop",
   "registerWorkshopSubtitle": "Buy parts for your workshop and keep every invoice in one place.",
@@ -134,17 +134,17 @@
   "siretInvalid": "Enter the 14-digit SIRET number",
   "companyNumberLabel": "Company registration number",
   "companyNumberHint": "As shown on your registration",
-  "vatLabel": "VAT number (optional)",
-  "vatHint": "e.g. FR12345678901",
+  "vatLabel": "VAT number",
+  "vatHint": "e.g. FR44732829320",
   "fullNameLabel": "Full name",
   "fullNameHint": "Enter your full name",
   "emailAddressLabel": "Email address",
-  "phoneLabel": "Phone number (optional)",
+  "phoneLabel": "Phone number",
   "phoneHint": "e.g. +33 6 12 34 56 78",
   "phoneInvalid": "Enter a valid phone number",
   "countryLabel": "Country / Region",
   "addressLine1Label": "Street address",
-  "addressLine1Hint": "Number and street",
+  "addressLine1Hint": "Start typing the street, e.g. Rue de la Paix",
   "addressLine2Label": "Apartment, unit, etc. (optional)",
   "addressLine2Hint": "Building, floor, unit",
   "postalCodeLabel": "Postal code",
@@ -159,7 +159,7 @@
   "registerCreateAccount": "Create Account",
   "registerEmailHelp": "We'll email you a code to verify this address.",
   "registerFixErrors": "Please check the highlighted fields.",
-  "emailAlreadyUsed": "This email is already used by a Thriio account. Please use a different email.",
+  "emailAlreadyUsed": "This email is already registered. Log in instead, or use a different email.",
   "registerSuccess": "Workshop account created. Welcome to Thriio!",
   "socialFilled": "Details added from {provider}. Please complete the rest.",
   "@socialFilled": {
@@ -286,7 +286,7 @@
   "accountNotifyOffersBody": "Discounts and new features from Thriio",
   "accountSignInSecurity": "Sign-in and security",
   "accountSignInMethod": "How you log in",
-  "accountSignInMethodBody": "With a one-time code sent to your email, or with Google. Thriio has no password to steal or forget.",
+  "accountSignInMethodBody": "With your password if you've created one, a one-time code sent to your email, or Google.",
   "accountYourData": "Your data",
   "accountWhatWeStore": "What Thriio stores",
   "accountWhatWeStoreBody": "Your name, email and phone number. For workshops, also the business name, company and VAT numbers, and addresses.",
@@ -294,7 +294,7 @@
   "accountYourRightsBody": "Under the GDPR you can ask to see, correct, export or delete your personal data.",
   "accountAboutBody": "Thriio is a marketplace for vehicle parts. It helps workshops and drivers find the right part and connects them with sellers.",
   "helpLoginQ": "How do I log in?",
-  "helpLoginA": "Enter your email and we’ll send you a 6-digit code. You can also use Google. There is no password.",
+  "helpLoginA": "Enter your email and tap Continue. If you've created a password, enter it; otherwise we'll send you a 4-digit code. You can also use Google. Create or reset a password in Manage profile.",
   "helpCodeQ": "I didn’t receive my code",
   "helpCodeA": "Check your spam folder and that the email address is right. You can ask for a new code after 2 minutes. A code is valid for 5 minutes.",
   "helpProfileQ": "How do I change my name or phone number?",
@@ -310,5 +310,379 @@
   "accountChangesSaved": "Your changes have been saved.",
   "accountCountryLocked": "The country is set when the workshop is registered.",
   "accountNoWorkshop": "This account has no workshop details.",
-  "authAccountNotFound": "This email isn't registered. Check the address, or create an account from the Account tab."
+  "authAccountNotFound": "This email isn't registered. Check the address, or create an account from the Account tab.",
+  "legalDraftNotice": "Draft. This text is waiting for legal review and will change before Thriio launches.",
+  "photoProfile": "Profile photo",
+  "photoWorkshopLogo": "Workshop logo",
+  "photoTake": "Take a photo",
+  "photoChoose": "Choose from gallery",
+  "photoUploadFile": "Upload a file",
+  "photoRemove": "Remove photo",
+  "photoSaved": "Photo saved",
+  "photoRemoved": "Photo removed",
+  "photoInvalid": "Choose a JPEG, PNG or WebP image under 8 MB.",
+  "photoNeedsServer": "Photos need the Thriio server. Run the app with dev.json.",
+  "photoNoAccess": "Allow access to the camera or your photos in Settings, then try again.",
+  "cartSellerNotAllowed": "Seller accounts can’t buy parts. Use a personal or workshop account.",
+  "sellerRegTitle": "Garage Registration",
+  "sellerRegSubtitle": "Register your garage / business and start selling on Thriio.",
+  "sellerStepDetails": "Business Details",
+  "sellerStepVerification": "Verification",
+  "sellerBusinessInfoTitle": "Business Information",
+  "sellerBusinessInfoSubtitle": "Tell us about your garage / business.",
+  "sellerBusinessName": "Business Name",
+  "sellerBusinessNameHint": "e.g. Lyon Auto Garage",
+  "sellerBusinessType": "Business Type",
+  "sellerTypePartsStore": "Automotive Parts Store",
+  "sellerTypeGarage": "Car Service & Parts",
+  "sellerTypeDismantler": "Vehicle Dismantler",
+  "sellerTypeOther": "Other",
+  "sellerContactPerson": "Contact Person",
+  "sellerBusinessEmail": "Business Email",
+  "sellerBusinessPhone": "Business Phone",
+  "sellerAddressTitle": "Business Address",
+  "sellerAddressSubtitle": "Where is your garage / business located?",
+  "sellerCountry": "Country",
+  "sellerStreet": "Street Address",
+  "sellerCity": "City",
+  "sellerPostalCode": "Postal Code",
+  "sellerSecureTitle": "Your Information is Secure",
+  "sellerSecureBody": "We keep your data safe and use it only for verification and account setup.",
+  "sellerSaveContinue": "Save & Continue",
+  "sellerFinishLater": "Save and finish later",
+  "sellerSavedForLater": "Saved. Finish your verification any time from the Account tab.",
+  "sellerAccountExistsBody": "This email already has a Thriio account. Log in with it, or use another email for your business.",
+  "sellerVerifyTitle": "Business Verification",
+  "sellerVerifySubtitle": "Verify your business to start selling securely on Thriio.",
+  "sellerDetailsCompleted": "Business Details Completed",
+  "sellerEditDetails": "Edit Details",
+  "sellerTaxTitle": "Registration & Tax Details",
+  "sellerRegistrationNumber": "Business Registration Number",
+  "sellerRegistrationHintFr": "SIRET (14 digits)",
+  "sellerRegistrationHint": "e.g. BR/JA/2022/01567",
+  "sellerRegistrationInvalidFr": "Enter the 14-digit SIRET number.",
+  "sellerTaxStatus": "Tax Registration Status",
+  "sellerVatRegistered": "VAT Registered",
+  "sellerNotVatRegistered": "Not VAT Registered",
+  "sellerVatNumber": "VAT Number",
+  "sellerVatNumberHint": "e.g. FR44732829320",
+  "sellerDocsTitle": "Verification Documents",
+  "sellerDocsSubtitle": "Upload the required documents to verify your business. (PDF, JPG, PNG)",
+  "sellerDocBusinessReg": "Business Registration Certificate",
+  "sellerDocBusinessRegHint": "Company / Business registration proof",
+  "sellerDocTax": "VAT / Tax Certificate",
+  "sellerDocTaxHint": "VAT registration or tax document",
+  "sellerDocId": "Authorized Representative ID",
+  "sellerDocIdHint": "Owner's ID or authorized person ID",
+  "sellerUpload": "Upload",
+  "sellerUploaded": "Uploaded",
+  "sellerViewDocument": "View document",
+  "sellerDeleteDocument": "Delete document",
+  "sellerDeleteConfirm": "Remove this document? You can upload another one afterwards.",
+  "sellerDelete": "Delete",
+  "sellerCancel": "Cancel",
+  "sellerConfirmText": "I confirm that the information provided is accurate and complete, and I agree to the",
+  "sellerTermsLink": "Thriio Seller Terms and Conditions",
+  "sellerConfirmRequired": "Please confirm to continue.",
+  "sellerSubmit": "Submit for Verification",
+  "sellerSubmitted": "Application submitted. We'll let you know once it's reviewed.",
+  "sellerDocsFooter": "Your documents are stored privately and only used for verification.",
+  "sellerFileInvalid": "Choose a PDF, JPG or PNG file.",
+  "sellerFileTooLarge": "This file is larger than 10 MB.",
+  "sellerDocumentsMissing": "Upload all three documents before submitting.",
+  "sellerApplicationLocked": "Your application is being reviewed and can't be changed now.",
+  "sellerViewNeedsServer": "Documents can only be opened when the app is connected to the Thriio server.",
+  "sellerStatusTitle": "Verification Status",
+  "sellerStatusSubtitle": "Check your business verification progress and requirements.",
+  "sellerApplicationId": "Application ID: {id}",
+  "@sellerApplicationId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerChipDraft": "Not submitted",
+  "sellerChipUnderReview": "Under Review",
+  "sellerChipVerified": "Verified",
+  "sellerChipRejected": "Action needed",
+  "sellerTimelineSubmitted": "Submitted",
+  "sellerTimelineReview": "Under Review",
+  "sellerTimelineVerified": "Verified",
+  "sellerTimelineInProgress": "In progress",
+  "sellerBannerReviewTitle": "Your Application is Under Review",
+  "sellerBannerReviewBody": "Our team is reviewing your submitted business information and documents. We will notify you once the verification is complete.",
+  "sellerBannerVerifiedTitle": "Your Business is Verified",
+  "sellerBannerVerifiedBody": "Congratulations! You can now start selling on Thriio.",
+  "sellerBannerRejectedTitle": "Your Application Needs Changes",
+  "sellerBannerRejectedBody": "Some information or documents could not be verified. Please update them and submit again.",
+  "sellerBannerDraftTitle": "Your Application is Not Submitted Yet",
+  "sellerBannerDraftBody": "Add your registration details and documents, then submit them for verification.",
+  "sellerUpdateApplication": "Update application",
+  "sellerSubmittedDocs": "Submitted Documents",
+  "sellerDocPending": "Pending",
+  "sellerDocApproved": "Approved",
+  "sellerDocRejected": "Rejected",
+  "sellerBackHome": "Back to Home",
+  "sellerNeedHelp": "Need assistance?",
+  "sellerContactSupport": "Contact Thriio Support",
+  "sellerAccountVerification": "Seller verification",
+  "sellerLoadError": "We couldn't load your seller application.",
+  "sellerRetry": "Try again",
+  "cartTitle": "Shopping Cart",
+  "cartSubtotal": "Subtotal",
+  "cartPaymentLater": "Payment is not taken in the app yet: the seller will contact you to arrange it.",
+  "cartCheckout": "Checkout",
+  "cartEmpty": "Your cart is empty",
+  "cartBrowse": "Browse parts",
+  "cartDecrease": "Decrease quantity",
+  "cartIncrease": "Increase quantity",
+  "cartRemove": "Remove from cart",
+  "cartQuantity": "Quantity {count}",
+  "@cartQuantity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutTitle": "Checkout",
+  "checkoutEmailTitle": "Your email",
+  "checkoutEmailSubtitle": "We'll send you a 4-digit code. Next time, the same email logs you back in with your addresses and orders.",
+  "checkoutContinue": "Continue",
+  "checkoutWorkshopTitle": "Buying for a workshop?",
+  "checkoutWorkshopBody": "Workshops register first, then log in with their workshop account.",
+  "checkoutWelcomeBack": "Welcome back! You're logged in.",
+  "checkoutAddressTitle": "Delivery details",
+  "checkoutAddressSubtitleNew": "Where should we deliver? This creates your account for {email}.",
+  "@checkoutAddressSubtitleNew": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutAddressSubtitle": "Your addresses are saved for your next orders.",
+  "checkoutRecipient": "Full name",
+  "checkoutDeliveryAddress": "Delivery address",
+  "checkoutBillingSame": "Billing address is the same",
+  "checkoutBillingAddress": "Billing address",
+  "checkoutSaveAddress": "Continue to review",
+  "checkoutAccountCreated": "Account created. You're logged in.",
+  "checkoutSignedInAs": "Ordering as {name} ({email})",
+  "@checkoutSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutItems": "Items",
+  "checkoutTotal": "Total",
+  "checkoutChange": "Change",
+  "checkoutWorkshopAddressHint": "Workshop addresses can be changed in Account > Workshop details.",
+  "checkoutPlaceOrder": "Place order",
+  "checkoutOrderPlaced": "Order {number} placed. You'll find it in My Orders.",
+  "@checkoutOrderPlaced": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutPartUnavailable": "A part in your cart is no longer available.",
+  "checkoutAddressRequired": "Add a delivery address first.",
+  "ordersGuest": "Log in to see your orders.",
+  "orderStatusPlaced": "Placed",
+  "orderStatusConfirmed": "Confirmed",
+  "orderStatusShipped": "Shipped",
+  "orderStatusDelivered": "Delivered",
+  "orderStatusCancelled": "Cancelled",
+  "orderDeliverTo": "Deliver to: {address}",
+  "@orderDeliverTo": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "orderItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@orderItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellerOptional": "(optional)",
+  "@sellerOptional": {
+    "description": "Suffix after the label of an optional seller registration field."
+  },
+  "loginPasswordTitle": "Enter your password",
+  "passwordLabel": "Password",
+  "passwordHint": "Enter your password",
+  "passwordRequired": "Enter your password",
+  "passwordShow": "Show password",
+  "passwordHide": "Hide password",
+  "loginWithPassword": "Log In",
+  "loginUseCodeInstead": "Email me a code instead",
+  "forgotPasswordLink": "Forgot password?",
+  "invalidCredentials": "Wrong password. Try again, or use Forgot password.",
+  "wrongCurrentPassword": "Your current password is wrong.",
+  "forgotTitle": "Forgot Password?",
+  "forgotSubtitle": "No worries! Enter your email address and we'll send you a code to reset your password.",
+  "forgotEmailHint": "Enter your registered email address",
+  "forgotSend": "Send Reset Code",
+  "forgotInfo": "We'll send a 4-digit reset code to your email. Please check your inbox (and spam folder).",
+  "backToLogin": "Back to Log In",
+  "resetCodeTitle": "Enter the reset code",
+  "createPasswordTitle": "Create New Password",
+  "createPasswordSubtitle": "Set a strong new password for your account.",
+  "changePasswordTitle": "Change Password",
+  "currentPasswordLabel": "Current Password",
+  "currentPasswordHint": "Enter your current password",
+  "newPasswordLabel": "New Password",
+  "newPasswordHint": "Enter new password",
+  "confirmPasswordLabel": "Confirm Password",
+  "confirmPasswordHint": "Re-enter new password",
+  "passwordsDontMatch": "The passwords don't match",
+  "passwordTooWeak": "Meet every rule below",
+  "passwordStrength": "Password Strength:",
+  "passwordStrengthWeak": "Weak",
+  "passwordStrengthFair": "Fair",
+  "passwordStrengthGood": "Good",
+  "passwordStrengthStrong": "Strong",
+  "passwordRuleLength": "8+ characters",
+  "passwordRuleUpper": "Uppercase letter (A–Z)",
+  "passwordRuleLower": "Lowercase letter (a–z)",
+  "passwordRuleNumber": "Number (0–9)",
+  "passwordRuleSpecial": "Special character (!@#$%^)",
+  "updatePassword": "Update Password",
+  "passwordCreated": "Password created. You can now log in with it.",
+  "passwordUpdated": "Password updated",
+  "passwordResetDone": "Password reset. You're logged in.",
+  "manageCreatePassword": "Create password",
+  "manageCreatePasswordSubtitle": "Log in with your email and a password",
+  "manageChangePassword": "Change password",
+  "manageChangePasswordSubtitle": "Needs your current password",
+  "manageForgotPassword": "Forgot password",
+  "manageForgotPasswordSubtitle": "Reset it with a code sent to your email",
+  "streetNumberLabel": "Street number",
+  "streetNumberHint": "e.g. 12",
+  "streetNumberInvalid": "Enter a number, e.g. 12 or 12 bis",
+  "postalCodeCityMismatch": "This postal code doesn't match the city",
+  "vatRequired": "Enter the VAT number",
+  "vatInvalid": "Enter a valid VAT number, e.g. FR44732829320",
+  "phoneInvalidCountry": "Enter a valid number ({country}, {code}), e.g. {example}",
+  "@phoneInvalidCountry": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneCountryCode": "Country code",
+  "phoneRequired": "Enter a phone number",
+  "passwordTooManyAttempts": "Too many wrong passwords. Wait 15 minutes, or reset your password.",
+  "accountPasswordSection": "Password & login",
+  "accountRegistrationLocked": "The SIRET / company number and VAT number are verified at registration and can't be changed. If they are wrong, contact support.",
+  "resetVerifyTitle": "Check your email",
+  "resetVerifySubtitle": "Enter the 4-digit code we sent you. You'll choose your new password next.",
+  "resetVerifyButton": "Verify Code",
+  "authorizedIdLabel": "Authorized person ID",
+  "authorizedIdHint": "ID card or passport of the owner or an authorized person. PDF, JPG or PNG, max 10 MB.",
+  "authorizedIdUpload": "Upload",
+  "authorizedIdReplace": "Replace",
+  "authorizedIdMissing": "Upload the ID of the owner or an authorized person.",
+  "authorizedIdRequired": "The authorized person ID is required. Upload it and try again.",
+  "authorizedIdUploaded": "ID uploaded",
+  "authorizedIdSaved": "Your ID has been updated.",
+  "authorizedIdAddLater": "No ID on file yet. Upload it so we can verify your workshop.",
+  "categoriesTitle": "Categories",
+  "categoriesSubtitle": "Browse by automotive part categories",
+  "categoriesSearchHint": "Search category, part or brand...",
+  "categoriesNoMatch": "No category matches “{query}”. Search all parts instead.",
+  "categoriesSearchAll": "Search all parts",
+  "categoryItemCount": "{count}+ items",
+  "categoryCooling": "Cooling System",
+  "categoryTransmission": "Transmission",
+  "categoryExhaust": "Exhaust System",
+  "categoryInterior": "Interior Parts",
+  "categoryAccessories": "Accessories",
+  "categoryOilsFluids": "Oils & Fluids",
+  "categoryAcHeating": "AC & Heating",
+  "categoryAll": "All Categories",
+  "categoryAllSubtitle": "View everything",
+  "@categoriesNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "@categoryItemCount": {
+    "description": "Number of parts in a category, already formatted (1,240).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "cartView": "View cart",
+  "cartGuestNote": "Your cart is kept on this phone. At checkout you sign in with your email, and it stays in your cart.",
+  "partSaved": "{name} saved to favourites",
+  "@partSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partUnsaved": "{name} removed from favourites",
+  "@partUnsaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "savedPartsView": "View",
+  "savedPartsNote": "Saved on this phone. They stay when you sign in.",
+  "savedPartsInCart": "In cart",
+  "passwordMissingTag": "Add your password",
+  "passwordRecommendedTag": "Recommended",
+  "passwordAddAction": "Add password",
+  "logoutNoPasswordBody": "You haven't added a password yet. To log back in, we'll email you a 4-digit code. Add a password now to log in faster next time.",
+  "vehicleTitle": "Vehicle Selection",
+  "vehicleSubtitle": "Select your vehicle details to find the right and compatible parts",
+  "vehicleMake": "Make (Brand)",
+  "vehicleModel": "Model",
+  "vehicleYear": "Year",
+  "vehicleEngine": "Engine",
+  "vehicleVariant": "Variant",
+  "vehicleSelect": "Select",
+  "vehicleChooseAbove": "Choose the one above first",
+  "vehicleSelected": "Selected Vehicle",
+  "vehicleFindParts": "Find Compatible Parts",
+  "vehicleSavedTitle": "Your Saved Vehicles",
+  "vehicleManage": "Manage Vehicles",
+  "vehicleSavedEmpty": "Vehicles you choose are saved here for next time.",
+  "vehicleMain": "Main vehicle",
+  "vehicleRemove": "Remove vehicle",
+  "vehicleAdd": "Add a vehicle",
+  "vehicleChange": "Change",
+  "vehicleTapToUse": "Tap a vehicle to show parts for it.",
+  "vehicleFuelPetrol": "Petrol",
+  "vehicleFuelDiesel": "Diesel",
+  "vehicleFuelHybrid": "Hybrid",
+  "passwordPromptShort": "Add a password to log in faster"
 }

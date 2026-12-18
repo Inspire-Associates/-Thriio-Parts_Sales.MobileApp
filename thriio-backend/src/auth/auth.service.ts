@@ -2,10 +2,17 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { apiError } from '../common/api-error.js';
 import type { CodePurpose, MailLocale } from '../mail/mail.types.js';
 import { UsersService } from '../users/users.service.js';
+import type { RegisterPersonalDto } from './dto/register-personal.dto.js';
 import type { RegisterWorkshopDto } from './dto/register-workshop.dto.js';
 import { GoogleService } from './google.service.js';
 import { OtpService } from './otp.service.js';
-import { TokenService, type Session } from './token.service.js';
+import { PasswordService } from './password.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  TokenService,
+  resetExpired,
+  type Session,
+} from './token.service.js';
 
 export type RegistrationCheck =
   | { status: 'available'; onboardingToken: string }
@@ -19,15 +26,165 @@ export class AuthService {
     private readonly tokens: TokenService,
     private readonly google: GoogleService,
     private readonly users: UsersService,
+    private readonly passwords: PasswordService,
+    private readonly prisma: PrismaService,
   ) {}
 
   /**
-   * Sends a code. A login code is only sent to a registered email, so the
-   * app can say "not registered" before showing the code step.
+   * Login "Continue": an account with a password asks for it; one without
+   * gets an email code straight away.
    */
-  async requestCode(email: string, purpose: CodePurpose, locale: MailLocale) {
-    if (purpose === 'login' && !(await this.users.findByEmail(email))) {
-      throw this.accountNotFound();
+  async startLogin(
+    email: string,
+    locale: MailLocale,
+  ): Promise<{ method: 'password' | 'code' }> {
+    const user = await this.users.findByEmail(email);
+    if (!user) throw this.accountNotFound();
+
+    if (user.passwordHash) return { method: 'password' };
+
+    await this.otp.request(email, 'login', locale);
+    return { method: 'code' };
+  }
+
+  async loginWithPassword(email: string, password: string): Promise<Session> {
+    await this.passwords.assertNotLocked(email);
+
+    const user = await this.users.findByEmail(email);
+    const ok =
+      !!user?.passwordHash &&
+      (await this.passwords.matches(password, user.passwordHash));
+
+    if (!user || !ok) {
+      await this.passwords.recordFailure(email);
+      throw apiError(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_CREDENTIALS',
+        'Wrong email or password',
+      );
+    }
+
+    await this.passwords.clearFailures(email);
+    return this.tokens.issueSession(user);
+  }
+
+  /** "Forgot password?": emails a reset code to a registered email. */
+  async forgotPassword(email: string, locale: MailLocale) {
+    if (!(await this.users.findByEmail(email))) throw this.accountNotFound();
+    await this.otp.request(email, 'reset', locale);
+  }
+
+  /**
+   * Reset step 2: the code proves the email. Returns a reset token for the
+   * new-password screen; the password itself isn't touched yet.
+   */
+  async verifyResetCode(
+    email: string,
+    code: string,
+  ): Promise<{ resetToken: string }> {
+    await this.otp.verify(email, 'reset', code);
+
+    const user = await this.users.findByEmail(email);
+    if (!user) throw this.accountNotFound();
+
+    return { resetToken: await this.tokens.resetToken(user) };
+  }
+
+  /**
+   * Reset step 3: the new password replaces any old one, every device is
+   * logged out, and this one is logged in. A token works once.
+   */
+  async resetPassword(
+    resetToken: string,
+    newPassword: string,
+  ): Promise<Session> {
+    const claims = await this.tokens.readResetToken(resetToken);
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: claims.userId },
+    });
+    if (
+      !user ||
+      this.tokens.passwordVersion(user.passwordHash) !== claims.passwordVersion
+    ) {
+      throw resetExpired();
+    }
+
+    // Only if the password is still the one the token was issued for, so
+    // two requests with the same token can't both succeed.
+    const { count } = await this.prisma.user.updateMany({
+      where: { id: user.id, passwordHash: user.passwordHash },
+      data: { passwordHash: await this.passwords.hash(newPassword) },
+    });
+    if (count === 0) throw resetExpired();
+
+    await this.passwords.clearFailures(user.email);
+    await this.tokens.revokeAll(user.id);
+
+    const updated = await this.prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+    });
+    return this.tokens.issueSession(updated);
+  }
+
+  /**
+   * Manage profile: creates the first password, or changes it. Changing
+   * needs the current password; forgetting it goes through the reset code.
+   */
+  async setPassword(
+    userId: string,
+    newPassword: string,
+    currentPassword?: string,
+  ) {
+    const user = await this.users.findById(userId);
+    if (!user) throw apiError(HttpStatus.UNAUTHORIZED, 'INVALID_TOKEN');
+
+    if (user.passwordHash) {
+      await this.passwords.assertNotLocked(user.email);
+
+      const ok =
+        !!currentPassword &&
+        (await this.passwords.matches(currentPassword, user.passwordHash));
+      if (!ok) {
+        await this.passwords.recordFailure(user.email);
+        throw apiError(
+          HttpStatus.BAD_REQUEST,
+          'WRONG_PASSWORD',
+          'The current password is wrong',
+        );
+      }
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: await this.passwords.hash(newPassword) },
+    });
+    await this.passwords.clearFailures(user.email);
+  }
+
+  /**
+   * Sends a code. A login code is only sent to a registered email and a
+   * registration code only to a new one, so the app can say "not
+   * registered" / "already registered" before showing the code step.
+   * Checkout accepts both: its code is checked like a registration code.
+   */
+  async requestCode(
+    email: string,
+    purpose: CodePurpose | 'checkout',
+    locale: MailLocale,
+  ) {
+    if (purpose === 'checkout') {
+      return this.otp.request(email, 'registration', locale);
+    }
+
+    const exists = (await this.users.findByEmail(email)) !== null;
+    if (purpose === 'login' && !exists) throw this.accountNotFound();
+    if (purpose === 'registration' && exists) {
+      throw apiError(
+        HttpStatus.CONFLICT,
+        'EMAIL_ALREADY_USED',
+        'This email is already registered',
+      );
     }
 
     await this.otp.request(email, purpose, locale);
@@ -100,8 +257,23 @@ export class AuthService {
     };
   }
 
-  /** Creates the workshop account and signs it in. */
-  async registerWorkshop(dto: RegisterWorkshopDto): Promise<Session> {
+  /** Creates a personal account and signs it in. */
+  async registerPersonal(dto: RegisterPersonalDto): Promise<Session> {
+    const claims = await this.verifiedClaims(dto);
+
+    const user = await this.users.createPersonal(
+      claims.email,
+      dto,
+      claims.identity,
+    );
+
+    return this.tokens.issueSession(user);
+  }
+
+  private async verifiedClaims(dto: {
+    email: string;
+    verificationToken: string;
+  }) {
     const claims = await this.tokens.readOnboardingToken(dto.verificationToken);
 
     if (claims.email !== dto.email) {
@@ -112,9 +284,21 @@ export class AuthService {
       );
     }
 
+    return claims;
+  }
+
+  /** Creates the workshop account and signs it in. */
+  async registerWorkshop(dto: RegisterWorkshopDto): Promise<Session> {
+    const claims = await this.verifiedClaims(dto);
+    const authorizedId = await this.tokens.readAuthorizedIdToken(
+      dto.authorizedIdToken,
+      claims.email,
+    );
+
     const user = await this.users.createWorkshop(
       claims.email,
       dto,
+      authorizedId,
       claims.identity,
     );
 

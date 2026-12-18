@@ -5,10 +5,15 @@ import { APP_GUARD } from '@nestjs/core';
 import { createObserveModule } from '@nestjs/observe';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
+import { GeoModule } from './geo/geo.module.js';
 import { HealthController } from './health/health.controller.js';
+import { MediaModule } from './media/media.module.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { SellersModule } from './sellers/sellers.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RedisModule } from './redis/redis.module.js';
 import { UsersModule } from './users/users.module.js';
+import { WorkshopsModule } from './workshops/workshops.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -33,6 +38,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     RedisModule,
     AuthModule,
     UsersModule,
+    MediaModule,
+    SellersModule,
+    WorkshopsModule,
+    OrdersModule,
+    GeoModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

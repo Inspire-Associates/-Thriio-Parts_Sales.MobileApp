@@ -7,6 +7,7 @@ import { AuthService } from './auth.service.js';
 import { GoogleService } from './google.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { OtpService } from './otp.service.js';
+import { PasswordService } from './password.service.js';
 import { TokenService } from './token.service.js';
 
 @Module({
@@ -15,6 +16,7 @@ import { TokenService } from './token.service.js';
   providers: [
     AuthService,
     OtpService,
+    PasswordService,
     TokenService,
     GoogleService,
     UsersService,

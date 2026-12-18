@@ -10,8 +10,12 @@ export class RequestCodeDto {
   @MaxLength(254)
   email: string;
 
-  @IsIn(['login', 'registration'])
-  purpose: 'login' | 'registration';
+  /**
+   * login: only for a registered email. registration: only for a new one.
+   * checkout: either; a new email registers, a known one logs in.
+   */
+  @IsIn(['login', 'registration', 'checkout'])
+  purpose: 'login' | 'registration' | 'checkout';
 
   @IsOptional()
   @IsIn(['fr', 'en'])
@@ -24,7 +28,7 @@ export class VerifyCodeDto {
   @MaxLength(254)
   email: string;
 
-  @Matches(/^\d{6}$/)
+  @Matches(/^\d{4}$/)
   code: string;
 }
 

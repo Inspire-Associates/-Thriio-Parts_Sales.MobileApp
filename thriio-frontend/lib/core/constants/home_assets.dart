@@ -7,20 +7,19 @@ class HomeAssets {
   static const String marketplaceBanner =
       '$_base/banners/marketplace_banner.png';
 
-  // Category images
-  static const String engineParts = '$_base/categories/engine_parts.png';
+  // Category pictures: assets/images/categories/(category id).png
+  static const String _categories = 'assets/images/categories';
 
-  static const String electrical = '$_base/categories/electrical.png';
+  static String category(String id) => '$_categories/$id.png';
 
-  static const String suspension = '$_base/categories/suspension.png';
+  /// Alternator, oil filter, turbo and headlight on the wave.
+  static const String categoriesHero = '$_categories/categories_hero.png';
 
-  static const String bodyParts = '$_base/categories/body_parts.png';
+  static const String engineParts = '$_categories/engine_parts.png';
 
-  static const String lighting = '$_base/categories/lighting.png';
+  static const String electrical = '$_categories/electrical.png';
 
-  static const String filters = '$_base/categories/filters.png';
-
-  static const String beltsDrive = '$_base/categories/belts_drive.png';
+  static const String lighting = '$_categories/lighting.png';
 
   // Featured products
   static const String engineOilFilter = '$_base/products/engine_oil_filter.png';

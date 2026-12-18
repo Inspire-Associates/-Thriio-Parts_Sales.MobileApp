@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
+
+import '../../../legal/legal_screen.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../buyer/cart/presentation/screens/cart_screen.dart';
+import '../../../../buyer/saved_parts/presentation/screens/saved_parts_screen.dart';
 import '../widgets/account_section.dart';
-import '../widgets/auth_options_sheet.dart';
 import '../widgets/guest_login_card.dart';
 import 'account_page.dart';
 import 'details/account_detail_scaffold.dart';
 import 'details/support_screens.dart';
-import 'details/account_empty_screen.dart';
 
+/// Account tab for someone not logged in: sign-in, saved parts and cart
+/// (kept on the phone), business sign-up and support. Orders appear once
+/// logged in, on the screen
+/// for that kind of account (personal, workshop or seller).
 class GuestAccountScreen extends StatelessWidget {
   const GuestAccountScreen({super.key});
 
@@ -18,52 +25,22 @@ class GuestAccountScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    void signIn() => showAuthOptionsSheet(context);
-
     return AccountPage(
       header: const GuestLoginCard(),
       children: [
-        AccountSection.shortcuts(
-          title: l10n.accountMyOrders,
-          onViewAll: signIn,
-          items: [
-            AccountItem(Icons.credit_card_outlined, l10n.accountToPay, signIn),
-            AccountItem(Icons.inventory_2_outlined, l10n.accountToShip, signIn),
-            AccountItem(
-              Icons.local_shipping_outlined,
-              l10n.accountShipped,
-              signIn,
-            ),
-            AccountItem(
-              Icons.rate_review_outlined,
-              l10n.accountToReview,
-              signIn,
-            ),
-            AccountItem(
-              Icons.assignment_return_outlined,
-              l10n.accountReturns,
-              signIn,
-            ),
-          ],
-        ),
-        AccountSection.shortcuts(
+        // Saved on the phone until they sign in, then kept.
+        AccountSection.menu(
           title: l10n.accountMyActivity,
           items: [
-            AccountItem(Icons.send_outlined, l10n.accountPartRequests, signIn),
             AccountItem(
               Icons.favorite_border_rounded,
               l10n.accountSavedParts,
-              signIn,
+              () => openAccountPage(context, const SavedPartsScreen()),
             ),
             AccountItem(
-              Icons.directions_car_outlined,
-              l10n.accountMyVehicles,
-              signIn,
-            ),
-            AccountItem(
-              Icons.receipt_long_outlined,
-              l10n.accountInvoices,
-              signIn,
+              Icons.shopping_cart_outlined,
+              l10n.cartTitle,
+              () => openAccountPage(context, const CartScreen()),
             ),
           ],
         ),
@@ -95,26 +72,12 @@ class GuestAccountScreen extends StatelessWidget {
             AccountItem(
               Icons.description_outlined,
               l10n.accountTerms,
-              () => openAccountPage(
-                context,
-                AccountEmptyScreen(
-                  title: l10n.accountTerms,
-                  icon: Icons.description_outlined,
-                  message: l10n.accountLegalPending,
-                ),
-              ),
+              () => openLegalDocument(context, LegalDocument.terms),
             ),
             AccountItem(
               Icons.privacy_tip_outlined,
               l10n.accountPrivacyPolicy,
-              () => openAccountPage(
-                context,
-                AccountEmptyScreen(
-                  title: l10n.accountPrivacyPolicy,
-                  icon: Icons.privacy_tip_outlined,
-                  message: l10n.accountLegalPending,
-                ),
-              ),
+              () => openLegalDocument(context, LegalDocument.privacy),
             ),
             AccountItem(
               Icons.info_outline_rounded,

@@ -7,11 +7,20 @@ import '../../../../../l10n/app_localizations.dart';
 
 /// One entry of an account section.
 class AccountItem {
-  const AccountItem(this.icon, this.label, this.onTap, {this.subtitle});
+  const AccountItem(
+    this.icon,
+    this.label,
+    this.onTap, {
+    this.subtitle,
+    this.tag,
+  });
 
   final IconData icon;
   final String label;
   final String? subtitle;
+
+  /// A small amber label next to the title, for something to do.
+  final String? tag;
   final VoidCallback onTap;
 }
 
@@ -238,9 +247,35 @@ class _Menu extends StatelessWidget {
             horizontalTitleGap: 12,
             contentPadding: const EdgeInsets.only(left: 16, right: 12),
             leading: AccountIconTile(icon: item.icon, size: 42),
-            title: Text(
-              item.label,
-              style: AppTypography.navigation.copyWith(fontSize: 15),
+            title: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  item.label,
+                  style: AppTypography.navigation.copyWith(fontSize: 15),
+                ),
+                if (item.tag case final tag?)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF4E0),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.warning),
+                    ),
+                    child: Text(
+                      tag,
+                      style: AppTypography.navigation.copyWith(
+                        fontSize: 11,
+                        color: const Color(0xFF92400E),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             subtitle: item.subtitle == null
                 ? null

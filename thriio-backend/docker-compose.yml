@@ -11,5 +11,16 @@ services:
   redis:
     image: redis:7
     ports: ["6379:6379"]
+  # S3-compatible photo storage for development (SeaweedFS, free, Apache 2.0).
+  # Listens on this PC only; the app downloads photos through the API.
+  storage:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3
+    environment:
+      AWS_ACCESS_KEY_ID: thriio
+      AWS_SECRET_ACCESS_KEY: thriio-dev-secret
+    ports: ["127.0.0.1:8333:8333"]
+    volumes: [s3data:/data]
 volumes:
   pgdata:
+  s3data:

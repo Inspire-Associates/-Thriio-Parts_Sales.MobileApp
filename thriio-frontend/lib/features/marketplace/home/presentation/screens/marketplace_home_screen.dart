@@ -11,7 +11,8 @@ import '../../../../../shared/models/part_summary.dart';
 import '../../../../../shared/widgets/cards/product_card.dart';
 
 import '../../../../buyer/cart/application/cart_controller.dart';
-import '../../../../common/auth/presentation/providers/current_user_provider.dart';
+import '../../../../buyer/cart/presentation/part_actions.dart';
+import '../../../../buyer/saved_parts/application/saved_parts_controller.dart';
 
 import '../../data/home_sample_data.dart';
 
@@ -33,45 +34,14 @@ class MarketplaceHomeScreen extends ConsumerStatefulWidget {
 class _MarketplaceHomeScreenState extends ConsumerState<MarketplaceHomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  final Set<String> _favouritePartIds = {};
-
   static const double _maxContentWidth = 720;
 
-  // ==========================================
-  // Favourite Management
-  // ==========================================
+  // Guests and buyers both keep a cart and favourites on the phone; signing
+  // in keeps them. Sellers are told they can't buy.
+  void _toggleFavourite(PartSummary part) =>
+      toggleSavedPart(context, ref, part);
 
-  void _toggleFavourite(PartSummary part) {
-    setState(() {
-      if (!_favouritePartIds.remove(part.id)) {
-        _favouritePartIds.add(part.id);
-      }
-    });
-  }
-
-  // ==========================================
-  // Shopping Cart
-  // ==========================================
-
-  void _addToCart(PartSummary part) {
-    ref.read(cartProvider.notifier).add(part.id);
-
-    final l10n = AppLocalizations.of(context);
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.partAddedToCart(part.name)),
-
-          behavior: SnackBarBehavior.floating,
-
-          backgroundColor: AppColors.primary,
-
-          duration: const Duration(seconds: 2),
-        ),
-      );
-  }
+  void _addToCart(PartSummary part) => addPartToCart(context, ref, part);
 
   @override
   Widget build(BuildContext context) {
@@ -111,14 +81,8 @@ class _MarketplaceHomeScreenState extends ConsumerState<MarketplaceHomeScreen> {
                   HomeHeader(
                     hasUnreadNotifications: false,
 
-                    // Only signed-in buyers have a cart.
-                    showCart: ref.watch(
-                      currentUserProvider.select(
-                        (user) =>
-                            user?.role == 'CUSTOMER' ||
-                            user?.role == 'WORKSHOP',
-                      ),
-                    ),
+                    // Guests and buyers see the cart; sellers don't buy.
+                    showCart: ref.watch(cartAvailableProvider),
 
                     cartItemCount: ref.watch(cartItemCountProvider),
 
@@ -210,7 +174,7 @@ class _MarketplaceHomeScreenState extends ConsumerState<MarketplaceHomeScreen> {
                         _FeaturedPartsRow(
                           parts: HomeSampleData.featuredParts,
 
-                          favouriteIds: _favouritePartIds,
+                          favouriteIds: ref.watch(savedPartsProvider).toSet(),
 
                           onPartTap: (part) {
                             context.push(AppRoutes.partDetailsFor(part.id));

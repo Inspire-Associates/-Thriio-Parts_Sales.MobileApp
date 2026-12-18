@@ -7,7 +7,7 @@
 ///   --dart-define=GOOGLE_IOS_CLIENT_ID=xxxx-ios.apps.googleusercontent.com
 /// ```
 ///
-/// Without API_BASE_URL the app uses the offline fake (code 123456).
+/// without API_BASE_URL the app uses the offline fake (code 1234).
 class AppConfig {
   AppConfig._();
 

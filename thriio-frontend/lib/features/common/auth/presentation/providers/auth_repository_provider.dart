@@ -10,7 +10,7 @@ import '../../data/services/google_auth_service.dart';
 import '../../domain/repositories/auth_repository.dart';
 
 /// The real API when the app is started with `--dart-define=API_BASE_URL=...`,
-/// otherwise the offline fake (code 123456). Tests override this provider.
+/// otherwise the offline fake (code 1234). Tests override this provider.
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   if (!AppConfig.hasApi) return FakeAuthRepository();
 

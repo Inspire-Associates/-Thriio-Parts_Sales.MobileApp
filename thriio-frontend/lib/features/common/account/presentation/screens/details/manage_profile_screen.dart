@@ -6,13 +6,15 @@ import '../../../../../../core/theme/app_typography.dart';
 import '../../../../../../l10n/app_localizations.dart';
 import '../../../../auth/presentation/providers/current_user_provider.dart';
 import '../../widgets/account_section.dart';
-import '../../widgets/account_widgets.dart';
+import '../../../../auth/domain/repositories/auth_repository.dart';
+import '../../widgets/editable_photo.dart';
+import '../../widgets/password_section.dart';
 import 'account_detail_scaffold.dart';
 import 'business_forms.dart';
 import 'edit_profile_screen.dart';
 
-/// Everything a workshop manages about itself: business details and
-/// addresses, each on its own page.
+/// Everything a workshop manages about itself: business details,
+/// addresses and password, each on its own page.
 class ManageProfileScreen extends ConsumerWidget {
   const ManageProfileScreen({super.key});
 
@@ -36,10 +38,10 @@ class ManageProfileScreen extends ConsumerWidget {
               children: [
                 if (user != null) ...[
                   Center(
-                    child: UserAvatar(
+                    child: EditablePhoto(
+                      kind: AccountImage.logo,
                       user: user,
-                      size: 88,
-                      color: AppColors.secondary,
+                      size: 96,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -107,6 +109,7 @@ class ManageProfileScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+                const PasswordSection(),
               ],
             ),
           ),

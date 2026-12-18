@@ -4,6 +4,7 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/home_assets.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/part_summary.dart';
+import '../../categories/data/part_categories.dart';
 
 class HomeCategory {
   const HomeCategory({
@@ -28,55 +29,16 @@ class HomeSampleData {
   // Product Categories
   // ==========================================
 
+  /// The most bought categories (same order as the Categories screen),
+  /// then "More Categories".
   static final List<HomeCategory> categories = [
-    HomeCategory(
-      id: 'engine',
-      label: (l10n) => l10n.categoryEngineParts,
-      icon: Icons.settings_rounded,
-      imageAsset: HomeAssets.engineParts,
-    ),
-
-    HomeCategory(
-      id: 'electrical',
-      label: (l10n) => l10n.categoryElectrical,
-      icon: Icons.battery_charging_full_rounded,
-      imageAsset: HomeAssets.electrical,
-    ),
-
-    HomeCategory(
-      id: 'suspension',
-      label: (l10n) => l10n.categorySuspension,
-      icon: Icons.compress_rounded,
-      imageAsset: HomeAssets.suspension,
-    ),
-
-    HomeCategory(
-      id: 'body',
-      label: (l10n) => l10n.categoryBodyParts,
-      icon: Icons.directions_car_filled_rounded,
-      imageAsset: HomeAssets.bodyParts,
-    ),
-
-    HomeCategory(
-      id: 'lighting',
-      label: (l10n) => l10n.categoryLighting,
-      icon: Icons.lightbulb_rounded,
-      imageAsset: HomeAssets.lighting,
-    ),
-
-    HomeCategory(
-      id: 'filters',
-      label: (l10n) => l10n.categoryFilters,
-      icon: Icons.filter_alt_rounded,
-      imageAsset: HomeAssets.filters,
-    ),
-
-    HomeCategory(
-      id: 'belts',
-      label: (l10n) => l10n.categoryBeltsDrive,
-      icon: Icons.sync_rounded,
-      imageAsset: HomeAssets.beltsDrive,
-    ),
+    for (final category in PartCategories.mostBought)
+      HomeCategory(
+        id: category.id,
+        label: category.label,
+        icon: category.icon,
+        imageAsset: category.image,
+      ),
 
     HomeCategory(
       id: 'more',

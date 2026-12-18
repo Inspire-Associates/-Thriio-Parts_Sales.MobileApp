@@ -5,20 +5,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/app_routes.dart';
+import '../../../../../core/utils/form_validators.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/widgets/branding/app_logo.dart';
 import '../../../../../shared/widgets/buttons/app_primary_button.dart';
+import '../../../../../shared/widgets/forms/field_pair.dart';
 import '../../../auth/domain/entities/workshop_registration.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../auth/presentation/providers/auth_repository_provider.dart';
 import '../../../auth/presentation/widgets/auth_ui.dart';
 import '../../../auth/presentation/widgets/email_verification_step.dart';
 import '../../../auth/presentation/widgets/login_parts_hero.dart';
+import '../../../legal/legal_screen.dart';
 import '../../data/postal_code_directory.dart';
 import '../providers/postal_code_provider.dart';
+import '../../domain/phone_number.dart';
 import '../widgets/address_fields.dart';
+import '../widgets/authorized_id_upload.dart';
+import '../widgets/phone_country_prefix.dart';
 
 /// Steps in order. The email is verified right after step 1, before any
 /// business details are typed.
@@ -27,10 +33,11 @@ enum _RegisterStep { account, verify, workshop, address }
 /// Workshop (professional buyer) sign-up, passwordless:
 ///
 /// 1. Account: Google / Apple or full name, email, phone (optional).
-/// 2. Verify: 6-digit email code (skipped when Google / Apple already
+/// 2. Verify: 4-digit email code (skipped when Google / Apple already
 ///    verified the email). An email that already has an account is offered
 ///    a login instead.
-/// 3. Workshop: country, workshop name, SIRET / company number, VAT.
+/// 3. Workshop: country, workshop name, SIRET / company number, VAT and
+///    the authorized person's ID (file upload, required).
 /// 4. Addresses: billing, delivery, terms -> Create Account, signed in.
 ///
 /// One email = one Thriio account, enforced by the server.
@@ -63,7 +70,7 @@ class _WorkshopRegisterScreenState
   final _vatNumber = TextEditingController();
   final _fullName = TextEditingController();
   final _email = TextEditingController();
-  final _phone = TextEditingController();
+  final _phone = PhoneNumberController();
   final _billing = AddressFormControllers();
   final _delivery = AddressFormControllers();
   final _codeController = TextEditingController();
@@ -83,6 +90,13 @@ class _WorkshopRegisterScreenState
   String? _verifiedEmail;
   String? _verificationToken;
 
+  /// The authorized person's ID, uploaded for [_verifiedEmail].
+  UploadedAuthorizedId? _authorizedId;
+  bool _uploadingId = false;
+
+  /// Why the last [_run] failed, for its onFailure.
+  AuthFailureReason? _lastFailure;
+
   Timer? _resendTimer;
   int _resendRemaining = 0;
 
@@ -96,11 +110,11 @@ class _WorkshopRegisterScreenState
       _vatNumber,
       _fullName,
       _email,
-      _phone,
       _codeController,
     ]) {
       controller.dispose();
     }
+    _phone.dispose();
     _billing.dispose();
     _delivery.dispose();
     super.dispose();
@@ -244,6 +258,7 @@ class _WorkshopRegisterScreenState
     } else {
       _verifiedEmail = null;
       _verificationToken = null;
+      _authorizedId = null;
       _goToStep(_RegisterStep.account);
     }
   }
@@ -274,6 +289,8 @@ class _WorkshopRegisterScreenState
       // Google / Apple already verified this email: no code needed.
       _verifiedEmail = filled.email;
       _verificationToken = filled.idToken;
+      // An ID uploaded for another email can't be used.
+      _authorizedId = null;
     });
 
     showAuthSnackBar(context, l10n.socialFilled(provider));
@@ -302,29 +319,70 @@ class _WorkshopRegisterScreenState
       return;
     }
 
+    // Checked on the workshop step; send back there if it is gone.
+    final authorizedId = _authorizedId;
+    if (authorizedId == null) {
+      _goToStep(_RegisterStep.workshop);
+      return;
+    }
+
     final billing = _billing.toAddress();
-    final vat = _vatNumber.text.trim();
-    final phone = _phone.text.trim();
 
     final data = WorkshopRegistration(
       workshopName: _workshopName.text.trim(),
       companyNumber: _companyNumber.text.replaceAll(' ', ''),
-      vatNumber: vat.isEmpty ? null : vat.replaceAll(' ', '').toUpperCase(),
+      vatNumber: FormRules.normalizeVat(_vatNumber.text),
       fullName: _fullName.text.trim(),
       email: _emailText,
-      phone: phone.isEmpty ? null : phone,
+      phone: _phone.e164,
       billingAddress: billing,
       deliveryAddress: _deliverySameAsBilling ? billing : _delivery.toAddress(),
       acceptedTerms: _acceptedTerms,
       verificationToken: token,
+      authorizedIdToken: authorizedId.token,
     );
 
     final ok = await _run(
       () => ref.read(authRepositoryProvider).registerWorkshop(data),
+      onFailure: (message) {
+        showAuthSnackBar(context, message);
+        // The upload expired (1 hour): upload it again.
+        if (_lastFailure == AuthFailureReason.authorizedIdRequired) {
+          setState(() => _authorizedId = null);
+          _goToStep(_RegisterStep.workshop);
+        }
+      },
     );
 
     // Account created and signed in: no second login.
     if (ok && mounted) _leaveSignedIn(l10n.registerSuccess);
+  }
+
+  Future<void> _uploadAuthorizedId(FormFieldState<void> field) async {
+    final token = _verificationToken;
+    if (token == null || _isLoading) return;
+
+    final picked = await pickDocument(context, ref);
+    if (picked == null || !mounted) return;
+
+    setState(() => _uploadingId = true);
+    UploadedAuthorizedId? uploaded;
+    await _run(
+      () async => uploaded = await ref
+          .read(authRepositoryProvider)
+          .uploadRegistrationAuthorizedId(
+            verificationToken: token,
+            bytes: picked.bytes,
+            fileName: picked.fileName,
+          ),
+    );
+    if (!mounted) return;
+
+    setState(() {
+      _uploadingId = false;
+      if (uploaded != null) _authorizedId = uploaded;
+    });
+    if (uploaded != null) field.validate();
   }
 
   Future<void> _resendCode() async {
@@ -352,7 +410,7 @@ class _WorkshopRegisterScreenState
     final l10n = AppLocalizations.of(context);
     final code = _codeController.text;
 
-    if (code.length != 6) {
+    if (code.length != kEmailCodeLength) {
       setState(() => _codeError = l10n.codeRequired);
       return;
     }
@@ -376,6 +434,7 @@ class _WorkshopRegisterScreenState
       case RegistrationEmailStatus.resumable:
         _verifiedEmail = _emailText;
         _verificationToken = result.onboardingToken;
+        _authorizedId = null;
         _goToStep(_RegisterStep.workshop);
         showAuthSnackBar(context, l10n.registerEmailVerified);
     }
@@ -404,6 +463,7 @@ class _WorkshopRegisterScreenState
       if (!mounted || failure.reason == AuthFailureReason.cancelled) {
         return false;
       }
+      _lastFailure = failure.reason;
 
       final message = authFailureMessage(
         l10n,
@@ -467,22 +527,9 @@ class _WorkshopRegisterScreenState
     return null;
   }
 
-  /// Optional: empty is fine, otherwise 8-15 digits.
-  String? _validatePhone(String? value) {
-    final l10n = AppLocalizations.of(context);
-    final text = value?.trim() ?? '';
-
-    if (text.isEmpty) return null;
-
-    final digits = text.replaceAll(RegExp(r'\D'), '');
-    final allowed = RegExp(r'^\+?[\d\s().-]+$').hasMatch(text);
-
-    if (!allowed || digits.length < 8 || digits.length > 15) {
-      return l10n.phoneInvalid;
-    }
-
-    return null;
-  }
+  /// Required, 8-15 digits.
+  String? _validatePhone(String? value) =>
+      _phone.validate(AppLocalizations.of(context), value);
 
   // =========================
   // UI
@@ -603,7 +650,7 @@ class _WorkshopRegisterScreenState
                 child: Text(
                   title,
                   style: const TextStyle(
-fontFamily: 'Manrope',
+                    fontFamily: 'Manrope',
                     color: AppColors.primary,
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
@@ -773,17 +820,24 @@ fontFamily: 'Manrope',
 
         gap,
 
-        AuthTextField(
-          icon: Icons.phone_outlined,
-          label: l10n.phoneLabel,
-          hint: l10n.phoneHint,
-          controller: _phone,
-          enabled: !_isLoading,
-          keyboardType: TextInputType.phone,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.telephoneNumber],
-          validator: _validatePhone,
-          onFieldSubmitted: (_) => _next(),
+        ValueListenableBuilder(
+          valueListenable: _phone.country,
+          builder: (context, country, _) => AuthTextField(
+            icon: Icons.phone_outlined,
+            label: l10n.phoneLabel,
+            hint: country.phoneExample,
+            controller: _phone.number,
+            prefix: PhoneCountryPrefix(
+              controller: _phone,
+              enabled: !_isLoading,
+            ),
+            enabled: !_isLoading,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.telephoneNumberNational],
+            validator: _validatePhone,
+            onFieldSubmitted: (_) => _next(),
+          ),
         ),
       ],
     );
@@ -807,6 +861,7 @@ fontFamily: 'Manrope',
               _billing.country = country;
             }
             _businessCountry = country;
+            _phone.followCountry(country);
           }),
         ),
 
@@ -825,27 +880,46 @@ fontFamily: 'Manrope',
 
         gap,
 
-        AuthTextField(
-          icon: Icons.badge_outlined,
-          label: _isFrance ? l10n.siretLabel : l10n.companyNumberLabel,
-          hint: _isFrance ? l10n.siretHint : l10n.companyNumberHint,
-          controller: _companyNumber,
-          enabled: !_isLoading,
-          keyboardType: _isFrance ? TextInputType.number : TextInputType.text,
-          validator: _validateCompanyNumber,
+        // Side by side, input boxes on one line even if a label wraps.
+        FieldPair(
+          spacing: AppSpacing.sm + 4,
+          stackedSpacing: AppSpacing.md,
+          minRowWidth: 330,
+          maxTextScale: 1.3,
+          left: AuthTextField(
+            icon: Icons.badge_outlined,
+            label: _isFrance ? l10n.siretLabel : l10n.companyNumberLabel,
+            hint: _isFrance ? l10n.siretHint : l10n.companyNumberHint,
+            controller: _companyNumber,
+            enabled: !_isLoading,
+            keyboardType: _isFrance ? TextInputType.number : TextInputType.text,
+            validator: _validateCompanyNumber,
+          ),
+          right: AuthTextField(
+            icon: Icons.receipt_long_outlined,
+            label: l10n.vatLabel,
+            hint: l10n.vatHint,
+            controller: _vatNumber,
+            enabled: !_isLoading,
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.characters,
+            validator: (value) =>
+                FormRules.validateVat(AppLocalizations.of(context), value),
+          ),
         ),
 
-        gap,
+        const SizedBox(height: AppSpacing.lg),
 
-        AuthTextField(
-          icon: Icons.receipt_long_outlined,
-          label: l10n.vatLabel,
-          hint: l10n.vatHint,
-          controller: _vatNumber,
-          enabled: !_isLoading,
-          textInputAction: TextInputAction.done,
-          textCapitalization: TextCapitalization.characters,
-          onFieldSubmitted: (_) => _next(),
+        FormField<void>(
+          validator: (_) =>
+              _authorizedId == null ? l10n.authorizedIdMissing : null,
+          builder: (field) => AuthorizedIdUploadTile(
+            document: _authorizedId?.document,
+            busy: _uploadingId,
+            enabled: !_isLoading,
+            errorText: field.errorText,
+            onPick: () => _uploadAuthorizedId(field),
+          ),
         ),
       ],
     );
@@ -956,6 +1030,8 @@ fontFamily: 'Manrope',
             );
           },
         ),
+
+        const LegalLinks(),
       ],
     );
   }

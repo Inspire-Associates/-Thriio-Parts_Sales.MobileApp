@@ -7,6 +7,7 @@ import '../../../../../core/theme/app_radius.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/widgets/backgrounds/light_brand_wave.dart';
+import '../../../../../shared/widgets/forms/field_pair.dart';
 import '../../../../../shared/widgets/localization/language_selector.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -338,8 +339,9 @@ InputDecoration authInputDecoration(String hint, {Widget? suffixIcon}) {
   );
 }
 
-/// Label (icon + text) above a text field.
-class AuthTextField extends StatelessWidget {
+/// Label (icon + text) above a text field. In a [FieldPair] the pair
+/// draws the label.
+class AuthTextField extends StatelessWidget implements PairableField {
   const AuthTextField({
     super.key,
     required this.icon,
@@ -355,8 +357,16 @@ class AuthTextField extends StatelessWidget {
     this.readOnly = false,
     this.onFieldSubmitted,
     this.helperText,
+    this.focusNode,
+    this.onChanged,
+    this.prefix,
   });
 
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onChanged;
+
+  /// Shown inside the field before the text, e.g. a phone calling code.
+  final Widget? prefix;
   final IconData icon;
   final String label;
   final String hint;
@@ -372,14 +382,21 @@ class AuthTextField extends StatelessWidget {
   final String? helperText;
 
   @override
+  Widget pairLabel(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+    child: AuthFieldLabel(icon: icon, text: label),
+  );
+
+  @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AuthFieldLabel(icon: icon, text: label),
-        const SizedBox(height: AppSpacing.sm),
+        if (!FieldLabelScope.labelHidden(context)) pairLabel(context),
         TextFormField(
           controller: controller,
+          focusNode: focusNode,
+          onChanged: onChanged,
           enabled: enabled,
           readOnly: readOnly,
           keyboardType: keyboardType,
@@ -388,6 +405,7 @@ class AuthTextField extends StatelessWidget {
           textCapitalization: textCapitalization,
           autocorrect: false,
           decoration: authInputDecoration(hint).copyWith(
+            prefixIcon: prefix,
             helperText: helperText,
             helperMaxLines: 3,
             suffixIcon: readOnly
@@ -515,7 +533,17 @@ String authFailureMessage(
     AuthFailureReason.emailAlreadyUsed => l10n.emailAlreadyUsed,
     AuthFailureReason.companyNumberAlreadyUsed => l10n.companyNumberAlreadyUsed,
     AuthFailureReason.accountNotFound => l10n.authAccountNotFound,
+    AuthFailureReason.invalidCredentials => l10n.invalidCredentials,
+    AuthFailureReason.wrongPassword => l10n.wrongCurrentPassword,
     AuthFailureReason.network => l10n.authNetworkError,
+    AuthFailureReason.invalidImage => l10n.photoInvalid,
+    AuthFailureReason.invalidFile => l10n.sellerFileInvalid,
+    AuthFailureReason.documentsMissing => l10n.sellerDocumentsMissing,
+    AuthFailureReason.authorizedIdRequired => l10n.authorizedIdRequired,
+    AuthFailureReason.applicationLocked => l10n.sellerApplicationLocked,
+    AuthFailureReason.partUnavailable => l10n.checkoutPartUnavailable,
+    AuthFailureReason.addressRequired => l10n.checkoutAddressRequired,
+    AuthFailureReason.notAllowed => l10n.cartSellerNotAllowed,
     AuthFailureReason.sessionExpired => l10n.authSessionExpired,
     AuthFailureReason.notAvailable =>
       notAvailableMessage ?? l10n.authNetworkError,

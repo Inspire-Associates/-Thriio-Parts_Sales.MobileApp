@@ -42,7 +42,9 @@ export class ApiExceptionFilter implements ExceptionFilter {
             ? 'INVALID_TOKEN'
             : status === HttpStatus.NOT_FOUND
               ? 'NOT_FOUND'
-              : 'INTERNAL';
+              : status === HttpStatus.PAYLOAD_TOO_LARGE
+                ? 'FILE_TOO_LARGE'
+                : 'INTERNAL';
 
     const message =
       typeof body === 'object' && body !== null && 'message' in body

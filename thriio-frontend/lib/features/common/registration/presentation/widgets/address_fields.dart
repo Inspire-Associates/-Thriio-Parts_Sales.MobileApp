@@ -2,15 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/utils/form_validators.dart';
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../../shared/widgets/forms/field_pair.dart';
 import '../../../auth/domain/entities/workshop_registration.dart';
 import '../../../auth/presentation/widgets/auth_ui.dart';
+import '../../data/address_search_repository.dart';
 import '../../data/postal_code_directory.dart';
+import 'address_autocomplete.dart';
 
 /// Holds the text controllers and selected country for one address.
 class AddressFormControllers {
   AddressFormControllers({this.country = SupportedCountry.fr});
 
+  final streetNumber = TextEditingController();
   final line1 = TextEditingController();
   final line2 = TextEditingController();
   final postalCode = TextEditingController();
@@ -21,6 +26,7 @@ class AddressFormControllers {
     final extra = line2.text.trim();
 
     return PostalAddress(
+      streetNumber: streetNumber.text.trim(),
       line1: line1.text.trim(),
       line2: extra.isEmpty ? null : extra,
       postalCode: postalCode.text.trim(),
@@ -29,7 +35,43 @@ class AddressFormControllers {
     );
   }
 
+  /// Fills the fields from [address] (e.g. a saved one).
+  void fill(PostalAddress address) {
+    var number = address.streetNumber;
+    var street = address.line1;
+    // Saved before the separate field: "12 Rue de la Paix" -> 12 + street.
+    if (number.isEmpty) {
+      final match = _leadingNumber.firstMatch(street);
+      if (match != null) {
+        number = match.group(1)!;
+        street = match.group(2)!;
+      }
+    }
+    streetNumber.text = number;
+    line1.text = street;
+    line2.text = address.line2 ?? '';
+    postalCode.text = address.postalCode;
+    city.text = address.city;
+    country = address.country;
+  }
+
+  static final RegExp _leadingNumber = RegExp(
+    r'^(\d{1,5}(?:\s?(?:bis|ter|quater|[A-Za-z]))?)[,\s]+(.+)$',
+    caseSensitive: false,
+  );
+
+  /// A picked suggestion: the number only when it has one.
+  void applySuggestion(AddressSuggestion suggestion) {
+    if (suggestion.streetNumber.isNotEmpty) {
+      streetNumber.text = suggestion.streetNumber;
+    }
+    line1.text = suggestion.street;
+    postalCode.text = suggestion.postalCode;
+    city.text = suggestion.city;
+  }
+
   void dispose() {
+    streetNumber.dispose();
     line1.dispose();
     line2.dispose();
     postalCode.dispose();
@@ -47,10 +89,12 @@ String countryName(AppLocalizations l10n, SupportedCountry country) {
   };
 }
 
-/// Country, street, extra line, postal code and city.
+/// Country, street number, street (with suggestions while typing), extra
+/// line, postal code and city.
 ///
 /// The postal code is checked for format, then against [postalCodes] (the
-/// CSV files) when that country has a file.
+/// CSV files) when that country has a file: it must exist, and belong to
+/// the city typed.
 class AddressFields extends StatelessWidget {
   const AddressFields({
     super.key,
@@ -58,8 +102,11 @@ class AddressFields extends StatelessWidget {
     required this.onCountryChanged,
     this.postalCodes,
     this.enabled = true,
+    this.onSuggestionPicked,
   });
 
+  /// Called after a suggestion filled the fields (e.g. to rebuild).
+  final VoidCallback? onSuggestionPicked;
   final AddressFormControllers controllers;
   final ValueChanged<SupportedCountry> onCountryChanged;
   final PostalCodeDirectory? postalCodes;
@@ -83,16 +130,58 @@ class AddressFields extends StatelessWidget {
 
         const SizedBox(height: AppSpacing.md),
 
-        AuthTextField(
-          icon: Icons.home_outlined,
-          label: l10n.addressLine1Label,
-          hint: l10n.addressLine1Hint,
-          controller: controllers.line1,
-          enabled: enabled,
-          keyboardType: TextInputType.streetAddress,
-          autofillHints: const [AutofillHints.streetAddressLine1],
-          textCapitalization: TextCapitalization.words,
-          validator: required,
+        // Street number first, then the street
+        Builder(
+          builder: (context) {
+            final number = AuthTextField(
+              icon: Icons.tag_rounded,
+              label: l10n.streetNumberLabel,
+              hint: l10n.streetNumberHint,
+              controller: controllers.streetNumber,
+              enabled: enabled,
+              keyboardType: TextInputType.streetAddress,
+              textCapitalization: TextCapitalization.characters,
+              validator: (value) => FormRules.validateStreetNumber(l10n, value),
+            );
+
+            final street = AddressAutocomplete(
+              controller: controllers.line1,
+              streetNumber: controllers.streetNumber,
+              country: controllers.country,
+              enabled: enabled,
+              onSelected: (suggestion) {
+                controllers.applySuggestion(suggestion);
+                onSuggestionPicked?.call();
+              },
+              fieldBuilder: (context, focusNode) => AuthTextField(
+                icon: Icons.home_outlined,
+                label: l10n.addressLine1Label,
+                hint: l10n.addressLine1Hint,
+                controller: controllers.line1,
+                focusNode: focusNode,
+                enabled: enabled,
+                keyboardType: TextInputType.streetAddress,
+                autofillHints: const [AutofillHints.streetAddressLine1],
+                textCapitalization: TextCapitalization.words,
+                validator: required,
+              ),
+            );
+
+            return _pair(
+              left: number,
+              right: street,
+              leftFlex: 2,
+              rightFlex: 5,
+              // The street field is built by the autocomplete.
+              rightLabel: Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: AuthFieldLabel(
+                  icon: Icons.home_outlined,
+                  text: l10n.addressLine1Label,
+                ),
+              ),
+            );
+          },
         ),
 
         const SizedBox(height: AppSpacing.md),
@@ -110,8 +199,8 @@ class AddressFields extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
 
         // Postal code + city side by side, stacked on narrow screens
-        LayoutBuilder(
-          builder: (context, constraints) {
+        Builder(
+          builder: (context) {
             final postal = AuthTextField(
               icon: Icons.markunread_mailbox_outlined,
               label: l10n.postalCodeLabel,
@@ -129,10 +218,17 @@ class AddressFields extends StatelessWidget {
                   return l10n.postalCodeInvalid;
                 }
                 final directory = postalCodes;
-                if (directory != null &&
-                    directory.covers(country) &&
-                    !directory.contains(country, text)) {
-                  return l10n.postalCodeNotFound;
+                if (directory != null && directory.covers(country)) {
+                  if (!directory.contains(country, text)) {
+                    return l10n.postalCodeNotFound;
+                  }
+                  if (!directory.matchesCity(
+                    country,
+                    text,
+                    controllers.city.text,
+                  )) {
+                    return l10n.postalCodeCityMismatch;
+                  }
                 }
                 return null;
               },
@@ -149,30 +245,32 @@ class AddressFields extends StatelessWidget {
               validator: required,
             );
 
-            final textScale = MediaQuery.textScalerOf(context).scale(1);
-
-            if (constraints.maxWidth < 340 || textScale > 1.3) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  postal,
-                  const SizedBox(height: AppSpacing.md),
-                  city,
-                ],
-              );
-            }
-
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 2, child: postal),
-                const SizedBox(width: AppSpacing.sm + 4),
-                Expanded(flex: 3, child: city),
-              ],
-            );
+            return _pair(left: postal, right: city, leftFlex: 2, rightFlex: 3);
           },
         ),
       ],
+    );
+  }
+
+  /// Side by side with the input boxes on one line; stacked on narrow
+  /// screens or with large text.
+  static Widget _pair({
+    required Widget left,
+    required Widget right,
+    required int leftFlex,
+    required int rightFlex,
+    Widget? rightLabel,
+  }) {
+    return FieldPair(
+      left: left,
+      right: right,
+      rightLabel: rightLabel,
+      leftFlex: leftFlex,
+      rightFlex: rightFlex,
+      spacing: AppSpacing.sm + 4,
+      stackedSpacing: AppSpacing.md,
+      minRowWidth: 340,
+      maxTextScale: 1.3,
     );
   }
 }

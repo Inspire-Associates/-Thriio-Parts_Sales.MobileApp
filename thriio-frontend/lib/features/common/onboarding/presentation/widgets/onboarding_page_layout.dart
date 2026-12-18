@@ -109,7 +109,7 @@ class OnboardingPageLayout extends StatelessWidget {
                               title,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-fontFamily: 'Manrope',
+                                fontFamily: 'Manrope',
                                 color: AppColors.textPrimary,
                                 fontSize: titleSize,
                                 fontWeight: FontWeight.w800,

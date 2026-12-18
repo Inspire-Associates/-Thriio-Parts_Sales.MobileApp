@@ -10,6 +10,32 @@ import { toPublicUser, type PublicUser } from '../users/users.service.js';
 const ACCESS_TTL_SECONDS = 15 * 60;
 const REFRESH_TTL_DAYS = 30;
 const ONBOARDING_TTL_SECONDS = 30 * 60;
+const RESET_TTL_SECONDS = 10 * 60;
+
+/** An uploaded ID must be used within an hour (the file is kept for 2). */
+export const AUTHORIZED_ID_TTL_SECONDS = 60 * 60;
+
+/** A workshop's authorized-person ID, uploaded before the account exists. */
+export interface UploadedAuthorizedId {
+  key: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+}
+
+export interface ResetClaims {
+  userId: string;
+  passwordVersion: string;
+}
+
+/** The reset step took too long or was already used. */
+export function resetExpired() {
+  return apiError(
+    HttpStatus.GONE,
+    'EXPIRED_CODE',
+    'Ask for a new reset code',
+  );
+}
 
 export interface Session {
   accessToken: string;
@@ -38,6 +64,7 @@ export interface AccessPayload {
  * Refresh token: random, 30 days, stored hashed, rotated on every use.
  * Onboarding token: JWT, 30 minutes, proves an email was verified during
  * registration.
+ * Reset token: JWT, 10 minutes, proves a password reset code was right.
  */
 @Injectable()
 export class TokenService {
@@ -106,6 +133,14 @@ export class TokenService {
     return this.issueSession(stored.user);
   }
 
+  /** Logs every device out, e.g. after a password reset. */
+  async revokeAll(userId: string) {
+    await this.prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
   async revoke(refreshToken: string) {
     await this.prisma.refreshToken.updateMany({
       where: { tokenHash: this.hash(refreshToken), revokedAt: null },
@@ -140,6 +175,78 @@ export class TokenService {
         'Verify your email again',
       );
     }
+  }
+
+  /**
+   * "Forgot password?": proof the reset code was right, for the next
+   * screen where the new password is typed. It names the password it
+   * replaces ([passwordVersion]), so it works once: after the reset the
+   * password differs and the token no longer matches.
+   */
+  resetToken(user: Pick<User, 'id' | 'passwordHash'>) {
+    return this.jwt.signAsync(
+      {
+        sub: user.id,
+        typ: 'reset',
+        pwv: this.passwordVersion(user.passwordHash),
+      },
+      { secret: this.onboardingSecret, expiresIn: RESET_TTL_SECONDS },
+    );
+  }
+
+  /** Throws EXPIRED_CODE: the user asks for a new code. */
+  async readResetToken(token: string): Promise<ResetClaims> {
+    try {
+      const payload = await this.jwt.verifyAsync<{
+        sub: string;
+        typ: string;
+        pwv: string;
+      }>(token, { secret: this.onboardingSecret });
+      if (payload.typ !== 'reset') throw new Error('wrong type');
+      return { userId: payload.sub, passwordVersion: payload.pwv };
+    } catch {
+      throw resetExpired();
+    }
+  }
+
+  /**
+   * Workshop registration: proof that [email]'s authorized ID was uploaded
+   * to [file].key. Sent back with "Create Account".
+   */
+  authorizedIdToken(email: string, file: UploadedAuthorizedId) {
+    return this.jwt.signAsync(
+      { sub: email, typ: 'authorized-id', file },
+      { secret: this.onboardingSecret, expiresIn: AUTHORIZED_ID_TTL_SECONDS },
+    );
+  }
+
+  /** Throws AUTHORIZED_ID_REQUIRED: the ID must be uploaded again. */
+  async readAuthorizedIdToken(
+    token: string,
+    email: string,
+  ): Promise<UploadedAuthorizedId> {
+    try {
+      const payload = await this.jwt.verifyAsync<{
+        sub: string;
+        typ: string;
+        file: UploadedAuthorizedId;
+      }>(token, { secret: this.onboardingSecret });
+      if (payload.typ !== 'authorized-id' || payload.sub !== email) {
+        throw new Error('wrong token');
+      }
+      return payload.file;
+    } catch {
+      throw apiError(
+        HttpStatus.BAD_REQUEST,
+        'AUTHORIZED_ID_REQUIRED',
+        "Upload the authorized person's ID again",
+      );
+    }
+  }
+
+  /** A short fingerprint of the stored hash; '' when there is none. */
+  passwordVersion(passwordHash: string | null) {
+    return this.hash(passwordHash ?? '').slice(0, 24);
   }
 
   private hash(token: string) {

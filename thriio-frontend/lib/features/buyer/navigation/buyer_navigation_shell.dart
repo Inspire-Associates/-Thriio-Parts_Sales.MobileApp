@@ -89,23 +89,21 @@ class BuyerBottomNavigation extends ConsumerWidget {
       ),
     ];
 
-    final navigation = SafeArea(
-      top: false,
+    // Flat bar: full width, attached to the bottom edge, thin top line.
+    final navigation = DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
 
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+      child: SafeArea(
+        top: false,
 
         child: Material(
           color: AppColors.white,
 
-          borderRadius: BorderRadius.circular(30),
-
-          elevation: 5,
-
-          shadowColor: AppColors.primary.withValues(alpha: 0.10),
-
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
+            padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
 
             child: Row(
               children: [
@@ -126,11 +124,19 @@ class BuyerBottomNavigation extends ConsumerWidget {
       ),
     );
 
-    if (user != null || currentIndex != accountIndex) return navigation;
+    if (currentIndex != accountIndex) return navigation;
 
+    // On the Account tab: sign in (guests) or add a password (accounts that
+    // only log in with an email code).
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [const SignInPromptBar(), navigation],
+      children: [
+        if (user == null)
+          const SignInPromptBar()
+        else
+          const AddPasswordPromptBar(),
+        navigation,
+      ],
     );
   }
 }

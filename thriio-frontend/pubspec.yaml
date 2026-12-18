@@ -23,6 +23,9 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   google_sign_in: ^7.2.0
+  image_picker: ^1.2.4
+  file_picker: ^13.6.3
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -59,8 +62,11 @@ flutter:
     - assets/images/onboarding/
     - assets/images/welcome/
     - assets/images/home/banners/
-    - assets/images/home/categories/
+    - assets/images/categories/
+    - assets/images/vehicles/
     - assets/images/home/products/
     - assets/images/auth/
+    - assets/images/account/
+    - assets/images/seller/
     - assets/data/postal_codes/
   generate: true

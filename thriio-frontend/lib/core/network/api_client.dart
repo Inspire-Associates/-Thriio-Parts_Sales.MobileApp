@@ -1,5 +1,11 @@
 import 'package:dio/dio.dart';
 
+import '../config/app_config.dart';
+
+/// Photo URLs from the API are either absolute (CDN) or a path on the API.
+String resolveMediaUrl(String url) =>
+    url.startsWith('/') ? '${AppConfig.apiBaseUrl}$url' : url;
+
 /// HTTP client for the Thriio API. Errors come back as
 /// `{ "code": "...", "message": "..." }`; see [apiErrorCode].
 Dio createApiClient(String baseUrl) {

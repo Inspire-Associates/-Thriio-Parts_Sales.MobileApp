@@ -59,7 +59,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cartWithCount(int count) {
-    return 'Cart, $count items';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cart, $count items',
+      one: 'Cart, 1 item',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -231,19 +237,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailInvalid => 'Enter a valid email address';
 
   @override
-  String get loginSubtitle => 'Log in with your email. No password needed.';
+  String get loginSubtitle =>
+      'Log in with your email, then your password or a code.';
 
   @override
   String get loginContinue => 'Continue';
 
   @override
-  String get loginEmailHelp => 'We\'ll email you a 6-digit code.';
+  String get loginEmailHelp =>
+      'If you\'ve created a password we\'ll ask for it; otherwise we\'ll email you a 4-digit code.';
 
   @override
   String get codeTitle => 'Verify Your Email';
 
   @override
-  String get codeFieldLabel => '6-digit code';
+  String get codeFieldLabel => '4-digit code';
 
   @override
   String get codeVerify => 'Verify Email';
@@ -258,7 +266,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get codeChangeEmail => 'Change Email Address';
 
   @override
-  String get codeRequired => 'Enter the 6-digit code';
+  String get codeRequired => 'Enter the 4-digit code';
 
   @override
   String get codeInvalid =>
@@ -285,7 +293,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get codeSentTo => 'We\'ve sent a 6-digit verification code to';
+  String get codeSentTo => 'We\'ve sent a 4-digit verification code to';
 
   @override
   String get codeDidntReceive => 'Didn\'t receive the code?';
@@ -337,10 +345,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyNumberHint => 'As shown on your registration';
 
   @override
-  String get vatLabel => 'VAT number (optional)';
+  String get vatLabel => 'VAT number';
 
   @override
-  String get vatHint => 'e.g. FR12345678901';
+  String get vatHint => 'e.g. FR44732829320';
 
   @override
   String get fullNameLabel => 'Full name';
@@ -352,7 +360,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailAddressLabel => 'Email address';
 
   @override
-  String get phoneLabel => 'Phone number (optional)';
+  String get phoneLabel => 'Phone number';
 
   @override
   String get phoneHint => 'e.g. +33 6 12 34 56 78';
@@ -367,7 +375,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressLine1Label => 'Street address';
 
   @override
-  String get addressLine1Hint => 'Number and street';
+  String get addressLine1Hint => 'Start typing the street, e.g. Rue de la Paix';
 
   @override
   String get addressLine2Label => 'Apartment, unit, etc. (optional)';
@@ -415,7 +423,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailAlreadyUsed =>
-      'This email is already used by a Thriio account. Please use a different email.';
+      'This email is already registered. Log in instead, or use a different email.';
 
   @override
   String get registerSuccess => 'Workshop account created. Welcome to Thriio!';
@@ -768,7 +776,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountSignInMethodBody =>
-      'With a one-time code sent to your email, or with Google. Thriio has no password to steal or forget.';
+      'With your password if you\'ve created one, a one-time code sent to your email, or Google.';
 
   @override
   String get accountYourData => 'Your data';
@@ -796,7 +804,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpLoginA =>
-      'Enter your email and we’ll send you a 6-digit code. You can also use Google. There is no password.';
+      'Enter your email and tap Continue. If you\'ve created a password, enter it; otherwise we\'ll send you a 4-digit code. You can also use Google. Create or reset a password in Manage profile.';
 
   @override
   String get helpCodeQ => 'I didn’t receive my code';
@@ -851,4 +859,915 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authAccountNotFound =>
       'This email isn\'t registered. Check the address, or create an account from the Account tab.';
+
+  @override
+  String get legalDraftNotice =>
+      'Draft. This text is waiting for legal review and will change before Thriio launches.';
+
+  @override
+  String get photoProfile => 'Profile photo';
+
+  @override
+  String get photoWorkshopLogo => 'Workshop logo';
+
+  @override
+  String get photoTake => 'Take a photo';
+
+  @override
+  String get photoChoose => 'Choose from gallery';
+
+  @override
+  String get photoUploadFile => 'Upload a file';
+
+  @override
+  String get photoRemove => 'Remove photo';
+
+  @override
+  String get photoSaved => 'Photo saved';
+
+  @override
+  String get photoRemoved => 'Photo removed';
+
+  @override
+  String get photoInvalid => 'Choose a JPEG, PNG or WebP image under 8 MB.';
+
+  @override
+  String get photoNeedsServer =>
+      'Photos need the Thriio server. Run the app with dev.json.';
+
+  @override
+  String get photoNoAccess =>
+      'Allow access to the camera or your photos in Settings, then try again.';
+
+  @override
+  String get cartSellerNotAllowed =>
+      'Seller accounts can’t buy parts. Use a personal or workshop account.';
+
+  @override
+  String get sellerRegTitle => 'Garage Registration';
+
+  @override
+  String get sellerRegSubtitle =>
+      'Register your garage / business and start selling on Thriio.';
+
+  @override
+  String get sellerStepDetails => 'Business Details';
+
+  @override
+  String get sellerStepVerification => 'Verification';
+
+  @override
+  String get sellerBusinessInfoTitle => 'Business Information';
+
+  @override
+  String get sellerBusinessInfoSubtitle =>
+      'Tell us about your garage / business.';
+
+  @override
+  String get sellerBusinessName => 'Business Name';
+
+  @override
+  String get sellerBusinessNameHint => 'e.g. Lyon Auto Garage';
+
+  @override
+  String get sellerBusinessType => 'Business Type';
+
+  @override
+  String get sellerTypePartsStore => 'Automotive Parts Store';
+
+  @override
+  String get sellerTypeGarage => 'Car Service & Parts';
+
+  @override
+  String get sellerTypeDismantler => 'Vehicle Dismantler';
+
+  @override
+  String get sellerTypeOther => 'Other';
+
+  @override
+  String get sellerContactPerson => 'Contact Person';
+
+  @override
+  String get sellerBusinessEmail => 'Business Email';
+
+  @override
+  String get sellerBusinessPhone => 'Business Phone';
+
+  @override
+  String get sellerAddressTitle => 'Business Address';
+
+  @override
+  String get sellerAddressSubtitle =>
+      'Where is your garage / business located?';
+
+  @override
+  String get sellerCountry => 'Country';
+
+  @override
+  String get sellerStreet => 'Street Address';
+
+  @override
+  String get sellerCity => 'City';
+
+  @override
+  String get sellerPostalCode => 'Postal Code';
+
+  @override
+  String get sellerSecureTitle => 'Your Information is Secure';
+
+  @override
+  String get sellerSecureBody =>
+      'We keep your data safe and use it only for verification and account setup.';
+
+  @override
+  String get sellerSaveContinue => 'Save & Continue';
+
+  @override
+  String get sellerFinishLater => 'Save and finish later';
+
+  @override
+  String get sellerSavedForLater =>
+      'Saved. Finish your verification any time from the Account tab.';
+
+  @override
+  String get sellerAccountExistsBody =>
+      'This email already has a Thriio account. Log in with it, or use another email for your business.';
+
+  @override
+  String get sellerVerifyTitle => 'Business Verification';
+
+  @override
+  String get sellerVerifySubtitle =>
+      'Verify your business to start selling securely on Thriio.';
+
+  @override
+  String get sellerDetailsCompleted => 'Business Details Completed';
+
+  @override
+  String get sellerEditDetails => 'Edit Details';
+
+  @override
+  String get sellerTaxTitle => 'Registration & Tax Details';
+
+  @override
+  String get sellerRegistrationNumber => 'Business Registration Number';
+
+  @override
+  String get sellerRegistrationHintFr => 'SIRET (14 digits)';
+
+  @override
+  String get sellerRegistrationHint => 'e.g. BR/JA/2022/01567';
+
+  @override
+  String get sellerRegistrationInvalidFr => 'Enter the 14-digit SIRET number.';
+
+  @override
+  String get sellerTaxStatus => 'Tax Registration Status';
+
+  @override
+  String get sellerVatRegistered => 'VAT Registered';
+
+  @override
+  String get sellerNotVatRegistered => 'Not VAT Registered';
+
+  @override
+  String get sellerVatNumber => 'VAT Number';
+
+  @override
+  String get sellerVatNumberHint => 'e.g. FR44732829320';
+
+  @override
+  String get sellerDocsTitle => 'Verification Documents';
+
+  @override
+  String get sellerDocsSubtitle =>
+      'Upload the required documents to verify your business. (PDF, JPG, PNG)';
+
+  @override
+  String get sellerDocBusinessReg => 'Business Registration Certificate';
+
+  @override
+  String get sellerDocBusinessRegHint =>
+      'Company / Business registration proof';
+
+  @override
+  String get sellerDocTax => 'VAT / Tax Certificate';
+
+  @override
+  String get sellerDocTaxHint => 'VAT registration or tax document';
+
+  @override
+  String get sellerDocId => 'Authorized Representative ID';
+
+  @override
+  String get sellerDocIdHint => 'Owner\'s ID or authorized person ID';
+
+  @override
+  String get sellerUpload => 'Upload';
+
+  @override
+  String get sellerUploaded => 'Uploaded';
+
+  @override
+  String get sellerViewDocument => 'View document';
+
+  @override
+  String get sellerDeleteDocument => 'Delete document';
+
+  @override
+  String get sellerDeleteConfirm =>
+      'Remove this document? You can upload another one afterwards.';
+
+  @override
+  String get sellerDelete => 'Delete';
+
+  @override
+  String get sellerCancel => 'Cancel';
+
+  @override
+  String get sellerConfirmText =>
+      'I confirm that the information provided is accurate and complete, and I agree to the';
+
+  @override
+  String get sellerTermsLink => 'Thriio Seller Terms and Conditions';
+
+  @override
+  String get sellerConfirmRequired => 'Please confirm to continue.';
+
+  @override
+  String get sellerSubmit => 'Submit for Verification';
+
+  @override
+  String get sellerSubmitted =>
+      'Application submitted. We\'ll let you know once it\'s reviewed.';
+
+  @override
+  String get sellerDocsFooter =>
+      'Your documents are stored privately and only used for verification.';
+
+  @override
+  String get sellerFileInvalid => 'Choose a PDF, JPG or PNG file.';
+
+  @override
+  String get sellerFileTooLarge => 'This file is larger than 10 MB.';
+
+  @override
+  String get sellerDocumentsMissing =>
+      'Upload all three documents before submitting.';
+
+  @override
+  String get sellerApplicationLocked =>
+      'Your application is being reviewed and can\'t be changed now.';
+
+  @override
+  String get sellerViewNeedsServer =>
+      'Documents can only be opened when the app is connected to the Thriio server.';
+
+  @override
+  String get sellerStatusTitle => 'Verification Status';
+
+  @override
+  String get sellerStatusSubtitle =>
+      'Check your business verification progress and requirements.';
+
+  @override
+  String sellerApplicationId(String id) {
+    return 'Application ID: $id';
+  }
+
+  @override
+  String get sellerChipDraft => 'Not submitted';
+
+  @override
+  String get sellerChipUnderReview => 'Under Review';
+
+  @override
+  String get sellerChipVerified => 'Verified';
+
+  @override
+  String get sellerChipRejected => 'Action needed';
+
+  @override
+  String get sellerTimelineSubmitted => 'Submitted';
+
+  @override
+  String get sellerTimelineReview => 'Under Review';
+
+  @override
+  String get sellerTimelineVerified => 'Verified';
+
+  @override
+  String get sellerTimelineInProgress => 'In progress';
+
+  @override
+  String get sellerBannerReviewTitle => 'Your Application is Under Review';
+
+  @override
+  String get sellerBannerReviewBody =>
+      'Our team is reviewing your submitted business information and documents. We will notify you once the verification is complete.';
+
+  @override
+  String get sellerBannerVerifiedTitle => 'Your Business is Verified';
+
+  @override
+  String get sellerBannerVerifiedBody =>
+      'Congratulations! You can now start selling on Thriio.';
+
+  @override
+  String get sellerBannerRejectedTitle => 'Your Application Needs Changes';
+
+  @override
+  String get sellerBannerRejectedBody =>
+      'Some information or documents could not be verified. Please update them and submit again.';
+
+  @override
+  String get sellerBannerDraftTitle => 'Your Application is Not Submitted Yet';
+
+  @override
+  String get sellerBannerDraftBody =>
+      'Add your registration details and documents, then submit them for verification.';
+
+  @override
+  String get sellerUpdateApplication => 'Update application';
+
+  @override
+  String get sellerSubmittedDocs => 'Submitted Documents';
+
+  @override
+  String get sellerDocPending => 'Pending';
+
+  @override
+  String get sellerDocApproved => 'Approved';
+
+  @override
+  String get sellerDocRejected => 'Rejected';
+
+  @override
+  String get sellerBackHome => 'Back to Home';
+
+  @override
+  String get sellerNeedHelp => 'Need assistance?';
+
+  @override
+  String get sellerContactSupport => 'Contact Thriio Support';
+
+  @override
+  String get sellerAccountVerification => 'Seller verification';
+
+  @override
+  String get sellerLoadError => 'We couldn\'t load your seller application.';
+
+  @override
+  String get sellerRetry => 'Try again';
+
+  @override
+  String get cartTitle => 'Shopping Cart';
+
+  @override
+  String get cartSubtotal => 'Subtotal';
+
+  @override
+  String get cartPaymentLater =>
+      'Payment is not taken in the app yet: the seller will contact you to arrange it.';
+
+  @override
+  String get cartCheckout => 'Checkout';
+
+  @override
+  String get cartEmpty => 'Your cart is empty';
+
+  @override
+  String get cartBrowse => 'Browse parts';
+
+  @override
+  String get cartDecrease => 'Decrease quantity';
+
+  @override
+  String get cartIncrease => 'Increase quantity';
+
+  @override
+  String get cartRemove => 'Remove from cart';
+
+  @override
+  String cartQuantity(int count) {
+    return 'Quantity $count';
+  }
+
+  @override
+  String get checkoutTitle => 'Checkout';
+
+  @override
+  String get checkoutEmailTitle => 'Your email';
+
+  @override
+  String get checkoutEmailSubtitle =>
+      'We\'ll send you a 4-digit code. Next time, the same email logs you back in with your addresses and orders.';
+
+  @override
+  String get checkoutContinue => 'Continue';
+
+  @override
+  String get checkoutWorkshopTitle => 'Buying for a workshop?';
+
+  @override
+  String get checkoutWorkshopBody =>
+      'Workshops register first, then log in with their workshop account.';
+
+  @override
+  String get checkoutWelcomeBack => 'Welcome back! You\'re logged in.';
+
+  @override
+  String get checkoutAddressTitle => 'Delivery details';
+
+  @override
+  String checkoutAddressSubtitleNew(String email) {
+    return 'Where should we deliver? This creates your account for $email.';
+  }
+
+  @override
+  String get checkoutAddressSubtitle =>
+      'Your addresses are saved for your next orders.';
+
+  @override
+  String get checkoutRecipient => 'Full name';
+
+  @override
+  String get checkoutDeliveryAddress => 'Delivery address';
+
+  @override
+  String get checkoutBillingSame => 'Billing address is the same';
+
+  @override
+  String get checkoutBillingAddress => 'Billing address';
+
+  @override
+  String get checkoutSaveAddress => 'Continue to review';
+
+  @override
+  String get checkoutAccountCreated => 'Account created. You\'re logged in.';
+
+  @override
+  String checkoutSignedInAs(String name, String email) {
+    return 'Ordering as $name ($email)';
+  }
+
+  @override
+  String get checkoutItems => 'Items';
+
+  @override
+  String get checkoutTotal => 'Total';
+
+  @override
+  String get checkoutChange => 'Change';
+
+  @override
+  String get checkoutWorkshopAddressHint =>
+      'Workshop addresses can be changed in Account > Workshop details.';
+
+  @override
+  String get checkoutPlaceOrder => 'Place order';
+
+  @override
+  String checkoutOrderPlaced(String number) {
+    return 'Order $number placed. You\'ll find it in My Orders.';
+  }
+
+  @override
+  String get checkoutPartUnavailable =>
+      'A part in your cart is no longer available.';
+
+  @override
+  String get checkoutAddressRequired => 'Add a delivery address first.';
+
+  @override
+  String get ordersGuest => 'Log in to see your orders.';
+
+  @override
+  String get orderStatusPlaced => 'Placed';
+
+  @override
+  String get orderStatusConfirmed => 'Confirmed';
+
+  @override
+  String get orderStatusShipped => 'Shipped';
+
+  @override
+  String get orderStatusDelivered => 'Delivered';
+
+  @override
+  String get orderStatusCancelled => 'Cancelled';
+
+  @override
+  String orderDeliverTo(String address) {
+    return 'Deliver to: $address';
+  }
+
+  @override
+  String orderItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerOptional => '(optional)';
+
+  @override
+  String get loginPasswordTitle => 'Enter your password';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordHint => 'Enter your password';
+
+  @override
+  String get passwordRequired => 'Enter your password';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get loginWithPassword => 'Log In';
+
+  @override
+  String get loginUseCodeInstead => 'Email me a code instead';
+
+  @override
+  String get forgotPasswordLink => 'Forgot password?';
+
+  @override
+  String get invalidCredentials =>
+      'Wrong password. Try again, or use Forgot password.';
+
+  @override
+  String get wrongCurrentPassword => 'Your current password is wrong.';
+
+  @override
+  String get forgotTitle => 'Forgot Password?';
+
+  @override
+  String get forgotSubtitle =>
+      'No worries! Enter your email address and we\'ll send you a code to reset your password.';
+
+  @override
+  String get forgotEmailHint => 'Enter your registered email address';
+
+  @override
+  String get forgotSend => 'Send Reset Code';
+
+  @override
+  String get forgotInfo =>
+      'We\'ll send a 4-digit reset code to your email. Please check your inbox (and spam folder).';
+
+  @override
+  String get backToLogin => 'Back to Log In';
+
+  @override
+  String get resetCodeTitle => 'Enter the reset code';
+
+  @override
+  String get createPasswordTitle => 'Create New Password';
+
+  @override
+  String get createPasswordSubtitle =>
+      'Set a strong new password for your account.';
+
+  @override
+  String get changePasswordTitle => 'Change Password';
+
+  @override
+  String get currentPasswordLabel => 'Current Password';
+
+  @override
+  String get currentPasswordHint => 'Enter your current password';
+
+  @override
+  String get newPasswordLabel => 'New Password';
+
+  @override
+  String get newPasswordHint => 'Enter new password';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm Password';
+
+  @override
+  String get confirmPasswordHint => 'Re-enter new password';
+
+  @override
+  String get passwordsDontMatch => 'The passwords don\'t match';
+
+  @override
+  String get passwordTooWeak => 'Meet every rule below';
+
+  @override
+  String get passwordStrength => 'Password Strength:';
+
+  @override
+  String get passwordStrengthWeak => 'Weak';
+
+  @override
+  String get passwordStrengthFair => 'Fair';
+
+  @override
+  String get passwordStrengthGood => 'Good';
+
+  @override
+  String get passwordStrengthStrong => 'Strong';
+
+  @override
+  String get passwordRuleLength => '8+ characters';
+
+  @override
+  String get passwordRuleUpper => 'Uppercase letter (A–Z)';
+
+  @override
+  String get passwordRuleLower => 'Lowercase letter (a–z)';
+
+  @override
+  String get passwordRuleNumber => 'Number (0–9)';
+
+  @override
+  String get passwordRuleSpecial => 'Special character (!@#\$%^)';
+
+  @override
+  String get updatePassword => 'Update Password';
+
+  @override
+  String get passwordCreated => 'Password created. You can now log in with it.';
+
+  @override
+  String get passwordUpdated => 'Password updated';
+
+  @override
+  String get passwordResetDone => 'Password reset. You\'re logged in.';
+
+  @override
+  String get manageCreatePassword => 'Create password';
+
+  @override
+  String get manageCreatePasswordSubtitle =>
+      'Log in with your email and a password';
+
+  @override
+  String get manageChangePassword => 'Change password';
+
+  @override
+  String get manageChangePasswordSubtitle => 'Needs your current password';
+
+  @override
+  String get manageForgotPassword => 'Forgot password';
+
+  @override
+  String get manageForgotPasswordSubtitle =>
+      'Reset it with a code sent to your email';
+
+  @override
+  String get streetNumberLabel => 'Street number';
+
+  @override
+  String get streetNumberHint => 'e.g. 12';
+
+  @override
+  String get streetNumberInvalid => 'Enter a number, e.g. 12 or 12 bis';
+
+  @override
+  String get postalCodeCityMismatch =>
+      'This postal code doesn\'t match the city';
+
+  @override
+  String get vatRequired => 'Enter the VAT number';
+
+  @override
+  String get vatInvalid => 'Enter a valid VAT number, e.g. FR44732829320';
+
+  @override
+  String phoneInvalidCountry(String country, String code, String example) {
+    return 'Enter a valid number ($country, $code), e.g. $example';
+  }
+
+  @override
+  String get phoneCountryCode => 'Country code';
+
+  @override
+  String get phoneRequired => 'Enter a phone number';
+
+  @override
+  String get passwordTooManyAttempts =>
+      'Too many wrong passwords. Wait 15 minutes, or reset your password.';
+
+  @override
+  String get accountPasswordSection => 'Password & login';
+
+  @override
+  String get accountRegistrationLocked =>
+      'The SIRET / company number and VAT number are verified at registration and can\'t be changed. If they are wrong, contact support.';
+
+  @override
+  String get resetVerifyTitle => 'Check your email';
+
+  @override
+  String get resetVerifySubtitle =>
+      'Enter the 4-digit code we sent you. You\'ll choose your new password next.';
+
+  @override
+  String get resetVerifyButton => 'Verify Code';
+
+  @override
+  String get authorizedIdLabel => 'Authorized person ID';
+
+  @override
+  String get authorizedIdHint =>
+      'ID card or passport of the owner or an authorized person. PDF, JPG or PNG, max 10 MB.';
+
+  @override
+  String get authorizedIdUpload => 'Upload';
+
+  @override
+  String get authorizedIdReplace => 'Replace';
+
+  @override
+  String get authorizedIdMissing =>
+      'Upload the ID of the owner or an authorized person.';
+
+  @override
+  String get authorizedIdRequired =>
+      'The authorized person ID is required. Upload it and try again.';
+
+  @override
+  String get authorizedIdUploaded => 'ID uploaded';
+
+  @override
+  String get authorizedIdSaved => 'Your ID has been updated.';
+
+  @override
+  String get authorizedIdAddLater =>
+      'No ID on file yet. Upload it so we can verify your workshop.';
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get categoriesSubtitle => 'Browse by automotive part categories';
+
+  @override
+  String get categoriesSearchHint => 'Search category, part or brand...';
+
+  @override
+  String categoriesNoMatch(String query) {
+    return 'No category matches “$query”. Search all parts instead.';
+  }
+
+  @override
+  String get categoriesSearchAll => 'Search all parts';
+
+  @override
+  String categoryItemCount(String count) {
+    return '$count+ items';
+  }
+
+  @override
+  String get categoryCooling => 'Cooling System';
+
+  @override
+  String get categoryTransmission => 'Transmission';
+
+  @override
+  String get categoryExhaust => 'Exhaust System';
+
+  @override
+  String get categoryInterior => 'Interior Parts';
+
+  @override
+  String get categoryAccessories => 'Accessories';
+
+  @override
+  String get categoryOilsFluids => 'Oils & Fluids';
+
+  @override
+  String get categoryAcHeating => 'AC & Heating';
+
+  @override
+  String get categoryAll => 'All Categories';
+
+  @override
+  String get categoryAllSubtitle => 'View everything';
+
+  @override
+  String get cartView => 'View cart';
+
+  @override
+  String get cartGuestNote =>
+      'Your cart is kept on this phone. At checkout you sign in with your email, and it stays in your cart.';
+
+  @override
+  String partSaved(String name) {
+    return '$name saved to favourites';
+  }
+
+  @override
+  String partUnsaved(String name) {
+    return '$name removed from favourites';
+  }
+
+  @override
+  String get savedPartsView => 'View';
+
+  @override
+  String get savedPartsNote =>
+      'Saved on this phone. They stay when you sign in.';
+
+  @override
+  String get savedPartsInCart => 'In cart';
+
+  @override
+  String get passwordMissingTag => 'Add your password';
+
+  @override
+  String get passwordRecommendedTag => 'Recommended';
+
+  @override
+  String get passwordAddAction => 'Add password';
+
+  @override
+  String get logoutNoPasswordBody =>
+      'You haven\'t added a password yet. To log back in, we\'ll email you a 4-digit code. Add a password now to log in faster next time.';
+
+  @override
+  String get vehicleTitle => 'Vehicle Selection';
+
+  @override
+  String get vehicleSubtitle =>
+      'Select your vehicle details to find the right and compatible parts';
+
+  @override
+  String get vehicleMake => 'Make (Brand)';
+
+  @override
+  String get vehicleModel => 'Model';
+
+  @override
+  String get vehicleYear => 'Year';
+
+  @override
+  String get vehicleEngine => 'Engine';
+
+  @override
+  String get vehicleVariant => 'Variant';
+
+  @override
+  String get vehicleSelect => 'Select';
+
+  @override
+  String get vehicleChooseAbove => 'Choose the one above first';
+
+  @override
+  String get vehicleSelected => 'Selected Vehicle';
+
+  @override
+  String get vehicleFindParts => 'Find Compatible Parts';
+
+  @override
+  String get vehicleSavedTitle => 'Your Saved Vehicles';
+
+  @override
+  String get vehicleManage => 'Manage Vehicles';
+
+  @override
+  String get vehicleSavedEmpty =>
+      'Vehicles you choose are saved here for next time.';
+
+  @override
+  String get vehicleMain => 'Main vehicle';
+
+  @override
+  String get vehicleRemove => 'Remove vehicle';
+
+  @override
+  String get vehicleAdd => 'Add a vehicle';
+
+  @override
+  String get vehicleChange => 'Change';
+
+  @override
+  String get vehicleTapToUse => 'Tap a vehicle to show parts for it.';
+
+  @override
+  String get vehicleFuelPetrol => 'Petrol';
+
+  @override
+  String get vehicleFuelDiesel => 'Diesel';
+
+  @override
+  String get vehicleFuelHybrid => 'Hybrid';
+
+  @override
+  String get passwordPromptShort => 'Add a password to log in faster';
 }

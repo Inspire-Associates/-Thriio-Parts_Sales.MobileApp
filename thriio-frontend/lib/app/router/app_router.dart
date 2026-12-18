@@ -1,16 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/buyer/cart/presentation/screens/cart_screen.dart';
+import '../../features/buyer/checkout/presentation/screens/checkout_screen.dart';
+import '../../features/buyer/saved_parts/presentation/screens/saved_parts_screen.dart';
+import '../../features/buyer/vehicle_selection/presentation/screens/vehicle_selection_screen.dart';
 import '../../features/common/account/presentation/screens/account_screen.dart';
+import '../../features/common/account/presentation/screens/details/account_orders_screen.dart';
+import '../../features/common/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/common/auth/presentation/screens/login_screen.dart';
 import '../../features/common/registration/presentation/screens/workshop_register_screen.dart';
 import '../../features/buyer/navigation/buyer_navigation_shell.dart';
 import '../../features/common/splash/presentation/screens/splash_screen.dart';
 import '../../features/common/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/common/welcome/presentation/screens/welcome_screen.dart';
+import '../../features/marketplace/categories/data/part_categories.dart';
+import '../../features/marketplace/categories/presentation/screens/categories_screen.dart';
 import '../../features/marketplace/home/presentation/screens/marketplace_home_screen.dart';
+import '../../features/seller/registration/presentation/screens/seller_business_details_screen.dart';
+import '../../features/seller/registration/presentation/screens/seller_status_screen.dart';
+import '../../features/seller/registration/presentation/screens/seller_verification_screen.dart';
 import '../../shared/widgets/feedback/app_placeholder_screen.dart';
 
+import '../../l10n/app_localizations.dart';
 import 'app_routes.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
@@ -117,12 +129,12 @@ GoRouter createAppRouter() {
 
           StatefulShellBranch(
             routes: [
-              _placeholderRoute(
+              GoRoute(
                 path: AppRoutes.buyerOrders,
                 name: 'buyerOrders',
-                title: 'My Orders',
-                icon: Icons.inventory_2_rounded,
-                showHomeButton: false,
+                builder: (context, state) => AccountOrdersScreen(
+                  title: AppLocalizations.of(context).accountMyOrders,
+                ),
               ),
             ],
           ),
@@ -142,18 +154,34 @@ GoRouter createAppRouter() {
       // =====================================================
       // Screens opened on top of the tabs (no bottom bar)
       // =====================================================
-      _placeholderRoute(
+      // All categories, opened from Home.
+      GoRoute(
         path: AppRoutes.categories,
         name: 'categories',
-        title: 'Categories',
-        icon: Icons.grid_view_rounded,
+        builder: (context, state) => const CategoriesScreen(),
       ),
 
-      _placeholderRoute(
+      // Parts of one category (the listing isn't built yet).
+      GoRoute(
+        path: AppRoutes.categoryParts,
+        name: 'categoryParts',
+        builder: (context, state) {
+          final category = PartCategories.byId(
+            state.pathParameters['categoryId'] ?? '',
+          );
+          return AppPlaceholderScreen(
+            title: category == null
+                ? AppLocalizations.of(context).categoriesTitle
+                : category.label(AppLocalizations.of(context)),
+            icon: category?.icon ?? Icons.grid_view_rounded,
+          );
+        },
+      ),
+
+      GoRoute(
         path: AppRoutes.vehicleSelection,
         name: 'vehicleSelection',
-        title: 'Vehicle Selection',
-        icon: Icons.directions_car_filled_rounded,
+        builder: (context, state) => const VehicleSelectionScreen(),
       ),
 
       _placeholderRoute(
@@ -163,11 +191,22 @@ GoRouter createAppRouter() {
         icon: Icons.notifications_rounded,
       ),
 
-      _placeholderRoute(
+      GoRoute(
         path: AppRoutes.cart,
         name: 'cart',
-        title: 'Shopping Cart',
-        icon: Icons.shopping_cart_rounded,
+        builder: (context, state) => const CartScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.savedParts,
+        name: 'savedParts',
+        builder: (context, state) => const SavedPartsScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.checkout,
+        name: 'checkout',
+        builder: (context, state) => const CheckoutScreen(),
       ),
 
       _placeholderRoute(
@@ -190,6 +229,15 @@ GoRouter createAppRouter() {
         builder: (context, state) => const LoginScreen(),
       ),
 
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        name: 'forgotPassword',
+        // extra: the email typed on the login screen, if any.
+        builder: (context, state) => ForgotPasswordScreen(
+          initialEmail: state.extra is String ? state.extra! as String : null,
+        ),
+      ),
+
       _placeholderRoute(
         path: AppRoutes.register,
         name: 'register',
@@ -203,11 +251,22 @@ GoRouter createAppRouter() {
         builder: (context, state) => const WorkshopRegisterScreen(),
       ),
 
-      _placeholderRoute(
+      GoRoute(
         path: AppRoutes.sellerRegister,
         name: 'sellerRegister',
-        title: 'Become a Seller',
-        icon: Icons.storefront_rounded,
+        builder: (context, state) => const SellerBusinessDetailsScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.sellerVerification,
+        name: 'sellerVerification',
+        builder: (context, state) => const SellerVerificationScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.sellerStatus,
+        name: 'sellerStatus',
+        builder: (context, state) => const SellerStatusScreen(),
       ),
     ],
 

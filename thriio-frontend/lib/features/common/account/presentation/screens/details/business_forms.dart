@@ -12,6 +12,7 @@ import '../../../../auth/presentation/providers/auth_repository_provider.dart';
 import '../../../../auth/presentation/widgets/auth_ui.dart';
 import '../../../../registration/presentation/providers/postal_code_provider.dart';
 import '../../../../registration/presentation/widgets/address_fields.dart';
+import '../../../../registration/presentation/widgets/authorized_id_upload.dart';
 import '../../../application/account_controller.dart';
 import 'account_detail_scaffold.dart';
 
@@ -197,102 +198,176 @@ class BusinessRegistrationScreen extends StatelessWidget {
   }
 }
 
-class _RegistrationForm extends ConsumerStatefulWidget {
+/// Read only: the SIRET / company number and VAT number are checked at
+/// registration and can't be changed from the app.
+class _RegistrationForm extends StatelessWidget {
   const _RegistrationForm(this.workshop);
 
   final WorkshopDetails workshop;
 
   @override
-  ConsumerState<_RegistrationForm> createState() => _RegistrationFormState();
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isFrance = workshop.country == SupportedCountry.fr.isoCode;
+    final vat = workshop.vatNumber;
+
+    Widget lockedField(String label, String value, IconData icon) {
+      return TextFormField(
+        initialValue: value,
+        enabled: false,
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon, color: AppColors.darkTeal),
+          suffixIcon: const Icon(
+            Icons.lock_outline_rounded,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        lockedField(
+          isFrance ? l10n.siretLabel : l10n.companyNumberLabel,
+          workshop.companyNumber,
+          Icons.badge_outlined,
+        ),
+        const SizedBox(height: 16),
+        lockedField(
+          l10n.vatLabel,
+          vat == null || vat.isEmpty ? '—' : vat,
+          Icons.receipt_long_outlined,
+        ),
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 20,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.accountRegistrationLocked,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        _AuthorizedIdSection(workshop.authorizedId),
+      ],
+    );
+  }
 }
 
-class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
-  final _formKey = GlobalKey<FormState>();
-  late final _number = TextEditingController(
-    text: widget.workshop.companyNumber,
-  );
-  late final _vat = TextEditingController(text: widget.workshop.vatNumber);
-  bool _saving = false;
+/// The authorized person's ID: upload (workshops registered before it was
+/// required) or replace.
+class _AuthorizedIdSection extends ConsumerStatefulWidget {
+  const _AuthorizedIdSection(this.initial);
 
-  bool get _isFrance => widget.workshop.country == SupportedCountry.fr.isoCode;
+  final AuthorizedIdDocument? initial;
 
   @override
-  void dispose() {
-    _number.dispose();
-    _vat.dispose();
-    super.dispose();
-  }
+  ConsumerState<_AuthorizedIdSection> createState() =>
+      _AuthorizedIdSectionState();
+}
 
-  Future<void> _save() async {
-    if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
+class _AuthorizedIdSectionState extends ConsumerState<_AuthorizedIdSection> {
+  late AuthorizedIdDocument? _document = widget.initial;
+  bool _busy = false;
 
-    setState(() => _saving = true);
-    await _saveWorkshop(
-      context,
-      ref,
-      WorkshopUpdate(
-        companyNumber: _number.text.replaceAll(' ', ''),
-        vatNumber: _vat.text.replaceAll(' ', '').toUpperCase(),
-      ),
-    );
-    if (mounted) setState(() => _saving = false);
+  Future<void> _upload() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+
+    final picked = await pickDocument(context, ref);
+    if (picked == null || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      final saved = await ref
+          .read(authRepositoryProvider)
+          .replaceAuthorizedId(picked.bytes, fileName: picked.fileName);
+      if (!mounted) return;
+      setState(() => _document = saved);
+      container.invalidate(accountDetailsProvider);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.authorizedIdSaved),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.primary,
+        ),
+      );
+    } on AuthFailure catch (failure) {
+      if (mounted) showAuthSnackBar(context, authFailureMessage(l10n, failure));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final document = _document;
 
-    return Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextFormField(
-            controller: _number,
-            enabled: !_saving,
-            keyboardType: _isFrance ? TextInputType.number : TextInputType.text,
-            decoration: InputDecoration(
-              labelText: _isFrance ? l10n.siretLabel : l10n.companyNumberLabel,
-              errorMaxLines: 3,
-              prefixIcon: const Icon(
-                Icons.badge_outlined,
-                color: AppColors.darkTeal,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (document == null) ...[
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.error.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(12),
             ),
-            validator: (value) {
-              final text = (value ?? '').replaceAll(' ', '');
-              if (text.isEmpty) return l10n.fieldRequired;
-              if (_isFrance && !RegExp(r'^\d{14}$').hasMatch(text)) {
-                return l10n.siretInvalid;
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _vat,
-            enabled: !_saving,
-            maxLength: 20,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(
-              labelText: l10n.vatLabel,
-              counterText: '',
-              prefixIcon: const Icon(
-                Icons.receipt_long_outlined,
-                color: AppColors.darkTeal,
-              ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 20,
+                  color: AppColors.error,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.authorizedIdAddLater,
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 13,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 28),
-          AppPrimaryButton(
-            text: l10n.accountSaveChanges,
-            width: double.infinity,
-            height: 50,
-            isLoading: _saving,
-            onPressed: _save,
-          ),
+          const SizedBox(height: 12),
         ],
-      ),
+        AuthorizedIdUploadTile(
+          document: document,
+          busy: _busy,
+          onPick: _upload,
+          statusLabel: document == null
+              ? null
+              : switch (document.status) {
+                  'APPROVED' => l10n.sellerDocApproved,
+                  'REJECTED' => l10n.sellerDocRejected,
+                  _ => l10n.sellerDocPending,
+                },
+        ),
+      ],
     );
   }
 }
@@ -333,20 +408,11 @@ class _AddressesFormState extends ConsumerState<_AddressesForm> {
   bool _saving = false;
 
   static AddressFormControllers _controllers(AddressDetails address) {
-    final controllers = AddressFormControllers(
-      country: SupportedCountry.values.firstWhere(
-        (c) => c.isoCode == address.country,
-        orElse: () => SupportedCountry.fr,
-      ),
-    );
-    controllers.line1.text = address.line1;
-    controllers.line2.text = address.line2 ?? '';
-    controllers.postalCode.text = address.postalCode;
-    controllers.city.text = address.city;
-    return controllers;
+    return AddressFormControllers()..fill(address.toPostal());
   }
 
   static bool _equal(AddressDetails a, AddressDetails b) =>
+      a.streetNumber == b.streetNumber &&
       a.line1 == b.line1 &&
       (a.line2 ?? '') == (b.line2 ?? '') &&
       a.postalCode == b.postalCode &&
@@ -354,14 +420,7 @@ class _AddressesFormState extends ConsumerState<_AddressesForm> {
       a.country == b.country;
 
   static AddressDetails _details(AddressFormControllers controllers) {
-    final address = controllers.toAddress();
-    return AddressDetails(
-      line1: address.line1,
-      line2: address.line2,
-      postalCode: address.postalCode,
-      city: address.city,
-      country: address.country.isoCode,
-    );
+    return AddressDetails.fromPostal(controllers.toAddress());
   }
 
   @override
