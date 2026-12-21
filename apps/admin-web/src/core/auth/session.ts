@@ -2,9 +2,15 @@ import { useSyncExternalStore } from 'react';
 
 export type Role = 'super_admin' | 'operations' | 'trust_safety' | 'finance' | 'catalogue';
 
-export type Session = { userId: string; name: string; role: Role; accessToken: string } | null;
+export type Session = {
+  userId: string;
+  name: string;
+  email: string;
+  role: Role;
+  accessToken: string;
+} | null;
 
-// Minimal store. Tokens stay in memory only.
+// Minimal store. Tokens stay in memory only: a reload means signing in again.
 let session: Session = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());

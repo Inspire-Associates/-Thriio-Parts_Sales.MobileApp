@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+@import './variables.css';
+@import './typography.css';
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-sm text-ink antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-heading text-heading;
+  }
+  /* Same focus colour as the mobile app's focused fields (AppColors.secondary). */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-secondary;
+  }
+}

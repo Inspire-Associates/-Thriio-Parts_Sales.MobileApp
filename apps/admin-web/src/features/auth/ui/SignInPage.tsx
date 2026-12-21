@@ -1,31 +1,66 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { sessionStore, type Role } from '@/core/auth/session';
-import { access } from '@/app/access';
+import { ApiError } from '@/core/api/client';
+import { sessionStore } from '@/core/auth/session';
+import { Alert } from '@/shared/components/feedback/Alert';
+import { Button } from '@/shared/components/ui/Button';
+import { Card } from '@/shared/components/ui/Card';
+import { Field, Input } from '@/shared/components/ui/Input';
+import { authApi } from '../data/auth.api';
 
-// DEV STUB: replace with login + 2-step code once the identity module exists.
+/** Email and password. Admin accounts are made with the API's scripts/create-admin.mjs. */
 export function SignInPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const [role, setRole] = useState<Role>('super_admin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const { accessToken, admin } = await authApi.login(email.trim(), password);
+      sessionStore.set({ userId: admin.id, name: admin.name, email: admin.email, role: admin.role, accessToken });
+      void navigate({ to: '/' });
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : 'UNKNOWN';
+      setError(i18n.exists(`auth.errors.${code}`) ? t(`auth.errors.${code}`) : t('common.error'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <form
-      style={{ maxWidth: 320, margin: '10vh auto', display: 'grid', gap: 12 }}
-      onSubmit={(e) => {
-        e.preventDefault();
-        sessionStore.set({ userId: 'dev', name: 'Dev user', role, accessToken: 'dev' });
-        void navigate({ to: '/' });
-      }}
-    >
-      <h1>{t('auth.title')}</h1>
-      <label>
-        {t('auth.role')}
-        <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-          {(Object.keys(access) as Role[]).map((r) => <option key={r}>{r}</option>)}
-        </select>
-      </label>
-      <button type="submit">{t('auth.submit')}</button>
-    </form>
+    // The mobile splash: navy with the purple and teal waves.
+    <div className="relative grid min-h-screen place-items-center overflow-hidden bg-primary p-6">
+      <div className="pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-wave-purple/70 blur-3xl" />
+      <div className="pointer-events-none absolute -right-40 -bottom-48 size-[560px] rounded-full bg-wave-teal/80 blur-3xl" />
+
+      <Card className="relative grid w-full max-w-sm gap-5 p-8">
+        <form onSubmit={submit} className="grid gap-5">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 place-items-center rounded-lg bg-accent font-heading text-lg font-extrabold text-inverse">T</span>
+            <div>
+              <h1 className="text-page">{t('auth.title')}</h1>
+              <p className="text-supporting text-muted">{t('auth.subtitle')}</p>
+            </div>
+          </div>
+          {error && <Alert tone="error">{error}</Alert>}
+          <Field label={t('auth.email')}>
+            <Input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </Field>
+          <Field label={t('auth.password')}>
+            <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          </Field>
+          <Button type="submit" variant="primary" size="lg" disabled={busy}>
+            {busy ? t('common.working') : t('auth.submit')}
+          </Button>
+        </form>
+      </Card>
+    </div>
   );
 }

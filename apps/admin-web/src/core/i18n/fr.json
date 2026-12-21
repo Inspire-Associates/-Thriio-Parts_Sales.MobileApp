@@ -1,12 +1,95 @@
 {
-  "app": { "title": "Administration Marketplace Pièces", "signOut": "Se déconnecter", "comingSoon": "Cette section n'est pas encore développée." },
+  "app": { "title": "Thriio Admin", "subtitle": "Portail admin", "signOut": "Se déconnecter", "comingSoon": "Cette section n'est pas encore développée." },
   "nav": {
-    "overview": "Vue d'ensemble", "sellers": "Vendeurs", "buyers": "Acheteurs", "moderation": "Annonces et revue IA",
+    "overview": "Vue d'ensemble", "sellers": "Vérification vendeurs", "buyers": "Acheteurs", "moderation": "Annonces et revue IA",
     "orders": "Commandes et litiges", "catalogue": "Catalogue", "support": "Support et demandes",
     "payouts": "Paiements et virements", "reports": "Rapports", "promotions": "Promotions",
     "integrations": "Intégrations", "settings": "Paramètres", "audit": "Journal d'audit"
   },
-  "auth": { "title": "Connexion", "role": "Rôle (dev uniquement)", "submit": "Continuer" },
-  "sellers": { "title": "Vendeurs", "status": { "pending": "En attente", "verified": "Vérifié", "suspended": "Suspendu" }, "missing": "Vérifications manquantes" },
-  "common": { "loading": "Chargement...", "error": "Une erreur est survenue", "confirm": "Confirmer", "cancel": "Annuler" }
+  "roles": {
+    "super_admin": "Super admin", "operations": "Opérations", "trust_safety": "Confiance et sécurité",
+    "finance": "Finance", "catalogue": "Catalogue"
+  },
+  "auth": {
+    "title": "Connexion", "subtitle": "Portail admin Thriio", "email": "E-mail", "password": "Mot de passe", "submit": "Se connecter",
+    "errors": {
+      "INVALID_CREDENTIALS": "E-mail ou mot de passe incorrect.",
+      "TOO_MANY_ATTEMPTS": "Trop de mots de passe erronés. Réessayez dans 15 minutes.",
+      "TOO_MANY_REQUESTS": "Trop de tentatives. Patientez une minute.",
+      "VALIDATION_FAILED": "Saisissez un e-mail valide et votre mot de passe.",
+      "NETWORK": "L'API Thriio est injoignable. Est-elle démarrée ?"
+    }
+  },
+  "sellers": {
+    "title": "Vérification des vendeurs",
+    "subtitle": "Comparez les justificatifs de chaque vendeur avec ses informations, puis approuvez ou refusez.",
+    "search": "Entreprise, contact, e-mail, SIRET ou SEL-…",
+    "filters": { "TO_REVIEW": "À examiner", "VERIFIED": "Vérifiés", "REJECTED": "Refusés", "DRAFT": "Non soumis" },
+    "empty": {
+      "TO_REVIEW": "Aucun dossier en attente. Bravo !",
+      "VERIFIED": "Aucun vendeur vérifié pour l'instant.",
+      "REJECTED": "Aucun dossier refusé.",
+      "DRAFT": "Aucun dossier en cours."
+    },
+    "emptySearch": "Aucun résultat pour cette recherche.",
+    "columns": { "business": "Entreprise", "contact": "Contact", "registration": "SIRET / immatriculation", "documents": "Justificatifs", "submitted": "Soumis le", "updated": "Mis à jour", "status": "Statut" },
+    "documentsApproved": "{{approved}} sur {{required}} acceptés",
+    "documentsRefused_one": "{{count}} refusé",
+    "documentsRefused_other": "{{count}} refusés",
+    "pageOf": "Page {{page}} sur {{pages}} · {{total}} au total",
+    "review": "Examiner", "view": "Voir", "back": "Vérification des vendeurs", "download": "Télécharger",
+    "status": { "DRAFT": "Non soumis", "SUBMITTED": "Soumis", "UNDER_REVIEW": "En cours d'examen", "VERIFIED": "Vérifié", "REJECTED": "Refusé" },
+    "businessTypes": { "PARTS_STORE": "Magasin de pièces", "GARAGE": "Garage", "DISMANTLER": "Casse automobile", "OTHER": "Autre" },
+    "documents": { "BUSINESS_REGISTRATION": "Extrait Kbis", "TAX_CERTIFICATE": "Attestation fiscale", "REPRESENTATIVE_ID": "Pièce d'identité du représentant" },
+    "documentStatus": { "PENDING": "À vérifier", "APPROVED": "Accepté", "REJECTED": "Refusé", "MISSING": "Manquant" },
+    "documentsTitle": "Justificatifs",
+    "documentsHint": "Ouvrez chacun et comparez-le aux informations ci-dessous",
+    "uploaded": "envoyé le {{date}}",
+    "accept": "Accepter", "refuse": "Refuser",
+    "approve": "Approuver le vendeur", "reject": "Refuser le dossier",
+    "businessTitle": "Informations de l'entreprise", "contactTitle": "Contact", "timelineTitle": "Historique",
+    "fields": {
+      "businessName": "Raison sociale", "businessType": "Type", "registrationNumber": "SIRET / n° d'immatriculation",
+      "vatNumber": "N° de TVA", "notVatRegistered": "Non assujetti à la TVA", "address": "Adresse",
+      "name": "Nom", "email": "E-mail", "phone": "Téléphone"
+    },
+    "reason": "Motif",
+    "reasonHint": "Au moins {{min}} caractères ({{count}}/{{max}}). Le vendeur verra ce texte.",
+    "refuseTitle": "Refuser « {{document}} » ?",
+    "refuseHint": "Expliquez le problème pour que le vendeur envoie un meilleur fichier.",
+    "documentSuggestions": ["Le document est illisible ou flou.", "Le document a expiré.", "Le nom ne correspond pas aux informations de l'entreprise.", "Le SIRET ne correspond pas à celui saisi."],
+    "rejectTitle": "Refuser {{name}} ?",
+    "rejectHint": "Le vendeur voit ce motif, peut corriger son dossier et le soumettre à nouveau.",
+    "rejectSuggestions": ["Les justificatifs ne correspondent pas aux informations de l'entreprise.", "L'entreprise n'est pas enregistrée comme vendeur de pièces automobiles.", "Le SIRET n'est pas actif au répertoire national."],
+    "approveTitle": "Approuver {{name}} ?",
+    "approveBody": "Le vendeur devient vérifié et peut publier des annonces immédiatement.",
+    "outcome": {
+      "verified": "Vérifié le {{date}} par {{name}}. Le vendeur peut publier des annonces.",
+      "rejected": "Refusé le {{date}} par {{name}}.",
+      "canResubmit": "Le vendeur peut corriger son dossier et le soumettre à nouveau.",
+      "draft": "Le vendeur n'a pas encore soumis ce dossier : rien à examiner.",
+      "toDo": "Avant d'approuver :",
+      "pending": "À vérifier : {{documents}}",
+      "refused": "Refusés : {{documents}}. Refusez le dossier pour que le vendeur envoie de nouveaux fichiers.",
+      "missing": "Manquants : {{documents}}",
+      "ready": "Tous les justificatifs sont acceptés. Vous pouvez approuver ce vendeur."
+    },
+    "events": {
+      "seller.approve": "Vendeur approuvé",
+      "seller.reject": "Dossier refusé",
+      "seller.document.approve": "{{document}} accepté",
+      "seller.document.reject": "{{document}} refusé",
+      "submitted": "Soumis pour examen",
+      "created": "Compte créé"
+    },
+    "errors": {
+      "INVALID_STATUS": "Ce dossier a déjà été traité, peut-être par un autre admin. La page affiche son état actuel.",
+      "DOCUMENTS_NOT_APPROVED": "Acceptez d'abord tous les justificatifs.",
+      "VALIDATION_FAILED": "Donnez un motif d'au moins 5 caractères.",
+      "FORBIDDEN": "Votre rôle admin ne permet pas de vérifier les vendeurs.",
+      "NOT_FOUND": "Ce vendeur ou ce document n'existe plus.",
+      "NETWORK": "L'API Thriio est injoignable."
+    }
+  },
+  "common": { "loading": "Chargement...", "error": "Une erreur est survenue", "confirm": "Confirmer", "cancel": "Annuler", "close": "Fermer", "working": "En cours…", "previous": "Précédent", "next": "Suivant" }
 }

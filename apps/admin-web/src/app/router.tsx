@@ -4,7 +4,7 @@ import { sessionStore } from '@/core/auth/session';
 import { AppLayout } from '@/app/layout/AppLayout';
 import { SignInPage } from '@/features/auth';
 import { OverviewPage } from '@/features/overview';
-import { SellersPage } from '@/features/sellers';
+import { SellerReviewPage, SellersPage } from '@/features/sellers';
 import { BuyersPage } from '@/features/buyers';
 import { ModerationPage } from '@/features/moderation';
 import { OrdersPage } from '@/features/orders';
@@ -31,7 +31,8 @@ const shell = createRoute({
   },
 });
 
-const section = (id: SectionId, path: string, component: () => JSX.Element) =>
+// Generic over the path so typed <Link to> and navigate() know every route.
+const section = <P extends string>(id: SectionId, path: P, component: () => JSX.Element) =>
   createRoute({
     getParentRoute: () => shell,
     path,
@@ -46,6 +47,7 @@ const routeTree = rootRoute.addChildren([
   shell.addChildren([
     section('overview', '/', OverviewPage),
     section('sellers', '/sellers', SellersPage),
+    section('sellers', '/sellers/$sellerId', SellerReviewPage),
     section('buyers', '/buyers', BuyersPage),
     section('moderation', '/moderation', ModerationPage),
     section('orders', '/orders', OrdersPage),

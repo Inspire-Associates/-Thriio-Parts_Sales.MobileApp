@@ -1,12 +1,95 @@
 {
-  "app": { "title": "Parts Marketplace Admin", "signOut": "Sign out", "comingSoon": "This section is not built yet." },
+  "app": { "title": "Thriio Admin", "subtitle": "Admin portal", "signOut": "Sign out", "comingSoon": "This section is not built yet." },
   "nav": {
-    "overview": "Overview", "sellers": "Sellers", "buyers": "Buyers", "moderation": "Listings and AI review",
+    "overview": "Overview", "sellers": "Seller verification", "buyers": "Buyers", "moderation": "Listings and AI review",
     "orders": "Orders and disputes", "catalogue": "Catalogue", "support": "Support and requests",
     "payouts": "Payments and payouts", "reports": "Reports", "promotions": "Promotions",
     "integrations": "Integrations", "settings": "Settings", "audit": "Audit log"
   },
-  "auth": { "title": "Sign in", "role": "Role (dev only)", "submit": "Continue" },
-  "sellers": { "title": "Sellers", "status": { "pending": "Pending", "verified": "Verified", "suspended": "Suspended" }, "missing": "Missing checks" },
-  "common": { "loading": "Loading...", "error": "Something went wrong", "confirm": "Confirm", "cancel": "Cancel" }
+  "roles": {
+    "super_admin": "Super admin", "operations": "Operations", "trust_safety": "Trust & safety",
+    "finance": "Finance", "catalogue": "Catalogue"
+  },
+  "auth": {
+    "title": "Sign in", "subtitle": "Thriio admin portal", "email": "Email", "password": "Password", "submit": "Sign in",
+    "errors": {
+      "INVALID_CREDENTIALS": "Wrong email or password.",
+      "TOO_MANY_ATTEMPTS": "Too many wrong passwords. Try again in 15 minutes.",
+      "TOO_MANY_REQUESTS": "Too many attempts. Wait a minute and try again.",
+      "VALIDATION_FAILED": "Enter a valid email and your password.",
+      "NETWORK": "The Thriio API cannot be reached. Is it running?"
+    }
+  },
+  "sellers": {
+    "title": "Seller verification",
+    "subtitle": "Check each seller's documents against their business details, then approve or reject.",
+    "search": "Business, contact, email, SIRET or SEL-…",
+    "filters": { "TO_REVIEW": "To review", "VERIFIED": "Verified", "REJECTED": "Rejected", "DRAFT": "Not submitted" },
+    "empty": {
+      "TO_REVIEW": "No application is waiting. Well done!",
+      "VERIFIED": "No verified seller yet.",
+      "REJECTED": "No rejected application.",
+      "DRAFT": "No application in progress."
+    },
+    "emptySearch": "Nothing matches this search.",
+    "columns": { "business": "Business", "contact": "Contact", "registration": "SIRET / registration", "documents": "Documents", "submitted": "Submitted", "updated": "Last update", "status": "Status" },
+    "documentsApproved": "{{approved}} of {{required}} approved",
+    "documentsRefused_one": "{{count}} refused",
+    "documentsRefused_other": "{{count}} refused",
+    "pageOf": "Page {{page}} of {{pages}} · {{total}} in all",
+    "review": "Review", "view": "View", "back": "Seller verification", "download": "Download",
+    "status": { "DRAFT": "Not submitted", "SUBMITTED": "Submitted", "UNDER_REVIEW": "Under review", "VERIFIED": "Verified", "REJECTED": "Rejected" },
+    "businessTypes": { "PARTS_STORE": "Parts store", "GARAGE": "Garage", "DISMANTLER": "Dismantler", "OTHER": "Other" },
+    "documents": { "BUSINESS_REGISTRATION": "Business registration (Kbis)", "TAX_CERTIFICATE": "Tax certificate", "REPRESENTATIVE_ID": "Representative's ID" },
+    "documentStatus": { "PENDING": "To check", "APPROVED": "Accepted", "REJECTED": "Refused", "MISSING": "Missing" },
+    "documentsTitle": "Documents",
+    "documentsHint": "Open each one and compare it with the details below",
+    "uploaded": "uploaded {{date}}",
+    "accept": "Accept", "refuse": "Refuse",
+    "approve": "Approve seller", "reject": "Reject application",
+    "businessTitle": "Business details", "contactTitle": "Contact", "timelineTitle": "History",
+    "fields": {
+      "businessName": "Business name", "businessType": "Type", "registrationNumber": "SIRET / registration no.",
+      "vatNumber": "VAT number", "notVatRegistered": "Not VAT registered", "address": "Address",
+      "name": "Name", "email": "Email", "phone": "Phone"
+    },
+    "reason": "Reason",
+    "reasonHint": "At least {{min}} characters ({{count}}/{{max}}). The seller sees this text.",
+    "refuseTitle": "Refuse “{{document}}”?",
+    "refuseHint": "Say what is wrong so the seller can upload a better file.",
+    "documentSuggestions": ["The document is unreadable or blurred.", "The document has expired.", "The name does not match the business details.", "The SIRET does not match the one entered."],
+    "rejectTitle": "Reject {{name}}?",
+    "rejectHint": "The seller sees this reason, can fix the application and submit it again.",
+    "rejectSuggestions": ["The documents do not match the business details.", "The business is not registered as a vehicle parts seller.", "The SIRET is not active in the national register."],
+    "approveTitle": "Approve {{name}}?",
+    "approveBody": "The seller becomes verified and can publish listings right away.",
+    "outcome": {
+      "verified": "Verified on {{date}} by {{name}}. The seller can publish listings.",
+      "rejected": "Rejected on {{date}} by {{name}}.",
+      "canResubmit": "The seller can fix the application and submit it again.",
+      "draft": "The seller has not submitted this application yet: nothing to review.",
+      "toDo": "Before approving:",
+      "pending": "Check: {{documents}}",
+      "refused": "Refused: {{documents}}. Reject the application so the seller can upload new files.",
+      "missing": "Missing: {{documents}}",
+      "ready": "Every document is accepted. You can approve this seller."
+    },
+    "events": {
+      "seller.approve": "Seller approved",
+      "seller.reject": "Application rejected",
+      "seller.document.approve": "{{document}} accepted",
+      "seller.document.reject": "{{document}} refused",
+      "submitted": "Submitted for review",
+      "created": "Account created"
+    },
+    "errors": {
+      "INVALID_STATUS": "This application was already decided, maybe by another admin. The page now shows its current state.",
+      "DOCUMENTS_NOT_APPROVED": "Accept every document first.",
+      "VALIDATION_FAILED": "Give a reason of at least 5 characters.",
+      "FORBIDDEN": "Your admin role cannot verify sellers.",
+      "NOT_FOUND": "This seller or document no longer exists.",
+      "NETWORK": "The Thriio API cannot be reached."
+    }
+  },
+  "common": { "loading": "Loading...", "error": "Something went wrong", "confirm": "Confirm", "cancel": "Cancel", "close": "Close", "working": "Working…", "previous": "Previous", "next": "Next" }
 }

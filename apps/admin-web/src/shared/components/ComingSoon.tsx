@@ -4,8 +4,10 @@ export function ComingSoon({ titleKey }: { titleKey: string }) {
   const { t } = useTranslation();
   return (
     <section>
-      <h1>{t(titleKey)}</h1>
-      <p>{t('app.comingSoon')}</p>
+      <h1 className="text-page">{t(titleKey)}</h1>
+      <div className="mt-5 rounded-xl border border-dashed border-border bg-surface p-12 text-center text-muted">
+        {t('app.comingSoon')}
+      </div>
     </section>
   );
 }
