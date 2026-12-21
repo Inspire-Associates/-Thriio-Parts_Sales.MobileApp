@@ -1,0 +1,12 @@
+{
+  "app": { "title": "Parts Marketplace Admin", "signOut": "Sign out", "comingSoon": "This section is not built yet." },
+  "nav": {
+    "overview": "Overview", "sellers": "Sellers", "buyers": "Buyers", "moderation": "Listings and AI review",
+    "orders": "Orders and disputes", "catalogue": "Catalogue", "support": "Support and requests",
+    "payouts": "Payments and payouts", "reports": "Reports", "promotions": "Promotions",
+    "integrations": "Integrations", "settings": "Settings", "audit": "Audit log"
+  },
+  "auth": { "title": "Sign in", "role": "Role (dev only)", "submit": "Continue" },
+  "sellers": { "title": "Sellers", "status": { "pending": "Pending", "verified": "Verified", "suspended": "Suspended" }, "missing": "Missing checks" },
+  "common": { "loading": "Loading...", "error": "Something went wrong", "confirm": "Confirm", "cancel": "Cancel" }
+}

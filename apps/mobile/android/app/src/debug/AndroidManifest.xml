@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Internet access for Flutter debugging -->
+    <uses-permission
+        android:name="android.permission.INTERNET" />
+
+    <!-- Allow local HTTP API connections in debug mode only -->
+    <application
+        android:usesCleartextTraffic="true"
+        tools:replace="android:usesCleartextTraffic" />
+
+</manifest>

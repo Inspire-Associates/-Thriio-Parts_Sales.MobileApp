@@ -1,0 +1,12 @@
+{
+  "app": { "title": "Administration Marketplace Pièces", "signOut": "Se déconnecter", "comingSoon": "Cette section n'est pas encore développée." },
+  "nav": {
+    "overview": "Vue d'ensemble", "sellers": "Vendeurs", "buyers": "Acheteurs", "moderation": "Annonces et revue IA",
+    "orders": "Commandes et litiges", "catalogue": "Catalogue", "support": "Support et demandes",
+    "payouts": "Paiements et virements", "reports": "Rapports", "promotions": "Promotions",
+    "integrations": "Intégrations", "settings": "Paramètres", "audit": "Journal d'audit"
+  },
+  "auth": { "title": "Connexion", "role": "Rôle (dev uniquement)", "submit": "Continuer" },
+  "sellers": { "title": "Vendeurs", "status": { "pending": "En attente", "verified": "Vérifié", "suspended": "Suspendu" }, "missing": "Vérifications manquantes" },
+  "common": { "loading": "Chargement...", "error": "Une erreur est survenue", "confirm": "Confirmer", "cancel": "Annuler" }
+}

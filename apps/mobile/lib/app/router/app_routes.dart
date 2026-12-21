@@ -1,0 +1,61 @@
+class AppRoutes {
+  AppRoutes._();
+
+  static const String splash = '/';
+
+  static const String onboarding = '/onboarding';
+
+  static const String welcome = '/welcome';
+
+  static const String login = '/login';
+
+  static const String forgotPassword = '/forgot-password';
+
+  static const String register = '/register';
+
+  // Buyer bottom-navigation tabs
+  static const String buyerHome = '/buyer/home';
+
+  static const String buyerSearch = '/buyer/search';
+
+  static const String buyerRequests = '/buyer/requests';
+
+  static const String buyerOrders = '/buyer/orders';
+
+  static const String buyerAccount = '/buyer/account';
+
+  // Buyer screens opened on top of the tabs
+  static const String categories = '/buyer/categories';
+
+  static const String categoryParts = '/buyer/category/:categoryId';
+
+  static String categoryPartsFor(String categoryId) =>
+      '/buyer/category/$categoryId';
+
+  static const String vehicleSelection = '/buyer/vehicle-selection';
+
+  static const String notifications = '/buyer/notifications';
+
+  static const String cart = '/buyer/cart';
+
+  static const String savedParts = '/buyer/saved-parts';
+
+  static const String checkout = '/buyer/checkout';
+
+  static const String requestPart = '/buyer/request-part';
+
+  static const String partDetails = '/buyer/parts/:partId';
+
+  static String partDetailsFor(String partId) => '/buyer/parts/$partId';
+
+  // Registration
+  static const String workshopRegister = '/workshop/register';
+
+  static const String sellerRegister = '/seller/register';
+
+  static const String sellerVerification = '/seller/verification';
+
+  static const String sellerStatus = '/seller/status';
+
+  static const String sellerDashboard = '/seller/dashboard';
+}
