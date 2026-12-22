@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/buyer/cart/presentation/screens/cart_screen.dart';
 import '../../features/buyer/checkout/presentation/screens/checkout_screen.dart';
+import '../../features/buyer/search/presentation/screens/search_parts_screen.dart';
 import '../../features/buyer/saved_parts/presentation/screens/saved_parts_screen.dart';
 import '../../features/buyer/vehicle_selection/presentation/screens/vehicle_selection_screen.dart';
 import '../../features/common/account/presentation/screens/account_screen.dart';
@@ -17,6 +18,7 @@ import '../../features/common/welcome/presentation/screens/welcome_screen.dart';
 import '../../features/marketplace/categories/data/part_categories.dart';
 import '../../features/marketplace/categories/presentation/screens/categories_screen.dart';
 import '../../features/marketplace/home/presentation/screens/marketplace_home_screen.dart';
+import '../../features/marketplace/parts/presentation/screens/part_details_screen.dart';
 import '../../features/seller/registration/presentation/screens/seller_business_details_screen.dart';
 import '../../features/seller/registration/presentation/screens/seller_status_screen.dart';
 import '../../features/seller/registration/presentation/screens/seller_verification_screen.dart';
@@ -33,7 +35,7 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
 GoRoute _placeholderRoute({
   required String path,
   required String name,
-  required String title,
+  required String Function(AppLocalizations l10n) title,
   required IconData icon,
   bool showHomeButton = true,
 }) {
@@ -42,7 +44,7 @@ GoRoute _placeholderRoute({
     name: name,
     builder: (context, state) {
       return AppPlaceholderScreen(
-        title: title,
+        title: title(AppLocalizations.of(context)),
         icon: icon,
         showHomeButton: showHomeButton,
       );
@@ -105,12 +107,10 @@ GoRouter createAppRouter() {
 
           StatefulShellBranch(
             routes: [
-              _placeholderRoute(
+              GoRoute(
                 path: AppRoutes.buyerSearch,
                 name: 'buyerSearch',
-                title: 'Search Parts',
-                icon: Icons.search_rounded,
-                showHomeButton: false,
+                builder: (_, _) => const SearchPartsScreen(),
               ),
             ],
           ),
@@ -120,7 +120,7 @@ GoRouter createAppRouter() {
               _placeholderRoute(
                 path: AppRoutes.buyerRequests,
                 name: 'buyerRequests',
-                title: 'My Part Requests',
+                title: (l10n) => l10n.placeholderRequestsTitle,
                 icon: Icons.send_rounded,
                 showHomeButton: false,
               ),
@@ -187,7 +187,7 @@ GoRouter createAppRouter() {
       _placeholderRoute(
         path: AppRoutes.notifications,
         name: 'notifications',
-        title: 'Notifications',
+        title: (l10n) => l10n.notifications,
         icon: Icons.notifications_rounded,
       ),
 
@@ -212,15 +212,15 @@ GoRouter createAppRouter() {
       _placeholderRoute(
         path: AppRoutes.requestPart,
         name: 'requestPart',
-        title: 'Request a Part',
+        title: (l10n) => l10n.homeRequestPartTitle,
         icon: Icons.send_rounded,
       ),
 
-      _placeholderRoute(
+      GoRoute(
         path: AppRoutes.partDetails,
         name: 'partDetails',
-        title: 'Part Details',
-        icon: Icons.inventory_2_rounded,
+        builder: (context, state) =>
+            PartDetailsScreen(partId: state.pathParameters['partId']!),
       ),
 
       GoRoute(
@@ -241,7 +241,7 @@ GoRouter createAppRouter() {
       _placeholderRoute(
         path: AppRoutes.register,
         name: 'register',
-        title: 'Create an Account',
+        title: (l10n) => l10n.placeholderRegisterTitle,
         icon: Icons.person_add_alt_1_rounded,
       ),
 
@@ -280,7 +280,7 @@ GoRouter createAppRouter() {
 
               const SizedBox(height: 16),
 
-              const Text('Page not found'),
+              Text(AppLocalizations.of(context).routeNotFound),
 
               const SizedBox(height: 16),
 
@@ -288,7 +288,7 @@ GoRouter createAppRouter() {
                 onPressed: () {
                   context.go(AppRoutes.buyerHome);
                 },
-                child: const Text('Go to Home'),
+                child: Text(AppLocalizations.of(context).routeGoHome),
               ),
             ],
           ),

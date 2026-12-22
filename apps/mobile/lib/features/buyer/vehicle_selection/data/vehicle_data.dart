@@ -113,12 +113,13 @@ abstract final class VehicleCatalog {
     ),
     Vehicle(
       make: 'Peugeot',
-      model: '208',
+      model: '308',
       year: '2020',
       engine: '1.2L PureTech',
       fuel: VehicleFuel.petrol,
       size: '1.2L',
       variant: 'Allure',
+      image: 'peugeot_308',
     ),
     Vehicle(
       make: 'Renault',
@@ -128,6 +129,7 @@ abstract final class VehicleCatalog {
       fuel: VehicleFuel.petrol,
       size: '1.0L',
       variant: 'Zen',
+      image: 'renault_clio',
     ),
     Vehicle(
       make: 'Volkswagen',
@@ -137,6 +139,7 @@ abstract final class VehicleCatalog {
       fuel: VehicleFuel.diesel,
       size: '1.6L',
       variant: 'Comfortline',
+      image: 'volkswagen_golf',
     ),
   ];
 

@@ -33,13 +33,13 @@ export function SellersPage() {
 
   return (
     <section>
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <div>
+      <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
           <h1 className="text-page">{t('sellers.title')}</h1>
           <p className="mt-1 text-muted">{t('sellers.subtitle')}</p>
         </div>
         <Input
-          className="w-80"
+          className="w-full md:w-80"
           type="search"
           placeholder={t('sellers.search')}
           value={search}
@@ -62,7 +62,37 @@ export function SellersPage() {
           <div className="px-4 py-12 text-center text-muted">{q ? t('sellers.emptySearch') : t(`sellers.empty.${filter}`)}</div>
         ) : (
           <>
-            <table className="w-full border-collapse">
+            {/* Phones and tablets: one card per seller. */}
+            <ul className="divide-y divide-border lg:hidden">
+              {data.items.map((s) => (
+                <li key={s.id}>
+                  <button type="button" onClick={() => open(s)} className="grid w-full gap-2 px-4 py-4 text-left transition-colors hover:bg-background/60">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-heading">{s.businessName}</div>
+                        <div className="truncate text-xs text-muted">{s.applicationId} · {t(`sellers.businessTypes.${s.businessType}`, s.businessType)} · {s.country}</div>
+                      </div>
+                      <StatusBadge label={t(`sellers.status.${s.status}`)} tone={statusTone[s.status]} />
+                    </div>
+                    <div className="min-w-0 text-supporting">
+                      <div className="truncate">{s.contactName} · <span className="text-muted">{s.email}</span></div>
+                      {s.registrationNumber && <div className="text-muted tabular-nums">{s.registrationNumber}</div>}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+                      <span>
+                        {t('sellers.documentsApproved', { approved: s.documents.approved, required: s.documents.required })}
+                        {s.documents.rejected > 0 && <span className="text-error"> · {t('sellers.documentsRefused', { count: s.documents.rejected })}</span>}
+                      </span>
+                      <span className="text-muted">{dateTime(filter === 'TO_REVIEW' ? s.submittedAt : (s.reviewedAt ?? s.submittedAt), i18n.language)}</span>
+                    </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            {/* Large screens: the table, scrolling sideways if the window is narrow. */}
+            <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[860px] border-collapse">
               <thead className="border-b border-border">
                 <tr>
                   <th className={th}>{t('sellers.columns.business')}</th>
@@ -85,7 +115,7 @@ export function SellersPage() {
                       <div>{s.contactName}</div>
                       <div className="text-xs text-muted">{s.email}</div>
                     </td>
-                    <td className={cn(td, 'tabular-nums')}>{s.registrationNumber ?? <span className="text-muted">-</span>}</td>
+                    <td className={cn(td, 'whitespace-nowrap tabular-nums')}>{s.registrationNumber ?? <span className="text-muted">-</span>}</td>
                     <td className={cn(td, 'whitespace-nowrap')}>
                       <div>{t('sellers.documentsApproved', { approved: s.documents.approved, required: s.documents.required })}</div>
                       {s.documents.rejected > 0 && (
@@ -103,9 +133,10 @@ export function SellersPage() {
                 ))}
               </tbody>
             </table>
-            <div className="flex items-center justify-between border-t border-border px-4 py-3 text-muted">
+            </div>
+            <div className="flex flex-col gap-3 border-t border-border px-4 py-3 text-muted sm:flex-row sm:items-center sm:justify-between">
               <span>{t('sellers.pageOf', { page: data.page, pages, total: data.total })}</span>
-              <span className="flex gap-2">
+              <span className="grid grid-cols-2 gap-2 sm:flex">
                 <Button size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('common.previous')}</Button>
                 <Button size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>{t('common.next')}</Button>
               </span>

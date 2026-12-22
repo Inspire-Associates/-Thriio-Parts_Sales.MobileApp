@@ -25,7 +25,7 @@ export function SellerReviewPage() {
   if (isLoading) return <LoadingSpinner block />;
   if (isError || !data) {
     return (
-      <section className="grid gap-4">
+      <section className="grid grid-cols-1 gap-4">
         <BackLink />
         <Alert tone="error">{errorText(t, error)}</Alert>
       </section>
@@ -63,19 +63,19 @@ function Review({ application: a }: { application: SellerApplication }) {
   const documentSuggestions = t('sellers.documentSuggestions', { returnObjects: true }) as string[];
 
   return (
-    <section className="grid gap-4">
+    <section className="grid grid-cols-1 gap-4">
       <BackLink />
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-page">{a.businessName}</h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h1 className="text-page break-words">{a.businessName}</h1>
             <StatusBadge label={t(`sellers.status.${a.status}`)} tone={statusTone[a.status]} />
           </div>
           <p className="mt-1 text-muted">{a.applicationId} · {t(`sellers.businessTypes.${a.businessType}`, a.businessType)} · {a.country}</p>
         </div>
         {open && (
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex">
             <Button variant="danger" disabled={!canReject(a)} onClick={() => setRejecting(true)}>{t('sellers.reject')}</Button>
             <Button variant="success" disabled={!canApprove(a)} onClick={() => setConfirmApprove(true)}>{t('sellers.approve')}</Button>
           </div>
@@ -86,12 +86,12 @@ function Review({ application: a }: { application: SellerApplication }) {
       {lastError && !rejecting && !refusing && <Alert tone="error">{errorText(t, lastError)}</Alert>}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <Card>
             <CardHeader title={t('sellers.documentsTitle')} aside={t('sellers.documentsHint')} />
             <ul className="divide-y divide-border">
               {a.documents.map((d) => (
-                <li key={d.type} className="flex items-center gap-4 px-5 py-4">
+                <li key={d.type} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-semibold text-heading">{docName(d.type)}</span>
@@ -101,7 +101,7 @@ function Review({ application: a }: { application: SellerApplication }) {
                     </div>
                     {d.uploaded && (
                       <div className="mt-1 truncate text-xs text-muted">
-                        {d.fileName} · {fileSize(d.size)} · {t('sellers.uploaded', { date: when(d.uploadedAt) })}
+                        {d.fileName} · {fileSize(d.size, i18n.language)} · {t('sellers.uploaded', { date: when(d.uploadedAt) })}
                       </div>
                     )}
                     {d.uploaded && d.status === 'REJECTED' && d.rejectionReason && (
@@ -109,7 +109,7 @@ function Review({ application: a }: { application: SellerApplication }) {
                     )}
                   </div>
                   {d.uploaded && (
-                    <div className="flex shrink-0 gap-1.5">
+                    <div className="flex shrink-0 flex-wrap gap-1.5">
                       <Button size="sm" onClick={() => setPreview(d)}>{t('sellers.view')}</Button>
                       {open && (
                         <>
@@ -141,7 +141,7 @@ function Review({ application: a }: { application: SellerApplication }) {
           <Card>
             <CardHeader title={t('sellers.businessTitle')} />
             <CardBody>
-              <dl className="grid grid-cols-[180px_1fr] gap-x-4 gap-y-2.5">
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[180px_1fr] sm:gap-y-2.5">
                 <Detail label={t('sellers.fields.businessName')}>{a.businessName}</Detail>
                 <Detail label={t('sellers.fields.businessType')}>{t(`sellers.businessTypes.${a.businessType}`, a.businessType)}</Detail>
                 <Detail label={t('sellers.fields.registrationNumber')}><span className="tabular-nums">{a.registrationNumber ?? '-'}</span></Detail>
@@ -156,11 +156,11 @@ function Review({ application: a }: { application: SellerApplication }) {
           </Card>
         </div>
 
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <Card>
             <CardHeader title={t('sellers.contactTitle')} />
             <CardBody>
-              <dl className="grid grid-cols-[110px_1fr] gap-x-4 gap-y-2.5">
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[110px_1fr] sm:gap-y-2.5">
                 <Detail label={t('sellers.fields.name')}>{a.contact.name}</Detail>
                 <Detail label={t('sellers.fields.email')}>
                   <a className="break-all text-dark-teal hover:underline" href={`mailto:${a.contact.email}`}>{a.contact.email}</a>
@@ -246,8 +246,8 @@ function Review({ application: a }: { application: SellerApplication }) {
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
-      <dt className="text-muted">{label}</dt>
-      <dd className="m-0 text-ink">{children}</dd>
+      <dt className="text-xs text-muted sm:text-sm">{label}</dt>
+      <dd className="m-0 mb-2 break-words text-ink sm:mb-0">{children}</dd>
     </>
   );
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/constants/app_assets.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 class WelcomeHero extends StatelessWidget {
   const WelcomeHero({super.key, this.height});
@@ -19,7 +20,7 @@ class WelcomeHero extends StatelessWidget {
 
       filterQuality: FilterQuality.high,
 
-      semanticLabel: 'Automotive parts and a blue vehicle',
+      semanticLabel: AppLocalizations.of(context).welcomeHeroImageLabel,
 
       errorBuilder: (context, error, stackTrace) {
         return Container(

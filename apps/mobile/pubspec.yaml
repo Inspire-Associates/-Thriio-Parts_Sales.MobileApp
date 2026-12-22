@@ -68,5 +68,7 @@ flutter:
     - assets/images/auth/
     - assets/images/account/
     - assets/images/seller/
+    - assets/images/search_parts/
+    - assets/images/search_results/
     - assets/data/postal_codes/
   generate: true

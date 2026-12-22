@@ -374,6 +374,120 @@ abstract class AppLocalizations {
   /// **'Used'**
   String get partConditionUsed;
 
+  /// No description provided for @partConditionRefurbished.
+  ///
+  /// In en, this message translates to:
+  /// **'Refurbished'**
+  String get partConditionRefurbished;
+
+  /// No description provided for @partDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Part details'**
+  String get partDetailsTitle;
+
+  /// No description provided for @partFits.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits'**
+  String get partFits;
+
+  /// No description provided for @partYearsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {year}'**
+  String partYearsFrom(String year);
+
+  /// No description provided for @partYearsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String partYearsRange(String from, String to);
+
+  /// No description provided for @partFitmentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility is given by the seller. Check the OEM number on your old part before ordering.'**
+  String get partFitmentNote;
+
+  /// No description provided for @partOemNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM number'**
+  String get partOemNumber;
+
+  /// No description provided for @partCopyOem.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the OEM number'**
+  String get partCopyOem;
+
+  /// No description provided for @partOemCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM number copied'**
+  String get partOemCopied;
+
+  /// No description provided for @partDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get partDescription;
+
+  /// No description provided for @partCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get partCategory;
+
+  /// No description provided for @partSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get partSeller;
+
+  /// No description provided for @partSellerVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Business checked by Thriio'**
+  String get partSellerVerifiedBody;
+
+  /// No description provided for @partInCart.
+  ///
+  /// In en, this message translates to:
+  /// **'In cart'**
+  String get partInCart;
+
+  /// No description provided for @partNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This part is no longer available'**
+  String get partNotFoundTitle;
+
+  /// No description provided for @partNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have been sold. Search for another one.'**
+  String get partNotFoundBody;
+
+  /// No description provided for @partLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'This part could not be loaded. Check your connection and try again.'**
+  String get partLoadError;
+
+  /// No description provided for @partPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {index} of {total}'**
+  String partPhoto(int index, int total);
+
+  /// No description provided for @searchSuggestionFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Put in the search box'**
+  String get searchSuggestionFill;
+
   /// No description provided for @partAddToCart.
   ///
   /// In en, this message translates to:
@@ -2402,6 +2516,18 @@ abstract class AppLocalizations {
   /// **'Remove from cart'**
   String get cartRemove;
 
+  /// No description provided for @cartRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this item?'**
+  String get cartRemoveConfirm;
+
+  /// No description provided for @cartRemoveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get cartRemoveAction;
+
   /// No description provided for @cartQuantity.
   ///
   /// In en, this message translates to:
@@ -3343,6 +3469,858 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a password to log in faster'**
   String get passwordPromptShort;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Right Parts. Smarter Connections.'**
+  String get appTagline;
+
+  /// No description provided for @welcomeTaglineLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Right Parts.'**
+  String get welcomeTaglineLine1;
+
+  /// No description provided for @welcomeTaglineLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Smarter Connections.'**
+  String get welcomeTaglineLine2;
+
+  /// No description provided for @welcomeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Find quality automotive parts, sell with confidence, and connect with trusted experts.'**
+  String get welcomeDescription;
+
+  /// No description provided for @welcomeCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an Account'**
+  String get welcomeCreateAccount;
+
+  /// No description provided for @welcomeHeroImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Automotive parts and a blue vehicle'**
+  String get welcomeHeroImageLabel;
+
+  /// No description provided for @onboardingIdentifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Identify Parts with AI'**
+  String get onboardingIdentifyTitle;
+
+  /// No description provided for @onboardingIdentifyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo, let our AI identify the part, check compatibility and get a price estimate.'**
+  String get onboardingIdentifyDescription;
+
+  /// No description provided for @onboardingIdentifyImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI scanning and identifying a vehicle alternator'**
+  String get onboardingIdentifyImageLabel;
+
+  /// No description provided for @onboardingFindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the Right Parts'**
+  String get onboardingFindTitle;
+
+  /// No description provided for @onboardingFindDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Search from a wide range of quality parts from verified sellers and garages.'**
+  String get onboardingFindDescription;
+
+  /// No description provided for @onboardingSellTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell with Confidence'**
+  String get onboardingSellTitle;
+
+  /// No description provided for @onboardingSellDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'List your spare parts, manage your inventory and reach more buyers easily.'**
+  String get onboardingSellDescription;
+
+  /// No description provided for @onboardingSellImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Automotive seller standing outside a garage'**
+  String get onboardingSellImageLabel;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get onboardingGetStarted;
+
+  /// No description provided for @onboardingPageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String onboardingPageLabel(int current, int total);
+
+  /// No description provided for @onboardingVerifiedSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified Seller'**
+  String get onboardingVerifiedSeller;
+
+  /// No description provided for @onboardingSampleProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternator Assembly'**
+  String get onboardingSampleProduct;
+
+  /// No description provided for @onboardingAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Cart'**
+  String get onboardingAddToCart;
+
+  /// No description provided for @placeholderRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Part Requests'**
+  String get placeholderRequestsTitle;
+
+  /// No description provided for @placeholderRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an Account'**
+  String get placeholderRegisterTitle;
+
+  /// No description provided for @placeholderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen will be developed in the next stage.'**
+  String get placeholderBody;
+
+  /// No description provided for @backToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get backToHome;
+
+  /// No description provided for @routeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get routeNotFound;
+
+  /// No description provided for @routeGoHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Home'**
+  String get routeGoHome;
+
+  /// No description provided for @languageSelectTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Select language'**
+  String get languageSelectTooltip;
+
+  /// No description provided for @appLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get appLoading;
+
+  /// No description provided for @vehicleEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing {name}'**
+  String vehicleEditing(String name);
+
+  /// No description provided for @vehicleCancelEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel editing'**
+  String get vehicleCancelEdit;
+
+  /// No description provided for @vehicleSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get vehicleSaveChanges;
+
+  /// No description provided for @vehicleUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle updated'**
+  String get vehicleUpdated;
+
+  /// No description provided for @vehicleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit vehicle'**
+  String get vehicleEdit;
+
+  /// No description provided for @vehicleTapToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to edit this vehicle'**
+  String get vehicleTapToEdit;
+
+  /// No description provided for @myVehiclesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Vehicles'**
+  String get myVehiclesTitle;
+
+  /// No description provided for @myVehiclesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved vehicles for quick and accurate part search'**
+  String get myVehiclesSubtitle;
+
+  /// No description provided for @myVehiclesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Vehicle'**
+  String get myVehiclesAdd;
+
+  /// No description provided for @myVehiclesDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get myVehiclesDefault;
+
+  /// No description provided for @myVehiclesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatible Search'**
+  String get myVehiclesSearch;
+
+  /// No description provided for @myVehiclesSetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get myVehiclesSetDefault;
+
+  /// No description provided for @myVehiclesOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle options'**
+  String get myVehiclesOptions;
+
+  /// No description provided for @myVehiclesRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this saved vehicle?'**
+  String get myVehiclesRemoveConfirm;
+
+  /// No description provided for @myVehiclesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved vehicles yet. Add a vehicle to get started.'**
+  String get myVehiclesEmpty;
+
+  /// No description provided for @myVehiclesWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why add your vehicle?'**
+  String get myVehiclesWhyTitle;
+
+  /// No description provided for @myVehiclesWhyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Get accurate and compatible parts, faster search results and better recommendations.'**
+  String get myVehiclesWhyBody;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Parts'**
+  String get searchTitle;
+
+  /// No description provided for @searchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a part, your vehicle or an OEM number: one search understands all three'**
+  String get searchSubtitle;
+
+  /// No description provided for @searchOemHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The OEM number identifies the exact part. It is on the original part, or a dealer can find it from your VIN (field E of the registration certificate).'**
+  String get searchOemHelp;
+
+  /// No description provided for @searchClearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClearText;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Part, vehicle or OEM number'**
+  String get searchHint;
+
+  /// No description provided for @searchRecentOem.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM number'**
+  String get searchRecentOem;
+
+  /// No description provided for @searchRecentWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchRecentWords;
+
+  /// No description provided for @searchResultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No parts} =1{1 part} other{{count} parts}}'**
+  String searchResultsCount(int count);
+
+  /// No description provided for @searchUnderstoodVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'For {vehicle}'**
+  String searchUnderstoodVehicle(String vehicle);
+
+  /// No description provided for @searchUnderstoodYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year {year}'**
+  String searchUnderstoodYear(String year);
+
+  /// No description provided for @searchRelaxed.
+  ///
+  /// In en, this message translates to:
+  /// **'No part matches every word. These match some of them.'**
+  String get searchRelaxed;
+
+  /// No description provided for @searchNoResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No parts found'**
+  String get searchNoResultsTitle;
+
+  /// No description provided for @searchNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling, use fewer words, or search with the OEM number.'**
+  String get searchNoResultsBody;
+
+  /// No description provided for @searchNoResultsVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'No parts are listed for {vehicle} yet. Try a search without the vehicle.'**
+  String searchNoResultsVehicle(String vehicle);
+
+  /// No description provided for @searchErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search is unavailable'**
+  String get searchErrorTitle;
+
+  /// No description provided for @searchErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get searchErrorBody;
+
+  /// No description provided for @searchRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get searchRetry;
+
+  /// No description provided for @searchEditQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit search'**
+  String get searchEditQuery;
+
+  /// No description provided for @searchResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get searchResultsTitle;
+
+  /// No description provided for @searchExamplesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Examples'**
+  String get searchExamplesTitle;
+
+  /// No description provided for @searchExamplesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try these searches'**
+  String get searchExamplesHint;
+
+  /// No description provided for @searchExampleAlternator.
+  ///
+  /// In en, this message translates to:
+  /// **'alternator for Toyota Corolla'**
+  String get searchExampleAlternator;
+
+  /// No description provided for @searchExampleOil.
+  ///
+  /// In en, this message translates to:
+  /// **'engine oil 5W-30'**
+  String get searchExampleOil;
+
+  /// No description provided for @searchExampleOem.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM {number}'**
+  String searchExampleOem(String number);
+
+  /// No description provided for @searchExampleBumper.
+  ///
+  /// In en, this message translates to:
+  /// **'front bumper Corolla 2018'**
+  String get searchExampleBumper;
+
+  /// No description provided for @searchExampleAirFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'air filter for Honda Vezel'**
+  String get searchExampleAirFilter;
+
+  /// No description provided for @searchNaturalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in your own words'**
+  String get searchNaturalTitle;
+
+  /// No description provided for @searchNaturalExample.
+  ///
+  /// In en, this message translates to:
+  /// **'I need an alternator for my 2018 Toyota Corolla'**
+  String get searchNaturalExample;
+
+  /// No description provided for @searchRecentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Searches'**
+  String get searchRecentTitle;
+
+  /// No description provided for @searchClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All'**
+  String get searchClearAll;
+
+  /// No description provided for @searchRecentEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent searches yet. Your searches will appear here.'**
+  String get searchRecentEmpty;
+
+  /// No description provided for @searchRemoveRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this search'**
+  String get searchRemoveRecent;
+
+  /// No description provided for @searchRecentParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts • {kind}'**
+  String searchRecentParts(String kind);
+
+  /// No description provided for @searchKindAlternator.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternator'**
+  String get searchKindAlternator;
+
+  /// No description provided for @searchKindOilFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil Filter'**
+  String get searchKindOilFilter;
+
+  /// No description provided for @searchKindLighting.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighting'**
+  String get searchKindLighting;
+
+  /// No description provided for @searchKindIgnition.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignition'**
+  String get searchKindIgnition;
+
+  /// No description provided for @resultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Results'**
+  String get resultsTitle;
+
+  /// No description provided for @resultsMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No parts for “{query}”} =1{1 matching part for “{query}”} other{{count} matching parts for “{query}”}}'**
+  String resultsMatching(int count, String query);
+
+  /// No description provided for @resultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Result} other{{count} Results}}'**
+  String resultsCount(int count);
+
+  /// No description provided for @resultsVehicleMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Matched'**
+  String get resultsVehicleMatched;
+
+  /// No description provided for @resultsVehicleAllParts.
+  ///
+  /// In en, this message translates to:
+  /// **'All parts shown'**
+  String get resultsVehicleAllParts;
+
+  /// No description provided for @resultsChangeVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get resultsChangeVehicle;
+
+  /// No description provided for @resultsNoVehicleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which vehicle is it for?'**
+  String get resultsNoVehicleTitle;
+
+  /// No description provided for @resultsNoVehicleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it to see the parts that fit.'**
+  String get resultsNoVehicleBody;
+
+  /// No description provided for @resultsAddVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get resultsAddVehicle;
+
+  /// No description provided for @resultsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get resultsFilter;
+
+  /// No description provided for @resultsFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Filter, 1 active} other{Filter, {count} active}}'**
+  String resultsFilterActive(int count);
+
+  /// No description provided for @resultsSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get resultsSortBy;
+
+  /// No description provided for @resultsSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get resultsSortNewest;
+
+  /// No description provided for @resultsSortPriceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get resultsSortPriceLow;
+
+  /// No description provided for @resultsSortPriceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get resultsSortPriceHigh;
+
+  /// No description provided for @resultsFits.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits your vehicle'**
+  String get resultsFits;
+
+  /// No description provided for @resultsCheckFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Check fitment'**
+  String get resultsCheckFit;
+
+  /// No description provided for @resultsOem.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM {number}'**
+  String resultsOem(String number);
+
+  /// No description provided for @resultsVerifiedSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified seller'**
+  String get resultsVerifiedSeller;
+
+  /// No description provided for @resultsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get resultsPrevious;
+
+  /// No description provided for @resultsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get resultsNext;
+
+  /// No description provided for @resultsPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String resultsPage(int page);
+
+  /// No description provided for @resultsNoneFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No part matches these filters.'**
+  String get resultsNoneFiltered;
+
+  /// No description provided for @resultsClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get resultsClearFilters;
+
+  /// No description provided for @resultsShowAllParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all parts'**
+  String get resultsShowAllParts;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Results'**
+  String get filterTitle;
+
+  /// No description provided for @filterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow down results to find the right part'**
+  String get filterSubtitle;
+
+  /// No description provided for @filterPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Range'**
+  String get filterPrice;
+
+  /// No description provided for @filterMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum'**
+  String get filterMinimum;
+
+  /// No description provided for @filterMaximum.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum'**
+  String get filterMaximum;
+
+  /// No description provided for @filterCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get filterCondition;
+
+  /// No description provided for @filterCompatibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility'**
+  String get filterCompatibility;
+
+  /// No description provided for @filterSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get filterSelected;
+
+  /// No description provided for @filterOnlyFitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only compatible parts ({count})'**
+  String filterOnlyFitting(int count);
+
+  /// No description provided for @filterAllParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all parts ({count})'**
+  String filterAllParts(int count);
+
+  /// No description provided for @filterNoVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a vehicle to see only the parts that fit it.'**
+  String get filterNoVehicle;
+
+  /// No description provided for @filterOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Filters'**
+  String get filterOther;
+
+  /// No description provided for @filterPartType.
+  ///
+  /// In en, this message translates to:
+  /// **'Part Type'**
+  String get filterPartType;
+
+  /// No description provided for @filterAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get filterAllTypes;
+
+  /// No description provided for @filterClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All'**
+  String get filterClearAll;
+
+  /// No description provided for @filterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} other{Apply Filters ({count})}}'**
+  String filterApply(int count);
+
+  /// No description provided for @resultsInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In Stock'**
+  String get resultsInStock;
+
+  /// No description provided for @resultsDeliveryRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} days'**
+  String resultsDeliveryRange(int min, int max);
+
+  /// No description provided for @resultsDeliveryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String resultsDeliveryDays(int days);
+
+  /// No description provided for @filterBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get filterBrand;
+
+  /// No description provided for @filterAllBrands.
+  ///
+  /// In en, this message translates to:
+  /// **'All Brands'**
+  String get filterAllBrands;
+
+  /// No description provided for @partBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get partBrand;
+
+  /// No description provided for @partDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get partDelivery;
+
+  /// No description provided for @partDeliveryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Working days after the order, as given by the seller.'**
+  String get partDeliveryNote;
+
+  /// No description provided for @resultsSortRelevance.
+  ///
+  /// In en, this message translates to:
+  /// **'Relevance'**
+  String get resultsSortRelevance;
+
+  /// No description provided for @sellerRatingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {rating} out of 5, {count, plural, =1{1 review} other{{count} reviews}}'**
+  String sellerRatingLabel(String rating, int count);
+
+  /// No description provided for @reviewStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String reviewStars(int count);
+
+  /// No description provided for @reviewRateSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the seller'**
+  String get reviewRateSeller;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How was {seller}?'**
+  String reviewTitle(String seller);
+
+  /// No description provided for @reviewCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A few words for other buyers (optional)'**
+  String get reviewCommentHint;
+
+  /// No description provided for @reviewSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get reviewSend;
+
+  /// No description provided for @reviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating wasn\'t sent. Try again.'**
+  String get reviewFailed;
+
+  /// No description provided for @reviewYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating'**
+  String get reviewYours;
+
+  /// No description provided for @orderSoldBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by {seller}'**
+  String orderSoldBy(String seller);
 }
 
 class _AppLocalizationsDelegate

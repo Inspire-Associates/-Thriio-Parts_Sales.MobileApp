@@ -13,7 +13,10 @@ class AppLanguageController extends ChangeNotifier {
 
   static const List<Locale> supportedLocales = [english, french];
 
-  Locale _locale = english;
+  /// Thriio launches in France: French until the user picks English.
+  static const Locale defaultLocale = french;
+
+  Locale _locale = defaultLocale;
 
   Locale get locale => _locale;
 
@@ -29,11 +32,11 @@ class AppLanguageController extends ChangeNotifier {
 
       final savedLanguage = preferences.getString(_languageKey);
 
-      _locale = savedLanguage == 'fr' ? french : english;
+      _locale = savedLanguage == 'en' ? english : defaultLocale;
 
       notifyListeners();
     } catch (error) {
-      _locale = english;
+      _locale = defaultLocale;
     }
   }
 

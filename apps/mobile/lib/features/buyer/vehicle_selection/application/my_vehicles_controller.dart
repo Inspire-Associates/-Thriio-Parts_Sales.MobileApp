@@ -79,6 +79,25 @@ class MyVehiclesController extends Notifier<MyVehicles> {
     ),
   );
 
+  /// Edits a saved vehicle: [vehicle] takes the place of [oldId] in the
+  /// list, and stays the main one if it was. If [vehicle] was already saved
+  /// elsewhere in the list, that copy is dropped.
+  void replace(String oldId, Vehicle vehicle) {
+    if (!state.saved.any((v) => v.id == oldId)) return select(vehicle);
+    _save(
+      MyVehicles(
+        saved: [
+          for (final other in state.saved)
+            if (other.id == oldId)
+              vehicle
+            else if (other.id != vehicle.id)
+              other,
+        ],
+        selectedId: state.selectedId == oldId ? vehicle.id : state.selectedId,
+      ),
+    );
+  }
+
   void remove(String id) {
     final saved = [
       for (final vehicle in state.saved)

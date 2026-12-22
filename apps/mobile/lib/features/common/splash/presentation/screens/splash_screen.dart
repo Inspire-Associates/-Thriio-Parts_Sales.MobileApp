@@ -10,6 +10,7 @@ import '../../../../../core/constants/app_constants.dart';
 import '../../../../../core/storage/onboarding_preferences.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 import '../../../../../shared/widgets/branding/app_logo.dart';
 import '../../../../../shared/widgets/backgrounds/brand_wave_background.dart';
@@ -121,7 +122,7 @@ class _SplashScreenState extends State<SplashScreen> {
                                 const SizedBox(height: AppSpacing.md),
 
                                 Text(
-                                  AppConstants.tagline,
+                                  AppLocalizations.of(context).appTagline,
 
                                   textAlign: TextAlign.center,
 
@@ -158,7 +159,7 @@ class _SplashScreenState extends State<SplashScreen> {
                                 const SizedBox(height: AppSpacing.sm),
 
                                 Text(
-                                  AppConstants.loadingText,
+                                  AppLocalizations.of(context).appLoading,
 
                                   textAlign: TextAlign.center,
 

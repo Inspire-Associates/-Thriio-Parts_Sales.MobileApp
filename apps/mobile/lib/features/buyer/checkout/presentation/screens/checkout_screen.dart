@@ -27,6 +27,7 @@ import '../../../../common/registration/domain/phone_number.dart';
 import '../../../../common/registration/presentation/widgets/address_fields.dart';
 import '../../../../common/registration/presentation/widgets/phone_country_prefix.dart';
 import '../../../cart/application/cart_controller.dart';
+import '../../../../marketplace/parts/application/known_parts_controller.dart';
 import '../../../cart/presentation/screens/cart_screen.dart';
 import '../../../orders/presentation/providers/orders_providers.dart';
 
@@ -348,7 +349,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider);
-    final lines = cartLines(ref.watch(cartProvider));
+    final lines = cartLines(
+      ref.watch(cartProvider),
+      ref.watch(knownPartsProvider),
+    );
 
     // Signed out (e.g. from another screen) while here: start from the email.
     final step =

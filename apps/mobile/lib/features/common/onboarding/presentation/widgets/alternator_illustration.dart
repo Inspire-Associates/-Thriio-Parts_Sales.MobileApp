@@ -1,15 +1,21 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../../core/constants/app_assets.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../l10n/app_localizations.dart';
+import '../../../../../shared/utilities/price_formatter.dart';
 
 class AlternatorIllustration extends StatelessWidget {
   const AlternatorIllustration({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final languageCode = Localizations.localeOf(context).languageCode;
+
     return ExcludeSemantics(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -116,20 +122,20 @@ class AlternatorIllustration extends StatelessWidget {
                                 color: AppColors.mint,
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: const FittedBox(
+                              child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       Icons.check_rounded,
                                       size: 13,
                                       color: AppColors.darkTeal,
                                     ),
-                                    SizedBox(width: 4),
+                                    const SizedBox(width: 4),
                                     Text(
-                                      'Verified Seller',
-                                      style: TextStyle(
+                                      l10n.onboardingVerifiedSeller,
+                                      style: const TextStyle(
                                         color: AppColors.darkNavy,
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
@@ -172,11 +178,11 @@ class AlternatorIllustration extends StatelessWidget {
 
                       const SizedBox(height: 8),
 
-                      const Text(
-                        'Alternator Assembly',
+                      Text(
+                        l10n.onboardingSampleProduct,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: AppColors.primary,
@@ -186,15 +192,18 @@ class AlternatorIllustration extends StatelessWidget {
                       const SizedBox(height: 10),
 
                       // Price and rating
-                      const Row(
+                      Row(
                         children: [
                           Expanded(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                '€119.00',
-                                style: TextStyle(
+                                PriceFormatter.format(
+                                  priceInCents: 11900,
+                                  languageCode: languageCode,
+                                ),
+                                style: const TextStyle(
                                   fontSize: 23,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.primary,
@@ -203,26 +212,27 @@ class AlternatorIllustration extends StatelessWidget {
                             ),
                           ),
 
-                          Icon(
+                          const Icon(
                             Icons.star_rounded,
                             color: AppColors.warning,
                             size: 19,
                           ),
 
-                          SizedBox(width: 3),
+                          const SizedBox(width: 3),
 
                           Text(
-                            '4.8',
-                            style: TextStyle(
+                            NumberFormat.decimalPattern(languageCode)
+                                .format(4.8),
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
                             ),
                           ),
 
-                          SizedBox(width: 3),
+                          const SizedBox(width: 3),
 
-                          Text(
+                          const Text(
                             '(124)',
                             style: TextStyle(
                               fontSize: 10,
@@ -244,19 +254,19 @@ class AlternatorIllustration extends StatelessWidget {
                             colors: [AppColors.accent, AppColors.darkTeal],
                           ),
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.shopping_cart_outlined,
                                 color: AppColors.white,
                                 size: 18,
                               ),
-                              SizedBox(width: 8),
+                              const SizedBox(width: 8),
                               Text(
-                                'Add to Cart',
-                                style: TextStyle(
+                                l10n.onboardingAddToCart,
+                                style: const TextStyle(
                                   color: AppColors.white,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,

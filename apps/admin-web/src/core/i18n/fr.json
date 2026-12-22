@@ -1,5 +1,5 @@
 {
-  "app": { "title": "Thriio Admin", "subtitle": "Portail admin", "signOut": "Se déconnecter", "comingSoon": "Cette section n'est pas encore développée." },
+  "app": { "title": "Thriio Admin", "subtitle": "Portail admin", "mainNav": "Principal", "openMenu": "Ouvrir le menu", "closeMenu": "Fermer le menu", "profileMenu": "Menu du compte de {{name}}", "signOut": "Se déconnecter", "comingSoon": "Cette section n'est pas encore développée." },
   "nav": {
     "overview": "Vue d'ensemble", "sellers": "Vérification vendeurs", "buyers": "Acheteurs", "moderation": "Annonces et revue IA",
     "orders": "Commandes et litiges", "catalogue": "Catalogue", "support": "Support et demandes",
@@ -91,5 +91,5 @@
       "NETWORK": "L'API Thriio est injoignable."
     }
   },
-  "common": { "loading": "Chargement...", "error": "Une erreur est survenue", "confirm": "Confirmer", "cancel": "Annuler", "close": "Fermer", "working": "En cours…", "previous": "Précédent", "next": "Suivant" }
+  "common": { "selectLanguage": "Choisir la langue", "loading": "Chargement...", "error": "Une erreur est survenue", "confirm": "Confirmer", "cancel": "Annuler", "close": "Fermer", "working": "En cours…", "previous": "Précédent", "next": "Suivant" }
 }

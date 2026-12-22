@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../core/localization/app_language_controller.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 import '../../../../../shared/widgets/branding/app_logo.dart';
 import '../../../../../shared/widgets/localization/language_selector.dart';
@@ -40,6 +41,7 @@ class WelcomeScreen extends StatelessWidget {
 
           builder: (context, child) {
             final bool isFrench = languageController.isFrench;
+            final l10n = AppLocalizations.of(context);
 
             return Stack(
               children: [
@@ -111,8 +113,6 @@ class WelcomeScreen extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 24),
 
                         child: WelcomeActions(
-                          isFrench: isFrench,
-
                           onLogin: () {
                             context.push(AppRoutes.login);
                           },
@@ -165,9 +165,7 @@ class WelcomeScreen extends StatelessWidget {
                               child: Column(
                                 children: [
                                   Text(
-                                    isFrench
-                                        ? 'Les bonnes pièces.'
-                                        : 'Right Parts.',
+                                    l10n.welcomeTaglineLine1,
 
                                     textAlign: TextAlign.center,
 
@@ -184,9 +182,7 @@ class WelcomeScreen extends StatelessWidget {
                                   const SizedBox(height: 3),
 
                                   Text(
-                                    isFrench
-                                        ? 'Des connexions plus intelligentes.'
-                                        : 'Smarter Connections.',
+                                    l10n.welcomeTaglineLine2,
 
                                     textAlign: TextAlign.center,
 
@@ -214,9 +210,7 @@ class WelcomeScreen extends StatelessWidget {
                               ),
 
                               child: Text(
-                                isFrench
-                                    ? 'Trouvez des pièces automobiles de qualité, vendez en toute confiance et échangez avec des experts de confiance.'
-                                    : 'Find quality automotive parts, sell with confidence, and connect with trusted experts.',
+                                l10n.welcomeDescription,
 
                                 textAlign: TextAlign.center,
 

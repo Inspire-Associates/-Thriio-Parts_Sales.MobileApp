@@ -641,10 +641,7 @@ void main() {
       'Quick reorder',
       'Parts you’ve bought before will appear here, so you can order them again in one tap.',
     ),
-    (
-      'Saved vehicles',
-      'No saved vehicles yet. Saved vehicles make it faster to find parts that fit.',
-    ),
+    ('Saved vehicles', 'No saved vehicles yet. Add a vehicle to get started.'),
     ('Saved parts', 'No saved parts yet. Parts you save will appear here.'),
     ('Manage profile > Workshop information', 'Garage Martin'),
     ('Manage profile > Representative details', '6 98 76 54 32'),

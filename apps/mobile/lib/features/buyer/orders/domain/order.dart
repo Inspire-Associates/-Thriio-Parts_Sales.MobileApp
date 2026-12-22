@@ -42,6 +42,23 @@ class OrderLine {
   int get totalCents => unitPriceCents * quantity;
 }
 
+/// The buyer's stars for the seller of an order.
+class OrderReview {
+  const OrderReview({required this.rating, this.comment = ''});
+
+  static OrderReview? fromJson(Object? json) => switch (json) {
+    {'rating': final num rating} => OrderReview(
+      rating: rating.toInt(),
+      comment: json['comment'] as String? ?? '',
+    ),
+    _ => null,
+  };
+
+  /// 1 to 5.
+  final int rating;
+  final String comment;
+}
+
 /// A placed order, as the Orders tab shows it.
 class Order {
   const Order({
@@ -54,6 +71,8 @@ class Order {
     required this.deliveryAddress,
     required this.billingAddress,
     this.currency = 'EUR',
+    this.sellerName,
+    this.review,
   });
 
   factory Order.fromJson(Map<String, dynamic> json) => Order(
@@ -73,6 +92,25 @@ class Order {
       for (final item in (json['items'] as List<dynamic>? ?? const []))
         OrderLine.fromJson(item as Map<String, dynamic>),
     ],
+    sellerName: switch (json['seller']) {
+      {'businessName': final String name} => name,
+      _ => null,
+    },
+    review: OrderReview.fromJson(json['review']),
+  );
+
+  Order copyWith({OrderReview? review}) => Order(
+    id: id,
+    orderNumber: orderNumber,
+    status: status,
+    currency: currency,
+    totalCents: totalCents,
+    createdAt: createdAt,
+    items: items,
+    deliveryAddress: deliveryAddress,
+    billingAddress: billingAddress,
+    sellerName: sellerName,
+    review: review ?? this.review,
   );
 
   final String id;
@@ -86,6 +124,14 @@ class Order {
   final List<OrderLine> items;
   final AddressDetails deliveryAddress;
   final AddressDetails billingAddress;
+
+  /// Who sold it; null for orders of the app's sample parts.
+  final String? sellerName;
+  final OrderReview? review;
+
+  /// Arrived, from a seller, and not rated yet.
+  bool get canReview =>
+      status == OrderStatus.delivered && sellerName != null && review == null;
 
   int get itemCount => items.fold(0, (total, item) => total + item.quantity);
 }

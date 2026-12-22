@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/app_localizations.dart';
 import '../branding/app_logo.dart';
 import '../buttons/app_primary_button.dart';
 
@@ -22,6 +23,8 @@ class AppPlaceholderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       backgroundColor: AppColors.white,
 
@@ -67,12 +70,12 @@ class AppPlaceholderScreen extends StatelessWidget {
 
                 const SizedBox(height: 12),
 
-                const Text(
-                  'This screen will be developed in the next stage.',
+                Text(
+                  l10n.placeholderBody,
 
                   textAlign: TextAlign.center,
 
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 15,
                     height: 1.5,
@@ -83,7 +86,7 @@ class AppPlaceholderScreen extends StatelessWidget {
                   const SizedBox(height: 30),
 
                   AppPrimaryButton(
-                    text: 'Back to Home',
+                    text: l10n.backToHome,
 
                     width: double.infinity,
 

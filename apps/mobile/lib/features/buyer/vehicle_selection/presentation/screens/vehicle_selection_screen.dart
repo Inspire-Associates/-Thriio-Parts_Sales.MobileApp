@@ -14,15 +14,22 @@ import '../../../cart/presentation/part_actions.dart';
 import '../../application/my_vehicles_controller.dart';
 import '../../data/vehicle_data.dart';
 import '../widgets/vehicle_picture.dart';
-import 'saved_vehicles_screen.dart';
+import 'my_vehicles_screen.dart';
 
 /// Make → model → year → engine → variant, then "Find Compatible Parts".
 /// The chosen vehicle is saved on the phone and becomes the main one.
+///
+/// Tapping a saved vehicle loads it into the form to edit it: "Save
+/// changes" updates that vehicle in place instead of adding another.
 class VehicleSelectionScreen extends ConsumerStatefulWidget {
-  const VehicleSelectionScreen({super.key, this.catalog});
+  const VehicleSelectionScreen({super.key, this.catalog, this.editing});
 
   /// Defaults to [VehicleCatalog.samples].
   final List<Vehicle>? catalog;
+
+  /// A saved vehicle to edit as soon as the screen opens (from Manage
+  /// Vehicles). Saving its changes closes the screen.
+  final Vehicle? editing;
 
   @override
   ConsumerState<VehicleSelectionScreen> createState() =>
@@ -35,12 +42,24 @@ class _VehicleSelectionScreenState
   static const double _maxContentWidth = 720;
 
   final List<String?> _values = List.filled(_fieldCount, null);
+  final ScrollController _scroll = ScrollController();
+
+  /// The saved vehicle being edited, or null when adding or choosing one.
+  Vehicle? _editing;
 
   @override
   void initState() {
     super.initState();
-    final selected = ref.read(myVehiclesProvider).selected;
-    if (selected != null) _fill(selected);
+    final editing = widget.editing;
+    final start = editing ?? ref.read(myVehiclesProvider).selected;
+    if (start != null) _fill(start);
+    _editing = editing;
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   List<Vehicle> get _catalog => {
@@ -103,8 +122,48 @@ class _VehicleSelectionScreenState
     }
   }
 
+  /// A saved vehicle was tapped: load it into the form to edit it.
+  void _edit(Vehicle vehicle) {
+    setState(() {
+      _fill(vehicle);
+      _editing = vehicle;
+    });
+    if (_scroll.hasClients) {
+      _scroll.animateTo(
+        0,
+        duration: MediaQuery.of(context).disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  void _cancelEdit() => setState(() => _editing = null);
+
+  void _saveEdit(Vehicle vehicle) {
+    final editing = _editing;
+    if (editing == null) return;
+    ref.read(myVehiclesProvider.notifier).replace(editing.id, vehicle);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).vehicleUpdated)),
+      );
+    if (widget.editing != null) {
+      Navigator.of(context).maybePop();
+    } else {
+      setState(() => _editing = null);
+    }
+  }
+
   void _findParts(Vehicle vehicle) {
-    ref.read(myVehiclesProvider.notifier).select(vehicle);
+    final editing = _editing;
+    final vehicles = ref.read(myVehiclesProvider.notifier);
+    // While editing, the changes replace the saved vehicle first.
+    if (editing != null) vehicles.replace(editing.id, vehicle);
+    vehicles.select(vehicle);
     // Parts search will be filtered by the main vehicle.
     final router = GoRouter.maybeOf(context);
     if (router != null) {
@@ -116,11 +175,7 @@ class _VehicleSelectionScreenState
 
   void _manageVehicles() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => SavedVehiclesScreen(
-          title: AppLocalizations.of(context).vehicleManage,
-        ),
-      ),
+      MaterialPageRoute<void>(builder: (context) => const MyVehiclesScreen()),
     );
   }
 
@@ -182,12 +237,20 @@ class _VehicleSelectionScreenState
                 ),
                 Expanded(
                   child: ListView(
+                    controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                     children: [
                       const _Hero(),
                       const SizedBox(height: 14),
                       _FormCard(
                         children: [
+                          if (_editing case final editing?) ...[
+                            _EditingBanner(
+                              vehicle: editing,
+                              onCancel: _cancelEdit,
+                            ),
+                            const SizedBox(height: 14),
+                          ],
                           for (var i = 0; i < _fieldCount; i++)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
@@ -202,6 +265,17 @@ class _VehicleSelectionScreenState
                           if (selected != null) ...[
                             _SelectedVehicle(vehicle: selected),
                             const SizedBox(height: 14),
+                          ],
+                          if (_editing case final editing?) ...[
+                            _SaveChangesButton(
+                              // Nothing to save until a full, different
+                              // vehicle is chosen.
+                              onPressed:
+                                  selected == null || selected.id == editing.id
+                                  ? null
+                                  : () => _saveEdit(selected),
+                            ),
+                            const SizedBox(height: 10),
                           ],
                           _FindPartsButton(
                             onPressed: selected == null
@@ -258,7 +332,8 @@ class _VehicleSelectionScreenState
                         _SavedVehiclesRow(
                           vehicles: saved,
                           activeId: selected?.id,
-                          onTap: (vehicle) => setState(() => _fill(vehicle)),
+                          editingId: _editing?.id,
+                          onTap: _edit,
                         ),
                     ],
                   ),
@@ -476,7 +551,14 @@ class _VehicleDropdown extends StatelessWidget {
               labelText: label,
               hintText: enabled ? l10n.vehicleSelect : l10n.vehicleChooseAbove,
               floatingLabelBehavior: FloatingLabelBehavior.always,
+              // Floating labels are drawn at 75% of this: 18 shows as 13.5.
               labelStyle: AppTypography.navigation.copyWith(
+                fontSize: 18,
+                color: AppColors.primary,
+                fontWeight: FontWeight.w800,
+              ),
+              floatingLabelStyle: AppTypography.navigation.copyWith(
+                fontSize: 18,
                 color: AppColors.primary,
                 fontWeight: FontWeight.w800,
               ),
@@ -484,10 +566,7 @@ class _VehicleDropdown extends StatelessWidget {
               fillColor: enabled
                   ? const Color(0xFFFAFAFC)
                   : const Color(0xFFF3F4F8),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 14,
-              ),
+              contentPadding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
               border: border,
               enabledBorder: border,
               disabledBorder: border,
@@ -598,15 +677,84 @@ class _FindPartsButton extends StatelessWidget {
   }
 }
 
+/// Shown above the fields while a saved vehicle is being edited.
+class _EditingBanner extends StatelessWidget {
+  const _EditingBanner({required this.vehicle, required this.onCancel});
+
+  final Vehicle vehicle;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+      decoration: BoxDecoration(
+        color: AppColors.lavender,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.edit_rounded, color: AppColors.darkPurple, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              l10n.vehicleEditing('${vehicle.name} ${vehicle.variant}'),
+              style: AppTypography.navigation.copyWith(
+                color: AppColors.darkPurple,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.vehicleCancelEdit,
+            onPressed: onCancel,
+            icon: const Icon(Icons.close_rounded, color: AppColors.darkPurple),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SaveChangesButton extends StatelessWidget {
+  const _SaveChangesButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.check_rounded),
+      label: Text(AppLocalizations.of(context).vehicleSaveChanges),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.darkPurple,
+        minimumSize: const Size.fromHeight(52),
+        side: BorderSide(
+          color: onPressed == null ? AppColors.border : AppColors.secondary,
+          width: 1.4,
+        ),
+        shape: const StadiumBorder(),
+        textStyle: AppTypography.button.copyWith(fontSize: 16),
+      ),
+    );
+  }
+}
+
 class _SavedVehiclesRow extends StatelessWidget {
   const _SavedVehiclesRow({
     required this.vehicles,
     required this.activeId,
+    required this.editingId,
     required this.onTap,
   });
 
   final List<Vehicle> vehicles;
   final String? activeId;
+  final String? editingId;
   final ValueChanged<Vehicle> onTap;
 
   @override
@@ -630,6 +778,7 @@ class _SavedVehiclesRow extends StatelessWidget {
                     child: SavedVehicleCard(
                       vehicle: vehicle,
                       active: vehicle.id == activeId,
+                      editing: vehicle.id == editingId,
                       onTap: () => onTap(vehicle),
                     ),
                   ),
@@ -644,31 +793,45 @@ class _SavedVehiclesRow extends StatelessWidget {
 }
 
 /// A saved vehicle: picture, name and details; teal when it is the one
-/// chosen.
+/// chosen, purple with a pencil while it is being edited.
 class SavedVehicleCard extends StatelessWidget {
   const SavedVehicleCard({
     super.key,
     required this.vehicle,
     required this.active,
     required this.onTap,
+    this.editing = false,
   });
 
   final Vehicle vehicle;
   final bool active;
+  final bool editing;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final borderColor = editing
+        ? AppColors.secondary
+        : active
+        ? AppColors.accent
+        : AppColors.border;
+
     return Semantics(
       selected: active,
       button: true,
+      hint: l10n.vehicleTapToEdit,
       child: Material(
-        color: active ? AppColors.mint : AppColors.surface,
+        color: editing
+            ? AppColors.lavender
+            : active
+            ? AppColors.mint
+            : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: active ? AppColors.accent : AppColors.border,
-            width: active ? 1.6 : 1,
+            color: borderColor,
+            width: active || editing ? 1.6 : 1,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -691,11 +854,17 @@ class SavedVehicleCard extends StatelessWidget {
                       right: 0,
                       top: 0,
                       child: Icon(
-                        active
+                        editing
+                            ? Icons.edit_rounded
+                            : active
                             ? Icons.check_circle_rounded
                             : Icons.radio_button_unchecked_rounded,
                         size: 22,
-                        color: active ? AppColors.accent : AppColors.border,
+                        color: editing
+                            ? AppColors.darkPurple
+                            : active
+                            ? AppColors.accent
+                            : AppColors.border,
                       ),
                     ),
                   ],

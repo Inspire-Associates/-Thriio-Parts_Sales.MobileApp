@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 class OnboardingIndicator extends StatelessWidget {
   const OnboardingIndicator({
@@ -15,7 +16,8 @@ class OnboardingIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Page ${currentIndex + 1} of $pageCount',
+      label: AppLocalizations.of(context)
+          .onboardingPageLabel(currentIndex + 1, pageCount),
       child: ExcludeSemantics(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

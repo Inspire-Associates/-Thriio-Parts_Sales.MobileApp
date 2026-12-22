@@ -10,7 +10,7 @@ import '../widgets/account_section.dart';
 import '../widgets/logout_button.dart';
 import 'signed_in_account_page.dart';
 import 'details/account_detail_scaffold.dart';
-import '../../../../buyer/vehicle_selection/presentation/screens/saved_vehicles_screen.dart';
+import '../../../../buyer/vehicle_selection/presentation/screens/my_vehicles_screen.dart';
 import 'details/account_empty_screen.dart';
 import 'details/account_orders_screen.dart';
 import 'details/notification_preferences_screen.dart';
@@ -121,10 +121,7 @@ class CustomerAccountScreen extends StatelessWidget {
             AccountItem(
               Icons.directions_car_outlined,
               l10n.accountMyVehicles,
-              () => openAccountPage(
-                context,
-                SavedVehiclesScreen(title: l10n.accountMyVehicles),
-              ),
+              () => openAccountPage(context, const MyVehiclesScreen()),
             ),
             AccountItem(
               Icons.receipt_long_outlined,

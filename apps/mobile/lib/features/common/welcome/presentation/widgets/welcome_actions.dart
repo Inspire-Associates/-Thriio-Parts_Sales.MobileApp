@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/widgets/buttons/app_primary_button.dart';
 import '../../../../../shared/widgets/buttons/app_secondary_button.dart';
 
 class WelcomeActions extends StatelessWidget {
   const WelcomeActions({
     super.key,
-    required this.isFrench,
     required this.onLogin,
     required this.onRegister,
     required this.onBrowseGuest,
   });
-
-  final bool isFrench;
 
   final VoidCallback onLogin;
   final VoidCallback onRegister;
@@ -21,6 +19,8 @@ class WelcomeActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
 
@@ -30,7 +30,7 @@ class WelcomeActions extends StatelessWidget {
         // ==========================================
 
         AppPrimaryButton(
-          text: isFrench ? 'Se connecter' : 'Log In',
+          text: l10n.login,
 
           icon: Icons.login_rounded,
 
@@ -47,7 +47,7 @@ class WelcomeActions extends StatelessWidget {
         // Registration Button
         // ==========================================
         AppSecondaryButton(
-          text: isFrench ? 'Créer un compte' : 'Create an Account',
+          text: l10n.welcomeCreateAccount,
 
           icon: Icons.person_add_alt_1_rounded,
 
@@ -95,7 +95,7 @@ class WelcomeActions extends StatelessWidget {
 
                 Flexible(
                   child: Text(
-                    isFrench ? 'Continuer en invité' : 'Browse as Guest',
+                    l10n.browseAsGuest,
 
                     textAlign: TextAlign.center,
 

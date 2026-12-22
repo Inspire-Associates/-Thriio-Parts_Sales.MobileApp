@@ -1,5 +1,5 @@
 {
-  "app": { "title": "Thriio Admin", "subtitle": "Admin portal", "signOut": "Sign out", "comingSoon": "This section is not built yet." },
+  "app": { "title": "Thriio Admin", "subtitle": "Admin portal", "mainNav": "Main", "openMenu": "Open menu", "closeMenu": "Close menu", "profileMenu": "Account menu for {{name}}", "signOut": "Sign out", "comingSoon": "This section is not built yet." },
   "nav": {
     "overview": "Overview", "sellers": "Seller verification", "buyers": "Buyers", "moderation": "Listings and AI review",
     "orders": "Orders and disputes", "catalogue": "Catalogue", "support": "Support and requests",
@@ -91,5 +91,5 @@
       "NETWORK": "The Thriio API cannot be reached."
     }
   },
-  "common": { "loading": "Loading...", "error": "Something went wrong", "confirm": "Confirm", "cancel": "Cancel", "close": "Close", "working": "Working…", "previous": "Previous", "next": "Next" }
+  "common": { "selectLanguage": "Select language", "loading": "Loading...", "error": "Something went wrong", "confirm": "Confirm", "cancel": "Cancel", "close": "Close", "working": "Working…", "previous": "Previous", "next": "Next" }
 }

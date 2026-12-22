@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_language_controller.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/app_localizations.dart';
 
 class LanguageSelector extends StatelessWidget {
   const LanguageSelector({super.key, this.compact = false});
@@ -35,9 +36,7 @@ class LanguageSelector extends StatelessWidget {
           child: PopupMenuButton<String>(
             initialValue: controller.languageCode,
 
-            tooltip: controller.isFrench
-                ? 'Choisir la langue'
-                : 'Select language',
+            tooltip: AppLocalizations.of(context).languageSelectTooltip,
 
             color: AppColors.white,
 

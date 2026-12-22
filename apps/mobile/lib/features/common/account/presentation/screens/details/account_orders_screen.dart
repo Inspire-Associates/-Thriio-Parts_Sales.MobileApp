@@ -9,6 +9,7 @@ import '../../../../../../core/theme/app_radius.dart';
 import '../../../../../../core/theme/app_typography.dart';
 import '../../../../../../l10n/app_localizations.dart';
 import '../../../../../../shared/utilities/price_formatter.dart';
+import '../../../../../../shared/widgets/rating/seller_stars.dart';
 import '../../../../../buyer/orders/domain/order.dart';
 import '../../../../../buyer/orders/presentation/providers/orders_providers.dart';
 import '../../../../auth/presentation/providers/current_user_provider.dart';
@@ -66,7 +67,7 @@ class AccountOrdersScreen extends ConsumerWidget {
         l10n.accountToReview,
         Icons.rate_review_outlined,
         l10n.accountEmptyToReview,
-        (o) => o.status == OrderStatus.delivered,
+        (o) => o.canReview,
       ),
       (
         l10n.accountReturns,
@@ -239,10 +240,49 @@ class _OrderCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 6),
+          if (order.sellerName case final seller?) ...[
+            Text(l10n.orderSoldBy(seller), style: AppTypography.supporting),
+            const SizedBox(height: 2),
+          ],
           Text(
             l10n.orderDeliverTo(order.deliveryAddress.singleLine),
             style: AppTypography.supporting,
           ),
+          if (order.review case final review?) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    l10n.reviewYours,
+                    style: AppTypography.supporting,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                for (var star = 1; star <= 5; star++)
+                  Icon(
+                    star <= review.rating
+                        ? Icons.star_rounded
+                        : Icons.star_outline_rounded,
+                    size: 18,
+                    color: starColor,
+                  ),
+              ],
+            ),
+          ] else if (order.canReview) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => _ReviewDialog(order: order),
+                ),
+                icon: const Icon(Icons.star_outline_rounded, color: starColor),
+                label: Text(l10n.reviewRateSeller),
+              ),
+            ),
+          ],
           const Divider(height: 20),
           Row(
             children: [
@@ -257,6 +297,109 @@ class _OrderCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 1 to 5 stars for the seller, and a few words if wanted. Sent once.
+class _ReviewDialog extends ConsumerStatefulWidget {
+  const _ReviewDialog({required this.order});
+
+  final Order order;
+
+  @override
+  ConsumerState<_ReviewDialog> createState() => _ReviewDialogState();
+}
+
+class _ReviewDialogState extends ConsumerState<_ReviewDialog> {
+  final _comment = TextEditingController();
+  int _rating = 0;
+  bool _sending = false;
+  bool _failed = false;
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() {
+      _sending = true;
+      _failed = false;
+    });
+    try {
+      await ref
+          .read(ordersRepositoryProvider)
+          .reviewSeller(widget.order.id, _rating, comment: _comment.text);
+      ref.invalidate(ordersProvider);
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _failed = true;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(
+        l10n.reviewTitle(widget.order.sellerName ?? ''),
+        style: AppTypography.cardHeading.copyWith(fontSize: 17),
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: StarPicker(
+                  value: _rating,
+                  onChanged: _sending
+                      ? (_) {}
+                      : (star) => setState(() => _rating = star),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _comment,
+              enabled: !_sending,
+              maxLength: 1000,
+              maxLines: 3,
+              minLines: 2,
+              decoration: InputDecoration(
+                hintText: l10n.reviewCommentHint,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            if (_failed)
+              Text(
+                l10n.reviewFailed,
+                style: AppTypography.supporting.copyWith(
+                  color: AppColors.error,
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _sending ? null : () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: _rating == 0 || _sending ? null : _send,
+          child: Text(l10n.reviewSend),
+        ),
+      ],
     );
   }
 }

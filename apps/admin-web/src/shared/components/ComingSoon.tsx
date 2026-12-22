@@ -5,7 +5,7 @@ export function ComingSoon({ titleKey }: { titleKey: string }) {
   return (
     <section>
       <h1 className="text-page">{t(titleKey)}</h1>
-      <div className="mt-5 rounded-xl border border-dashed border-border bg-surface p-12 text-center text-muted">
+      <div className="mt-5 rounded-xl border border-dashed border-border bg-surface p-8 text-center sm:p-12 text-muted">
         {t('app.comingSoon')}
       </div>
     </section>

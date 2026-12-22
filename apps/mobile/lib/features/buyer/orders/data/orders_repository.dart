@@ -16,6 +16,9 @@ abstract interface class OrdersRepository {
   });
 
   Future<List<Order>> fetchOrders();
+
+  /// 1 to 5 stars for the seller of a delivered order, once.
+  Future<Order> reviewSeller(String orderId, int rating, {String comment});
 }
 
 class HttpOrdersRepository implements OrdersRepository {
@@ -46,6 +49,19 @@ class HttpOrdersRepository implements OrdersRepository {
     return [
       for (final item in data) Order.fromJson(item as Map<String, dynamic>),
     ];
+  }
+
+  @override
+  Future<Order> reviewSeller(
+    String orderId,
+    int rating, {
+    String comment = '',
+  }) async {
+    final data = await _auth.authorized('POST', '/orders/$orderId/review', {
+      'rating': rating,
+      if (comment.trim().isNotEmpty) 'comment': comment.trim(),
+    });
+    return Order.fromJson(data);
   }
 }
 
@@ -117,4 +133,20 @@ class FakeOrdersRepository implements OrdersRepository {
 
   @override
   Future<List<Order>> fetchOrders() async => [...?_orders[_email]];
+
+  @override
+  Future<Order> reviewSeller(
+    String orderId,
+    int rating, {
+    String comment = '',
+  }) async {
+    final orders = _orders[_email] ?? [];
+    final index = orders.indexWhere((order) => order.id == orderId);
+    if (index < 0 || !orders[index].canReview) {
+      throw const AuthFailure(AuthFailureReason.notAllowed);
+    }
+    return orders[index] = orders[index].copyWith(
+      review: OrderReview(rating: rating, comment: comment.trim()),
+    );
+  }
 }

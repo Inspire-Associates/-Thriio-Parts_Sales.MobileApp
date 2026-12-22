@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../models/part_summary.dart';
 import '../../utilities/price_formatter.dart';
+import 'part_picture.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard({
@@ -36,7 +37,27 @@ class ProductCard extends StatelessWidget {
       languageCode: Localizations.localeOf(context).languageCode,
     );
 
-    final isNew = part.condition == PartCondition.brandNew;
+    final (
+      conditionLabel,
+      conditionBackground,
+      conditionColor,
+    ) = switch (part.condition) {
+      PartCondition.brandNew => (
+        l10n.partConditionNew,
+        AppColors.lavender,
+        AppColors.darkPurple,
+      ),
+      PartCondition.used => (
+        l10n.partConditionUsed,
+        AppColors.mint,
+        AppColors.darkTeal,
+      ),
+      PartCondition.refurbished => (
+        l10n.partConditionRefurbished,
+        AppColors.mint,
+        AppColors.darkTeal,
+      ),
+    };
 
     return Material(
       color: AppColors.surface,
@@ -146,18 +167,16 @@ class ProductCard extends StatelessWidget {
                       ),
 
                       decoration: BoxDecoration(
-                        color: isNew ? AppColors.lavender : AppColors.mint,
+                        color: conditionBackground,
 
                         borderRadius: BorderRadius.circular(20),
                       ),
 
                       child: Text(
-                        isNew ? l10n.partConditionNew : l10n.partConditionUsed,
+                        conditionLabel,
 
                         style: TextStyle(
-                          color: isNew
-                              ? AppColors.darkPurple
-                              : AppColors.darkTeal,
+                          color: conditionColor,
 
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -267,23 +286,10 @@ class _ProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = Icon(part.icon, size: 42, color: AppColors.secondary);
-
     return SizedBox(
       height: height,
       width: double.infinity,
-
-      child: part.imageAsset != null
-          ? Image.asset(
-              part.imageAsset!,
-              fit: BoxFit.contain,
-              semanticLabel: part.name,
-
-              errorBuilder: (context, error, stackTrace) {
-                return fallback;
-              },
-            )
-          : fallback,
+      child: PartPicture(part: part),
     );
   }
 }

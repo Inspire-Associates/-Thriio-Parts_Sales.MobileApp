@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../l10n/app_localizations.dart';
 import '../widgets/alternator_illustration.dart';
 import '../widgets/onboarding_page_layout.dart';
 
@@ -15,14 +16,14 @@ class FindPartsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return OnboardingPageLayout(
       currentIndex: 1,
 
-      title: 'Find the Right Parts',
+      title: l10n.onboardingFindTitle,
 
-      description:
-          'Search from a wide range of quality parts '
-          'from verified sellers and garages.',
+      description: l10n.onboardingFindDescription,
 
       illustration: const AlternatorIllustration(),
 

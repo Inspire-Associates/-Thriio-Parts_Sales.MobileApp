@@ -3,9 +3,8 @@ class AppConstants {
 
   static const String appName = 'Thriio';
 
-  static const String tagline = 'Right Parts. Smarter Connections.';
-
-  static const String loadingText = 'Loading...';
+  // The tagline and loading text are translated: see appTagline and
+  // appLoading in lib/l10n.
 
   static const Duration splashDuration = Duration(seconds: 3);
 

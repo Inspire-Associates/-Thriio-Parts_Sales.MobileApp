@@ -11,7 +11,7 @@ import '../../../../../shared/models/part_summary.dart';
 import '../../../../../shared/utilities/price_formatter.dart';
 import '../../../../common/account/presentation/screens/details/account_empty_screen.dart';
 import '../../../../common/auth/presentation/providers/current_user_provider.dart';
-import '../../../../marketplace/home/data/home_sample_data.dart';
+import '../../../../marketplace/parts/application/known_parts_controller.dart';
 import '../../../cart/application/cart_controller.dart';
 import '../../../cart/presentation/part_actions.dart';
 import '../../../cart/presentation/screens/cart_screen.dart';
@@ -25,10 +25,8 @@ class SavedPartsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    final parts = [
-      for (final id in ref.watch(savedPartsProvider))
-        ?HomeSampleData.featuredParts.where((p) => p.id == id).firstOrNull,
-    ];
+    final known = ref.watch(knownPartsProvider);
+    final parts = [for (final id in ref.watch(savedPartsProvider)) ?known[id]];
     final cart = ref.watch(cartProvider);
     final canBuy = ref.watch(cartAvailableProvider);
     final isGuest = ref.watch(currentUserProvider.select((u) => u == null));

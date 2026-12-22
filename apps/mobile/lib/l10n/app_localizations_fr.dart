@@ -161,6 +161,72 @@ class AppLocalizationsFr extends AppLocalizations {
   String get partConditionUsed => 'Occasion';
 
   @override
+  String get partConditionRefurbished => 'Reconditionné';
+
+  @override
+  String get partDetailsTitle => 'Détails de la pièce';
+
+  @override
+  String get partFits => 'Compatible avec';
+
+  @override
+  String partYearsFrom(String year) {
+    return 'Depuis $year';
+  }
+
+  @override
+  String partYearsRange(String from, String to) {
+    return 'De $from à $to';
+  }
+
+  @override
+  String get partFitmentNote =>
+      'La compatibilité est indiquée par le vendeur. Vérifiez la référence OEM de votre ancienne pièce avant de commander.';
+
+  @override
+  String get partOemNumber => 'Référence OEM';
+
+  @override
+  String get partCopyOem => 'Copier la référence OEM';
+
+  @override
+  String get partOemCopied => 'Référence OEM copiée';
+
+  @override
+  String get partDescription => 'Description';
+
+  @override
+  String get partCategory => 'Catégorie';
+
+  @override
+  String get partSeller => 'Vendeur';
+
+  @override
+  String get partSellerVerifiedBody => 'Entreprise vérifiée par Thriio';
+
+  @override
+  String get partInCart => 'Dans le panier';
+
+  @override
+  String get partNotFoundTitle => 'Cette pièce n’est plus disponible';
+
+  @override
+  String get partNotFoundBody =>
+      'Elle a peut-être été vendue. Cherchez-en une autre.';
+
+  @override
+  String get partLoadError =>
+      'Impossible de charger cette pièce. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String partPhoto(int index, int total) {
+    return 'Photo $index sur $total';
+  }
+
+  @override
+  String get searchSuggestionFill => 'Mettre dans la barre de recherche';
+
+  @override
   String get partAddToCart => 'Ajouter au panier';
 
   @override
@@ -1261,6 +1327,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cartRemove => 'Retirer du panier';
 
   @override
+  String get cartRemoveConfirm => 'Voulez-vous vraiment retirer cet article ?';
+
+  @override
+  String get cartRemoveAction => 'Retirer';
+
+  @override
   String cartQuantity(int count) {
     return 'Quantité $count';
   }
@@ -1788,4 +1860,546 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get passwordPromptShort =>
       'Ajoutez un mot de passe pour vous connecter plus vite';
+
+  @override
+  String get appTagline =>
+      'Les bonnes pièces. Des connexions plus intelligentes.';
+
+  @override
+  String get welcomeTaglineLine1 => 'Les bonnes pièces.';
+
+  @override
+  String get welcomeTaglineLine2 => 'Des connexions plus intelligentes.';
+
+  @override
+  String get welcomeDescription =>
+      'Trouvez des pièces automobiles de qualité, vendez en toute confiance et échangez avec des experts de confiance.';
+
+  @override
+  String get welcomeCreateAccount => 'Créer un compte';
+
+  @override
+  String get welcomeHeroImageLabel => 'Pièces automobiles et un véhicule bleu';
+
+  @override
+  String get onboardingIdentifyTitle => 'Identifiez les pièces grâce à l’IA';
+
+  @override
+  String get onboardingIdentifyDescription =>
+      'Prenez une photo : notre IA identifie la pièce, vérifie la compatibilité et estime son prix.';
+
+  @override
+  String get onboardingIdentifyImageLabel =>
+      'L’IA analyse et identifie un alternateur';
+
+  @override
+  String get onboardingFindTitle => 'Trouvez les bonnes pièces';
+
+  @override
+  String get onboardingFindDescription =>
+      'Parcourez un large choix de pièces de qualité proposées par des vendeurs et des garages vérifiés.';
+
+  @override
+  String get onboardingSellTitle => 'Vendez en toute confiance';
+
+  @override
+  String get onboardingSellDescription =>
+      'Publiez vos pièces détachées, gérez votre stock et touchez plus d’acheteurs facilement.';
+
+  @override
+  String get onboardingSellImageLabel =>
+      'Un vendeur de pièces devant un garage';
+
+  @override
+  String get onboardingSkip => 'Passer';
+
+  @override
+  String get onboardingNext => 'Suivant';
+
+  @override
+  String get onboardingGetStarted => 'Commencer';
+
+  @override
+  String onboardingPageLabel(int current, int total) {
+    return 'Page $current sur $total';
+  }
+
+  @override
+  String get onboardingVerifiedSeller => 'Vendeur vérifié';
+
+  @override
+  String get onboardingSampleProduct => 'Alternateur complet';
+
+  @override
+  String get onboardingAddToCart => 'Ajouter au panier';
+
+  @override
+  String get placeholderRequestsTitle => 'Mes demandes de pièces';
+
+  @override
+  String get placeholderRegisterTitle => 'Créer un compte';
+
+  @override
+  String get placeholderBody =>
+      'Cet écran sera développé lors d’une prochaine étape.';
+
+  @override
+  String get backToHome => 'Retour à l’accueil';
+
+  @override
+  String get routeNotFound => 'Page introuvable';
+
+  @override
+  String get routeGoHome => 'Aller à l’accueil';
+
+  @override
+  String get languageSelectTooltip => 'Choisir la langue';
+
+  @override
+  String get appLoading => 'Chargement…';
+
+  @override
+  String vehicleEditing(String name) {
+    return 'Modification : $name';
+  }
+
+  @override
+  String get vehicleCancelEdit => 'Annuler la modification';
+
+  @override
+  String get vehicleSaveChanges => 'Enregistrer les modifications';
+
+  @override
+  String get vehicleUpdated => 'Véhicule mis à jour';
+
+  @override
+  String get vehicleEdit => 'Modifier le véhicule';
+
+  @override
+  String get vehicleTapToEdit => 'Touchez pour modifier ce véhicule';
+
+  @override
+  String get myVehiclesTitle => 'Mes véhicules';
+
+  @override
+  String get myVehiclesSubtitle =>
+      'Vos véhicules enregistrés pour une recherche de pièces rapide et précise';
+
+  @override
+  String get myVehiclesAdd => 'Ajouter un véhicule';
+
+  @override
+  String get myVehiclesDefault => 'Par défaut';
+
+  @override
+  String get myVehiclesSearch => 'Pièces compatibles';
+
+  @override
+  String get myVehiclesSetDefault => 'Définir par défaut';
+
+  @override
+  String get myVehiclesOptions => 'Options du véhicule';
+
+  @override
+  String get myVehiclesRemoveConfirm => 'Supprimer ce véhicule enregistré ?';
+
+  @override
+  String get myVehiclesEmpty =>
+      'Aucun véhicule enregistré. Ajoutez un véhicule pour commencer.';
+
+  @override
+  String get myVehiclesWhyTitle => 'Pourquoi ajouter votre véhicule ?';
+
+  @override
+  String get myVehiclesWhyBody =>
+      'Des pièces compatibles et précises, des recherches plus rapides et de meilleures recommandations.';
+
+  @override
+  String get searchTitle => 'Rechercher des pièces';
+
+  @override
+  String get searchSubtitle =>
+      'Tapez une pièce, votre véhicule ou une référence OEM : une seule recherche comprend tout';
+
+  @override
+  String get searchOemHelp =>
+      'La référence OEM identifie la pièce exacte. Elle figure sur la pièce d’origine, ou un concessionnaire la retrouve grâce à votre VIN (case E de la carte grise).';
+
+  @override
+  String get searchClearText => 'Effacer la recherche';
+
+  @override
+  String get searchHint => 'Pièce, véhicule ou référence OEM';
+
+  @override
+  String get searchRecentOem => 'Référence OEM';
+
+  @override
+  String get searchRecentWords => 'Recherche';
+
+  @override
+  String searchResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pièces',
+      one: '1 pièce',
+      zero: 'Aucune pièce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchUnderstoodVehicle(String vehicle) {
+    return 'Pour $vehicle';
+  }
+
+  @override
+  String searchUnderstoodYear(String year) {
+    return 'Année $year';
+  }
+
+  @override
+  String get searchRelaxed =>
+      'Aucune pièce ne correspond à tous les mots. Voici celles qui correspondent à certains.';
+
+  @override
+  String get searchNoResultsTitle => 'Aucune pièce trouvée';
+
+  @override
+  String get searchNoResultsBody =>
+      'Vérifiez l’orthographe, utilisez moins de mots ou cherchez avec la référence OEM.';
+
+  @override
+  String searchNoResultsVehicle(String vehicle) {
+    return 'Aucune pièce n’est encore en vente pour $vehicle. Essayez sans le véhicule.';
+  }
+
+  @override
+  String get searchErrorTitle => 'La recherche est indisponible';
+
+  @override
+  String get searchErrorBody => 'Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get searchRetry => 'Réessayer';
+
+  @override
+  String get searchEditQuery => 'Modifier la recherche';
+
+  @override
+  String get searchResultsTitle => 'Résultats';
+
+  @override
+  String get searchExamplesTitle => 'Exemples de recherche';
+
+  @override
+  String get searchExamplesHint => 'Essayez ces recherches';
+
+  @override
+  String get searchExampleAlternator => 'alternateur pour Toyota Corolla';
+
+  @override
+  String get searchExampleOil => 'huile moteur 5W-30';
+
+  @override
+  String searchExampleOem(String number) {
+    return 'Réf. OEM $number';
+  }
+
+  @override
+  String get searchExampleBumper => 'pare-chocs avant Corolla 2018';
+
+  @override
+  String get searchExampleAirFilter => 'filtre à air pour Honda Vezel';
+
+  @override
+  String get searchNaturalTitle => 'Demandez avec vos mots';
+
+  @override
+  String get searchNaturalExample =>
+      'Je cherche un alternateur pour ma Toyota Corolla de 2018';
+
+  @override
+  String get searchRecentTitle => 'Recherches récentes';
+
+  @override
+  String get searchClearAll => 'Tout effacer';
+
+  @override
+  String get searchRecentEmpty =>
+      'Aucune recherche récente. Vos recherches apparaîtront ici.';
+
+  @override
+  String get searchRemoveRecent => 'Supprimer cette recherche';
+
+  @override
+  String searchRecentParts(String kind) {
+    return 'Pièces • $kind';
+  }
+
+  @override
+  String get searchKindAlternator => 'Alternateur';
+
+  @override
+  String get searchKindOilFilter => 'Filtre à huile';
+
+  @override
+  String get searchKindLighting => 'Éclairage';
+
+  @override
+  String get searchKindIgnition => 'Allumage';
+
+  @override
+  String get resultsTitle => 'Résultats de recherche';
+
+  @override
+  String resultsMatching(int count, String query) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pièces trouvées pour « $query »',
+      one: '1 pièce trouvée pour « $query »',
+      zero: 'Aucune pièce pour « $query »',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count résultats',
+      one: '1 résultat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultsVehicleMatched => 'Véhicule correspondant';
+
+  @override
+  String get resultsVehicleAllParts => 'Toutes les pièces';
+
+  @override
+  String get resultsChangeVehicle => 'Modifier';
+
+  @override
+  String get resultsNoVehicleTitle => 'Pour quel véhicule ?';
+
+  @override
+  String get resultsNoVehicleBody =>
+      'Ajoutez-le pour voir les pièces compatibles.';
+
+  @override
+  String get resultsAddVehicle => 'Ajouter';
+
+  @override
+  String get resultsFilter => 'Filtrer';
+
+  @override
+  String resultsFilterActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Filtrer, $count actifs',
+      one: 'Filtrer, 1 actif',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultsSortBy => 'Trier par';
+
+  @override
+  String get resultsSortNewest => 'Plus récents';
+
+  @override
+  String get resultsSortPriceLow => 'Prix croissant';
+
+  @override
+  String get resultsSortPriceHigh => 'Prix décroissant';
+
+  @override
+  String get resultsFits => 'Compatible';
+
+  @override
+  String get resultsCheckFit => 'À vérifier';
+
+  @override
+  String resultsOem(String number) {
+    return 'Réf. OEM $number';
+  }
+
+  @override
+  String get resultsVerifiedSeller => 'Vendeur vérifié';
+
+  @override
+  String get resultsPrevious => 'Précédent';
+
+  @override
+  String get resultsNext => 'Suivant';
+
+  @override
+  String resultsPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get resultsNoneFiltered => 'Aucune pièce ne correspond à ces filtres.';
+
+  @override
+  String get resultsClearFilters => 'Effacer les filtres';
+
+  @override
+  String get resultsShowAllParts => 'Voir toutes les pièces';
+
+  @override
+  String get filterTitle => 'Filtrer les résultats';
+
+  @override
+  String get filterSubtitle =>
+      'Affinez les résultats pour trouver la bonne pièce';
+
+  @override
+  String get filterPrice => 'Fourchette de prix';
+
+  @override
+  String get filterMinimum => 'Minimum';
+
+  @override
+  String get filterMaximum => 'Maximum';
+
+  @override
+  String get filterCondition => 'État';
+
+  @override
+  String get filterCompatibility => 'Compatibilité';
+
+  @override
+  String get filterSelected => 'Sélectionné';
+
+  @override
+  String filterOnlyFitting(int count) {
+    return 'Uniquement les pièces compatibles ($count)';
+  }
+
+  @override
+  String filterAllParts(int count) {
+    return 'Afficher toutes les pièces ($count)';
+  }
+
+  @override
+  String get filterNoVehicle =>
+      'Ajoutez un véhicule pour ne voir que les pièces compatibles.';
+
+  @override
+  String get filterOther => 'Autres filtres';
+
+  @override
+  String get filterPartType => 'Type de pièce';
+
+  @override
+  String get filterAllTypes => 'Tous les types';
+
+  @override
+  String get filterClearAll => 'Tout effacer';
+
+  @override
+  String filterApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Appliquer ($count)',
+      zero: 'Aucun résultat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultsInStock => 'En stock';
+
+  @override
+  String resultsDeliveryRange(int min, int max) {
+    return '$min à $max jours';
+  }
+
+  @override
+  String resultsDeliveryDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterBrand => 'Marque';
+
+  @override
+  String get filterAllBrands => 'Toutes les marques';
+
+  @override
+  String get partBrand => 'Marque';
+
+  @override
+  String get partDelivery => 'Livraison';
+
+  @override
+  String get partDeliveryNote =>
+      'Jours ouvrés après la commande, selon le vendeur.';
+
+  @override
+  String get resultsSortRelevance => 'Pertinence';
+
+  @override
+  String sellerRatingLabel(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avis',
+      one: '1 avis',
+    );
+    return 'Noté $rating sur 5, $_temp0';
+  }
+
+  @override
+  String reviewStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étoiles',
+      one: '1 étoile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewRateSeller => 'Noter le vendeur';
+
+  @override
+  String reviewTitle(String seller) {
+    return 'Comment s\'est passée votre commande chez $seller ?';
+  }
+
+  @override
+  String get reviewCommentHint =>
+      'Quelques mots pour les autres acheteurs (facultatif)';
+
+  @override
+  String get reviewSend => 'Envoyer';
+
+  @override
+  String get reviewFailed => 'Votre note n\'a pas été envoyée. Réessayez.';
+
+  @override
+  String get reviewYours => 'Votre note';
+
+  @override
+  String orderSoldBy(String seller) {
+    return 'Vendu par $seller';
+  }
 }

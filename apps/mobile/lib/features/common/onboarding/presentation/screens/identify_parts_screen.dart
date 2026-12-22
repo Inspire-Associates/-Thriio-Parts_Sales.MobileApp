@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/constants/app_assets.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 import '../widgets/onboarding_page_layout.dart';
 
@@ -17,20 +18,20 @@ class IdentifyPartsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return OnboardingPageLayout(
       currentIndex: 0,
 
-      title: 'Identify Parts with AI',
+      title: l10n.onboardingIdentifyTitle,
 
-      description:
-          'Take a photo, let our AI identify the part, '
-          'check compatibility and get a price estimate.',
+      description: l10n.onboardingIdentifyDescription,
 
       illustration: Image.asset(
         AppAssets.onboardingIdentifyParts,
         fit: BoxFit.contain,
         filterQuality: FilterQuality.high,
-        semanticLabel: 'AI scanning and identifying a vehicle alternator',
+        semanticLabel: l10n.onboardingIdentifyImageLabel,
 
         errorBuilder: (context, error, stackTrace) {
           return const Center(

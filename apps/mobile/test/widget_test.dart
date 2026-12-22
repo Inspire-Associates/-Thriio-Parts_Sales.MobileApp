@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:thriio/app/app.dart';
 import 'package:thriio/core/constants/app_constants.dart';
+import 'package:thriio/l10n/app_localizations_fr.dart';
 import 'package:thriio/features/common/splash/presentation/screens/splash_screen.dart';
 import 'package:thriio/features/common/onboarding/presentation/screens/onboarding_screen.dart';
 
@@ -17,9 +18,12 @@ void main() {
 
     expect(find.byType(SplashScreen), findsOneWidget);
 
-    expect(find.text(AppConstants.tagline), findsOneWidget);
+    // French is the default language.
+    final fr = AppLocalizationsFr();
 
-    expect(find.text(AppConstants.loadingText), findsOneWidget);
+    expect(find.text(fr.appTagline), findsOneWidget);
+
+    expect(find.text(fr.appLoading), findsOneWidget);
 
     // Dispose the splash screen and cancel its timer.
     await tester.pumpWidget(const SizedBox.shrink());

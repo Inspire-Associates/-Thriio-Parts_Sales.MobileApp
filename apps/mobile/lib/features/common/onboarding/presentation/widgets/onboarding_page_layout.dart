@@ -6,6 +6,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../shared/widgets/branding/app_logo.dart';
 import '../../../../../shared/widgets/buttons/app_primary_button.dart';
 
+import '../../../../../l10n/app_localizations.dart';
 import 'onboarding_indicator.dart';
 
 class OnboardingPageLayout extends StatelessWidget {
@@ -76,9 +77,10 @@ class OnboardingPageLayout extends StatelessWidget {
                                           foregroundColor:
                                               AppColors.textSecondary,
                                         ),
-                                        child: const Text(
-                                          'Skip',
-                                          style: TextStyle(
+                                        child: Text(
+                                          AppLocalizations.of(context)
+                                              .onboardingSkip,
+                                          style: const TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -149,7 +151,8 @@ class OnboardingPageLayout extends StatelessWidget {
                             // Bottom navigation
                             if (isLastPage)
                               AppPrimaryButton(
-                                text: 'Get Started',
+                                text: AppLocalizations.of(context)
+                                    .onboardingGetStarted,
                                 icon: Icons.arrow_forward_rounded,
                                 width: double.infinity,
                                 onPressed: onNext,
@@ -166,16 +169,18 @@ class OnboardingPageLayout extends StatelessWidget {
                                       padding: EdgeInsets.zero,
                                       minimumSize: const Size(48, 48),
                                     ),
-                                    child: const Text(
-                                      'Skip',
-                                      style: TextStyle(
+                                    child: Text(
+                                      AppLocalizations.of(context)
+                                          .onboardingSkip,
+                                      style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
                                   AppPrimaryButton(
-                                    text: 'Next',
+                                    text: AppLocalizations.of(context)
+                                        .onboardingNext,
                                     icon: Icons.arrow_forward_rounded,
                                     width: 132,
                                     onPressed: onNext,

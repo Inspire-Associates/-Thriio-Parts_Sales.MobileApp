@@ -10,19 +10,22 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/models/part_summary.dart';
 import '../../../../../shared/utilities/price_formatter.dart';
 import '../../../../../shared/widgets/buttons/app_primary_button.dart';
+import '../../../../../shared/widgets/cards/part_picture.dart';
 import '../../../../common/auth/presentation/providers/current_user_provider.dart';
-import '../../../../marketplace/home/data/home_sample_data.dart';
+import '../../../../marketplace/parts/application/known_parts_controller.dart';
 import '../../application/cart_controller.dart';
 
 /// A cart line with its part, for screens that show the cart.
 typedef CartLine = ({PartSummary part, int quantity});
 
-/// The cart's parts that still exist, in the order they were added.
-List<CartLine> cartLines(Map<String, int> cart) => [
+/// The cart's parts the phone knows, in the order they were added. Prices
+/// and availability are checked again when the order is placed.
+List<CartLine> cartLines(
+  Map<String, int> cart,
+  Map<String, PartSummary> known,
+) => [
   for (final entry in cart.entries)
-    if (HomeSampleData.featuredParts.where((p) => p.id == entry.key).firstOrNull
-        case final part?)
-      (part: part, quantity: entry.value),
+    if (known[entry.key] case final part?) (part: part, quantity: entry.value),
 ];
 
 int cartTotalCents(List<CartLine> lines) => lines.fold(
@@ -37,7 +40,10 @@ class CartScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    final lines = cartLines(ref.watch(cartProvider));
+    final lines = cartLines(
+      ref.watch(cartProvider),
+      ref.watch(knownPartsProvider),
+    );
     final isSeller = ref.watch(
       currentUserProvider.select((user) => user?.role == 'SELLER'),
     );
@@ -68,9 +74,8 @@ class CartScreen extends ConsumerWidget {
                           onQuantity: (quantity) => ref
                               .read(cartProvider.notifier)
                               .setQuantity(line.part.id, quantity),
-                          onRemove: () => ref
-                              .read(cartProvider.notifier)
-                              .remove(line.part.id),
+                          onRemove: () =>
+                              _confirmRemove(context, ref, line.part),
                         ),
                       const SizedBox(height: 8),
                       _TotalRow(
@@ -109,6 +114,49 @@ class CartScreen extends ConsumerWidget {
               ),
       ),
     );
+  }
+}
+
+/// Asks before taking [part] out of the cart.
+Future<void> _confirmRemove(
+  BuildContext context,
+  WidgetRef ref,
+  PartSummary part,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      icon: const Icon(
+        Icons.delete_outline_rounded,
+        color: AppColors.error,
+        size: 32,
+      ),
+      title: Text(
+        l10n.cartRemoveConfirm,
+        textAlign: TextAlign.center,
+        style: AppTypography.cardHeading.copyWith(fontSize: 16, height: 1.3),
+      ),
+      content: Text(
+        part.name,
+        textAlign: TextAlign.center,
+        style: AppTypography.supporting.copyWith(fontSize: 13.5),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialog, true),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+          child: Text(l10n.cartRemoveAction),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true) {
+    ref.read(cartProvider.notifier).remove(part.id);
   }
 }
 
@@ -272,9 +320,6 @@ class PartThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = Icon(part.icon, color: AppColors.secondary, size: size * 0.45);
-    final image = part.imageAsset;
-
     return Container(
       width: size,
       height: size,
@@ -283,14 +328,7 @@ class PartThumbnail extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       clipBehavior: Clip.antiAlias,
-      child: image == null
-          ? icon
-          : Image.asset(
-              image,
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-              errorBuilder: (_, _, _) => icon,
-            ),
+      child: PartPicture(part: part, fit: BoxFit.cover, iconSize: size * 0.45),
     );
   }
 }
