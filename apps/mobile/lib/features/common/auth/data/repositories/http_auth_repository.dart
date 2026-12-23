@@ -225,7 +225,8 @@ class HttpAuthRepository implements AuthRepository {
         return response.data;
       } on DioException catch (error) {
         if (error.response?.statusCode != 401) {
-          throw AuthFailure(_reasonFor(apiErrorCode(error)));
+          final code = apiErrorCode(error);
+          throw AuthFailure(_reasonFor(code), code: code);
         }
         if (attempt == 0) await _refreshSession();
       }

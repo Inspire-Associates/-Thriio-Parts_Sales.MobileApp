@@ -98,11 +98,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
-    if (context.canPop()) {
-      context.pop(true);
-    } else {
-      context.go(AppRoutes.buyerHome);
-    }
+    _leaveSignedIn();
 
     messenger
       ..hideCurrentSnackBar()
@@ -182,12 +178,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       extra: _email,
     );
     // The reset signed the user in: leave the login screen too.
-    if (signedIn == true && mounted) {
-      if (context.canPop()) {
-        context.pop(true);
-      } else {
-        context.go(AppRoutes.buyerHome);
-      }
+    if (signedIn == true && mounted) _leaveSignedIn();
+  }
+
+  /// Sellers start on their dashboard, wherever the login was opened from.
+  /// Everyone else goes back to where they were, or to the marketplace.
+  void _leaveSignedIn() {
+    final role = ref.read(authRepositoryProvider).currentUser.value?.role;
+    if (role == 'SELLER') {
+      context.go(AppRoutes.sellerDashboard);
+    } else if (context.canPop()) {
+      context.pop(true);
+    } else {
+      context.go(AppRoutes.buyerHome);
     }
   }
 

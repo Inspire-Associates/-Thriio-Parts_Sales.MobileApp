@@ -2,6 +2,7 @@ import '../../../../../shared/widgets/text/fitting_font_size.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/app_routes.dart';
@@ -9,6 +10,7 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/widgets/branding/app_logo.dart';
 import '../../../../../shared/widgets/forms/field_pair.dart';
+import '../../../../common/auth/presentation/providers/current_user_provider.dart';
 import '../../domain/seller_application.dart';
 
 /// Colours of the seller registration mockups.
@@ -49,6 +51,8 @@ class SellerAssets {
   static const String statusHeader = 'assets/images/seller/status_header.png';
   static const String underReview = 'assets/images/seller/under_review.png';
   static const String storeTile = 'assets/images/seller/store_tile.png';
+  static const String dashboardHero = 'assets/images/seller/dashboard_hero.png';
+  static const String addPartHero = 'assets/images/seller/add_part_hero.png';
 }
 
 String businessTypeLabel(AppLocalizations l10n, SellerBusinessType type) {
@@ -70,20 +74,24 @@ String formatFileSize(int bytes) {
 
 /// Page frame: back button, centred Thriio logo, notifications, then the
 /// scrolling content.
-class SellerScaffold extends StatelessWidget {
+class SellerScaffold extends ConsumerWidget {
   const SellerScaffold({
     super.key,
     required this.children,
     this.onBack,
     this.scrollController,
+    this.bottomBar,
   });
 
   final List<Widget> children;
   final VoidCallback? onBack;
   final ScrollController? scrollController;
 
+  /// Stays under the scrolling content, e.g. the main button of a form.
+  final Widget? bottomBar;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
 
     void back() {
@@ -91,7 +99,7 @@ class SellerScaffold extends StatelessWidget {
       if (context.canPop()) {
         context.pop();
       } else {
-        context.go(AppRoutes.buyerHome);
+        context.go(AppRoutes.homeFor(ref.read(currentUserProvider)?.role));
       }
     }
 
@@ -140,6 +148,11 @@ class SellerScaffold extends StatelessWidget {
                       children: children,
                     ),
                   ),
+                  if (bottomBar != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
+                      child: bottomBar,
+                    ),
                 ],
               ),
             ),

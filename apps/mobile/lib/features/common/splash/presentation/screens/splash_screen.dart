@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/app_routes.dart';
@@ -11,21 +12,22 @@ import '../../../../../core/storage/onboarding_preferences.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/providers/current_user_provider.dart';
 
 import '../../../../../shared/widgets/branding/app_logo.dart';
 import '../../../../../shared/widgets/backgrounds/brand_wave_background.dart';
 import '../../../../../shared/widgets/feedback/animated_loading_dots.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key, this.duration = AppConstants.splashDuration});
 
   final Duration duration;
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   Timer? _navigationTimer;
 
   @override
@@ -36,15 +38,20 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _initializeApplication() {
+    // Starts restoring the saved session while the splash shows.
+    ref.read(currentUserProvider);
+
     _navigationTimer = Timer(widget.duration, () {
       if (!mounted) return;
 
       // First launch: show onboarding.
-      // Returning user: open the marketplace directly.
+      // Returning user: their home, the seller dashboard for sellers.
       final bool hasSeenOnboarding = OnboardingPreferences.instance.isCompleted;
 
       context.go(
-        hasSeenOnboarding ? AppRoutes.buyerHome : AppRoutes.onboarding,
+        hasSeenOnboarding
+            ? AppRoutes.homeFor(ref.read(currentUserProvider)?.role)
+            : AppRoutes.onboarding,
       );
     });
   }

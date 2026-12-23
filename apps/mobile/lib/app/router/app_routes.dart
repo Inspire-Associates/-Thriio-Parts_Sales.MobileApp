@@ -57,5 +57,27 @@ class AppRoutes {
 
   static const String sellerStatus = '/seller/status';
 
+  // Seller tabs, with the seller bottom navigation bar.
   static const String sellerDashboard = '/seller/dashboard';
+
+  static const String sellerListings = '/seller/listings';
+
+  static const String sellerOrders = '/seller/orders';
+
+  static const String sellerAccount = '/seller/account';
+
+  // Opened on top of the seller tabs.
+  static const String sellerNewListing = '/seller/listings/new';
+
+  /// One of the seller's listings: edit a draft, or see where it stands.
+  static const String sellerListingPattern = '/seller/listings/:id';
+  static String sellerListing(String id) =>
+      '/seller/listings/${Uri.encodeComponent(id)}';
+
+  static const String sellerPayouts = '/seller/payouts';
+
+  /// Where an account starts: sellers on their dashboard, everyone else
+  /// (guests, customers, workshops) on the marketplace.
+  static String homeFor(String? role) =>
+      role == 'SELLER' ? sellerDashboard : buyerHome;
 }

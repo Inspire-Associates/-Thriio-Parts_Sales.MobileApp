@@ -217,9 +217,12 @@ enum AuthFailureReason {
 }
 
 class AuthFailure implements Exception {
-  const AuthFailure(this.reason);
+  const AuthFailure(this.reason, {this.code});
 
   final AuthFailureReason reason;
+
+  /// The API's error code ("LISTING_INCOMPLETE"), when the API answered.
+  final String? code;
 
   @override
   String toString() => 'AuthFailure($reason)';

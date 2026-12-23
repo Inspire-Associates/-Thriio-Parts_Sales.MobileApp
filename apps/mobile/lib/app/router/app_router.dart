@@ -19,6 +19,11 @@ import '../../features/marketplace/categories/data/part_categories.dart';
 import '../../features/marketplace/categories/presentation/screens/categories_screen.dart';
 import '../../features/marketplace/home/presentation/screens/marketplace_home_screen.dart';
 import '../../features/marketplace/parts/presentation/screens/part_details_screen.dart';
+import '../../features/seller/dashboard/presentation/screens/seller_dashboard_screen.dart';
+import '../../features/seller/listings/presentation/screens/listing_editor_screen.dart';
+import '../../features/seller/listings/presentation/screens/new_listing_screen.dart';
+import '../../features/seller/listings/presentation/screens/seller_listings_screen.dart';
+import '../../features/seller/navigation/seller_navigation_shell.dart';
 import '../../features/seller/registration/presentation/screens/seller_business_details_screen.dart';
 import '../../features/seller/registration/presentation/screens/seller_status_screen.dart';
 import '../../features/seller/registration/presentation/screens/seller_verification_screen.dart';
@@ -149,6 +154,82 @@ GoRouter createAppRouter() {
             ],
           ),
         ],
+      ),
+
+      // =====================================================
+      // Seller tabs with the seller bottom navigation bar
+      // =====================================================
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return SellerNavigationShell(navigationShell: navigationShell);
+        },
+
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.sellerDashboard,
+                name: 'sellerDashboard',
+                builder: (context, state) => const SellerDashboardScreen(),
+              ),
+            ],
+          ),
+
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.sellerListings,
+                name: 'sellerListings',
+                builder: (context, state) => const SellerListingsScreen(),
+              ),
+            ],
+          ),
+
+          // Orders are the next seller screen to build.
+          StatefulShellBranch(
+            routes: [
+              _placeholderRoute(
+                path: AppRoutes.sellerOrders,
+                name: 'sellerOrders',
+                title: (l10n) => l10n.sellerOrdersTitle,
+                icon: Icons.shopping_cart_rounded,
+                showHomeButton: false,
+              ),
+            ],
+          ),
+
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.sellerAccount,
+                name: 'sellerAccount',
+                builder: (context, state) => const AccountScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+
+      // On top of the seller tabs. "new" comes before ":id".
+      GoRoute(
+        path: AppRoutes.sellerNewListing,
+        name: 'sellerNewListing',
+        builder: (context, state) => const NewListingScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.sellerListingPattern,
+        name: 'sellerListing',
+        builder: (context, state) =>
+            ListingEditorScreen(id: state.pathParameters['id']!),
+      ),
+
+      _placeholderRoute(
+        path: AppRoutes.sellerPayouts,
+        name: 'sellerPayouts',
+        title: (l10n) => l10n.sellerPayoutsTitle,
+        icon: Icons.payments_rounded,
+        showHomeButton: false,
       ),
 
       // =====================================================

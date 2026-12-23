@@ -41,8 +41,8 @@ class AddressSuggestion {
 
 /// Address search-as-you-type, like a map app.
 abstract interface class AddressSearchRepository {
-  /// Up to 5 addresses in [country] matching [query], from the first
-  /// character. Blank input gives none.
+  /// Up to 5 addresses in [country] matching [query], once it has 3
+  /// characters. Shorter input gives none.
   Future<List<AddressSuggestion>> search(
     String query,
     SupportedCountry country,

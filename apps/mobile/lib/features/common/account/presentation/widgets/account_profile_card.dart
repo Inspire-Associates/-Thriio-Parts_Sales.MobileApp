@@ -141,7 +141,7 @@ class AccountProfileCard extends StatelessWidget {
                           context,
                           isWorkshop
                               ? const ManageProfileScreen()
-                              : const EditProfileScreen(),
+                              : const EditProfileScreen(showPhoto: true),
                         ),
                         icon: Icon(
                           isWorkshop

@@ -37,6 +37,9 @@ class AddressAutocomplete extends ConsumerStatefulWidget {
   /// Wait after the last key before searching.
   static const Duration debounce = Duration(milliseconds: 300);
 
+  /// The street must have this many characters before any search.
+  static const int minLength = 3;
+
   @override
   ConsumerState<AddressAutocomplete> createState() =>
       _AddressAutocompleteState();
@@ -54,14 +57,16 @@ class _AddressAutocompleteState extends ConsumerState<AddressAutocomplete> {
 
   Future<Iterable<AddressSuggestion>> _options(TextEditingValue value) async {
     final street = value.text.trim();
-    // From the first character: letter, digit or symbol.
-    if (!widget.enabled || street.isEmpty) return const [];
+    // Only the last search counts, so a shorter street drops older answers.
+    final search = ++_search;
+    // Suggestions start at 3 characters: fewer means no call at all.
+    if (!widget.enabled || street.length < AddressAutocomplete.minLength) {
+      return const [];
+    }
 
     final number = widget.streetNumber?.text.trim() ?? '';
     final query = number.isEmpty ? street : '$number $street';
 
-    // Only the last search counts.
-    final search = ++_search;
     await Future<void>.delayed(AddressAutocomplete.debounce);
     if (!mounted || search != _search) return const [];
 

@@ -57,31 +57,31 @@ class BuyerBottomNavigation extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
 
     final items = [
-      _NavItem(
+      ShellNavItem(
         label: l10n.navHome,
         icon: Icons.home_outlined,
         activeIcon: Icons.home_rounded,
       ),
 
-      _NavItem(
+      ShellNavItem(
         label: l10n.navSearch,
         icon: Icons.search_rounded,
         activeIcon: Icons.search_rounded,
       ),
 
-      _NavItem(
+      ShellNavItem(
         label: l10n.navRequests,
         icon: Icons.send_outlined,
         activeIcon: Icons.send_rounded,
       ),
 
-      _NavItem(
+      ShellNavItem(
         label: l10n.navOrders,
         icon: Icons.inventory_2_outlined,
         activeIcon: Icons.inventory_2_rounded,
       ),
 
-      _NavItem(
+      ShellNavItem(
         label: l10n.navAccount,
         icon: Icons.person_outline_rounded,
         activeIcon: Icons.person_rounded,
@@ -109,7 +109,7 @@ class BuyerBottomNavigation extends ConsumerWidget {
               children: [
                 for (int index = 0; index < items.length; index++)
                   Expanded(
-                    child: _NavButton(
+                    child: ShellNavButton(
                       item: items[index],
 
                       selected: index == currentIndex,
@@ -141,8 +141,9 @@ class BuyerBottomNavigation extends ConsumerWidget {
   }
 }
 
-class _NavItem {
-  const _NavItem({
+/// A tab of a bottom bar (buyer or seller).
+class ShellNavItem {
+  const ShellNavItem({
     required this.label,
     required this.icon,
     required this.activeIcon,
@@ -157,14 +158,16 @@ class _NavItem {
   final IconData activeIcon;
 }
 
-class _NavButton extends StatelessWidget {
-  const _NavButton({
+/// One tab of a bottom bar: icon (or avatar) and label.
+class ShellNavButton extends StatelessWidget {
+  const ShellNavButton({
+    super.key,
     required this.item,
     required this.selected,
     required this.onTap,
   });
 
-  final _NavItem item;
+  final ShellNavItem item;
   final bool selected;
   final VoidCallback onTap;
 

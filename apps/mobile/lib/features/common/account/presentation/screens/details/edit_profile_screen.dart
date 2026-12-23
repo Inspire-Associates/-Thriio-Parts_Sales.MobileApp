@@ -9,21 +9,46 @@ import '../../../../../../shared/widgets/buttons/app_primary_button.dart';
 import '../../../../auth/domain/entities/account_details.dart';
 import '../../../../auth/domain/repositories/auth_repository.dart';
 import '../../../../auth/presentation/providers/auth_repository_provider.dart';
+import '../../../../auth/presentation/providers/current_user_provider.dart';
 import '../../../../auth/presentation/widgets/auth_ui.dart';
+import '../../widgets/editable_photo.dart';
 import 'account_detail_scaffold.dart';
 
 class EditProfileScreen extends StatelessWidget {
-  const EditProfileScreen({super.key, this.title});
+  const EditProfileScreen({super.key, this.title, this.showPhoto = false});
 
   /// Defaults to "Edit profile". Workshops open this as
   /// "Representative details".
   final String? title;
 
+  /// The profile photo above the form: sellers and personal accounts.
+  /// Workshops change their logo on "Manage profile" instead.
+  final bool showPhoto;
+
   @override
   Widget build(BuildContext context) {
     return AccountDetailsLoader(
       title: title ?? AppLocalizations.of(context).accountEditProfile,
-      builder: (details) => [_ProfileForm(details: details)],
+      builder: (details) => [
+        if (showPhoto) const _ProfilePhoto(),
+        _ProfileForm(details: details),
+      ],
+    );
+  }
+}
+
+class _ProfilePhoto extends ConsumerWidget {
+  const _ProfilePhoto();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+    if (user == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Center(
+        child: EditablePhoto(kind: AccountImage.avatar, user: user, size: 96),
+      ),
     );
   }
 }

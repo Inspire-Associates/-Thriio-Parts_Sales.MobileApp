@@ -150,7 +150,6 @@ void main() {
   test('Every search picture exists', () {
     for (final path in [
       'assets/images/search_parts/search_hero.png',
-      'assets/images/search_parts/natural_language_robot.png',
       for (final kind in RecentSearchKind.values) kind.image,
     ]) {
       expect(File(path).existsSync(), isTrue, reason: path);
@@ -243,22 +242,6 @@ void main() {
       await tester.enterText(find.byType(TextField), '27060-0D120');
       await tester.pump();
       expect(find.textContaining('Looks like an OEM number'), findsNothing);
-    });
-
-    testWidgets('Examples and the sentence banner fill the field', (
-      tester,
-    ) async {
-      _phone(tester);
-      await _pump(tester, home: SearchPartsScreen(onSearch: (_) {}));
-
-      await tester.tap(find.text(l10n.searchExampleOem('27060-0D120')));
-      await tester.pumpAndSettle();
-      expect(_field(tester).controller!.text, '27060-0D120');
-
-      await _reveal(tester, find.text(l10n.searchNaturalTitle));
-      await tester.tap(find.text(l10n.searchNaturalTitle));
-      await tester.pumpAndSettle();
-      expect(_field(tester).controller!.text, l10n.searchNaturalExample);
     });
 
     testWidgets('Searching saves it first; rows search again, remove, clear', (
@@ -396,12 +379,17 @@ void main() {
         }),
       );
 
+      // Two characters: nothing is asked yet.
       await tester.enterText(find.byType(TextField), '27');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(search.suggested, isEmpty);
+
+      await tester.enterText(find.byType(TextField), '270');
       // Asked once, after typing stops.
       await tester.pump(const Duration(milliseconds: 50));
       expect(search.suggested, isEmpty);
       await tester.pump(const Duration(milliseconds: 250));
-      expect(search.suggested, ['27']);
+      expect(search.suggested, ['270']);
 
       // Matching recent first, then the part numbers; the examples go.
       expect(find.byIcon(Icons.history_rounded), findsOneWidget);
@@ -426,7 +414,7 @@ void main() {
       expect(_field(tester).controller!.text, '27060-37040');
       expect(searched, isEmpty);
 
-      await tester.enterText(find.byType(TextField), '27');
+      await tester.enterText(find.byType(TextField), '270');
       await tester.pump(const Duration(milliseconds: 250));
       await tester.tap(find.byIcon(Icons.qr_code_2_rounded).first);
       await tester.pumpAndSettle();

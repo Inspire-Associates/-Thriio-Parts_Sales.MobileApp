@@ -258,7 +258,8 @@ class _SellerBusinessDetailsScreenState
 
   void _leave(String message) {
     final messenger = ScaffoldMessenger.of(context);
-    context.go(AppRoutes.buyerHome);
+    final role = ref.read(authRepositoryProvider).currentUser.value?.role;
+    context.go(AppRoutes.homeFor(role));
     messenger.showSnackBar(
       SnackBar(
         content: Text(message),

@@ -1,0 +1,750 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../../app/router/app_routes.dart';
+import '../../../../../l10n/app_localizations.dart';
+import '../../../../../shared/widgets/forms/field_pair.dart';
+import '../../../../common/auth/presentation/widgets/auth_ui.dart';
+import '../../../dashboard/presentation/providers/seller_dashboard_providers.dart';
+import '../../../registration/presentation/widgets/seller_ui.dart';
+import '../../domain/listing_catalogue.dart';
+import '../../domain/seller_listing.dart';
+import '../providers/seller_listings_providers.dart';
+import '../widgets/listing_pickers.dart';
+import '../widgets/listing_widgets.dart';
+import 'listing_editor_screen.dart';
+
+/// "Add new part": the whole listing on one page. The button creates the
+/// draft, sends the photos and publishes it. When publishing is refused
+/// (seller not verified yet, say) the draft is kept and opened instead.
+class NewListingScreen extends ConsumerStatefulWidget {
+  const NewListingScreen({super.key});
+
+  @override
+  ConsumerState<NewListingScreen> createState() => _NewListingScreenState();
+}
+
+class _NewListingScreenState extends ConsumerState<NewListingScreen> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _brand = TextEditingController();
+  final _oem = TextEditingController();
+  final _price = TextEditingController();
+  final _quantity = TextEditingController(text: '1');
+  final _description = TextEditingController();
+
+  String? _categoryId;
+  ListingCondition? _condition;
+  List<ListingFitment> _fitments = const [];
+  final List<PickedListingPhoto> _photos = [];
+
+  var _busy = false;
+
+  /// After a first try: photos and vehicles show what is missing.
+  var _tried = false;
+
+  /// Set once the listing exists, so leaving no longer asks.
+  var _done = false;
+
+  List<TextEditingController> get _controllers => [
+    _name,
+    _brand,
+    _oem,
+    _price,
+    _quantity,
+    _description,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    for (final controller in _controllers) {
+      controller.addListener(_changed);
+    }
+  }
+
+  void _changed() => setState(() {});
+
+  @override
+  void dispose() {
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  String get _lang => Localizations.localeOf(context).languageCode;
+
+  bool get _dirty =>
+      !_done &&
+      // The stock starts at 1: only a change counts.
+      (_controllers.any((c) => c != _quantity && c.text.trim().isNotEmpty) ||
+          _quantity.text.trim() != '1' ||
+          _categoryId != null ||
+          _condition != null ||
+          _fitments.isNotEmpty ||
+          _photos.isNotEmpty);
+
+  void _show(String message) {
+    if (mounted) showAuthSnackBar(context, message);
+  }
+
+  // ---- photos
+
+  Future<void> _addPhotos() async {
+    final l10n = AppLocalizations.of(context);
+    final room = maxListingPhotos - _photos.length;
+    if (room <= 0) {
+      _show(l10n.listingErrorTooManyPhotos(maxListingPhotos));
+      return;
+    }
+    final source = await askListingPhotoSource(context);
+    if (source == null || !mounted) return;
+    try {
+      final picked = await ref
+          .read(listingPhotoPickerProvider)
+          .pick(source: source, limit: room);
+      if (mounted) setState(() => _photos.addAll(picked.take(room)));
+    } on PlatformException {
+      _show(l10n.photoNoAccess);
+    } on ListingFailure catch (failure) {
+      _show(listingFailureMessage(l10n, failure));
+    }
+  }
+
+  // ---- sending
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _tried = true);
+    final fieldsOk = _form.currentState?.validate() ?? false;
+    if (!fieldsOk || _photos.isEmpty || _fitments.isEmpty) {
+      _show(l10n.listingErrorIncomplete);
+      return;
+    }
+
+    setState(() => _busy = true);
+    final repository = ref.read(sellerListingsRepositoryProvider);
+    SellerListing listing;
+    try {
+      listing = await repository.create(_name.text.trim());
+    } on ListingFailure catch (failure) {
+      _show(listingFailureMessage(l10n, failure));
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
+
+    // The draft exists now: whatever happens next, it is kept.
+    ListingFailure? problem;
+    try {
+      final brand = _brand.text.trim();
+      final oem = _oem.text.trim();
+      listing = await repository.update(
+        listing.id,
+        ListingChanges(
+          description: _description.text.trim(),
+          categoryId: _categoryId,
+          priceCents: parsePriceCents(_price.text),
+          condition: _condition,
+          brand: brand,
+          oemNumber: oem,
+          quantity: int.parse(_quantity.text.trim()),
+          fitments: _fitments,
+        ),
+      );
+      for (final photo in _photos) {
+        listing = await repository.addPhoto(
+          listing.id,
+          photo.bytes,
+          filename: photo.filename,
+        );
+      }
+      listing = await repository.publish(listing.id);
+    } on ListingFailure catch (failure) {
+      problem = failure;
+    }
+
+    ref.invalidate(sellerListingsProvider);
+    ref.invalidate(sellerDashboardProvider);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _done = true;
+    });
+    _show(
+      problem == null
+          ? l10n.listingPublished
+          : l10n.addPartSavedAsDraft(listingFailureMessage(l10n, problem)),
+    );
+    // Back from the listing goes to where "Add part" was tapped.
+    context.pushReplacement(AppRoutes.sellerListing(listing.id));
+  }
+
+  // ---- leaving
+
+  Future<bool> _confirmLeave() async {
+    if (!_dirty) return true;
+    final l10n = AppLocalizations.of(context);
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.listingDiscardTitle),
+        content: Text(l10n.listingDiscardBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.listingKeepEditing),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.listingDiscard),
+          ),
+        ],
+      ),
+    );
+    return leave ?? false;
+  }
+
+  void _leave() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.sellerListings);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return PopScope(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (!didPop && await _confirmLeave() && mounted) _leave();
+      },
+      child: Form(
+        key: _form,
+        child: SellerScaffold(
+          onBack: () async {
+            if (await _confirmLeave() && mounted) _leave();
+          },
+          bottomBar: SellerPrimaryButton(
+            text: l10n.addPartSubmit,
+            leadingIcon: Icons.cloud_upload_outlined,
+            isLoading: _busy,
+            onPressed: _submit,
+          ),
+          children: [
+            SellerPageHeader(
+              icon: Icons.inventory_2_outlined,
+              title: l10n.addPartTitle,
+              subtitle: l10n.addPartBody,
+              image: SellerAssets.addPartHero,
+            ),
+            _infoCard(l10n),
+            _pricingCard(l10n),
+            _detailsCard(l10n),
+            _vehiclesCard(l10n),
+            _photosCard(l10n),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _infoCard(AppLocalizations l10n) {
+    final categories = ref.watch(listingCategoriesProvider);
+    final groups = CategoryGroup.of(categories.value ?? const []);
+
+    return SellerCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SellerSectionHeader(
+            icon: Icons.view_in_ar_outlined,
+            title: l10n.addPartInfoSection,
+          ),
+          SellerTextField(
+            label: l10n.addPartNameLabel,
+            hint: l10n.listingTitleHint,
+            icon: Icons.sell_outlined,
+            controller: _name,
+            required: true,
+            enabled: !_busy,
+            textCapitalization: TextCapitalization.sentences,
+            validator: (value) =>
+                (value ?? '').trim().length < minListingTitleLength
+                ? l10n.listingTooShort(minListingTitleLength)
+                : null,
+          ),
+          const SizedBox(height: 14),
+          // One list: each group's name, then the categories in it.
+          _Choice<String>(
+            label: l10n.listingCategoryLabel,
+            icon: Icons.category_outlined,
+            value: _categoryId,
+            hint: l10n.addPartChoose,
+            options: [
+              for (final group in groups) ...[
+                if (group.children.isNotEmpty) (null, group.parent.name(_lang)),
+                for (final item in group.choices) (item.id, item.name(_lang)),
+              ],
+            ],
+            indented: {
+              for (final group in groups)
+                for (final item in group.children) item.id,
+            },
+            enabled: !_busy,
+            validator: (value) =>
+                value == null ? l10n.listingRequiredCategory : null,
+            onChanged: (id) => setState(() => _categoryId = id),
+          ),
+          const SizedBox(height: 14),
+          if (categories.hasError)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => ref.invalidate(listingCategoriesProvider),
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(l10n.listingCatalogueFailed),
+              ),
+            ),
+          SellerFieldRow(
+            left: SellerTextField(
+              label: l10n.listingBrandLabel,
+              hint: l10n.listingBrandHint,
+              icon: Icons.local_offer_outlined,
+              controller: _brand,
+              required: true,
+              enabled: !_busy,
+              textCapitalization: TextCapitalization.words,
+              validator: (value) => (value ?? '').trim().isEmpty
+                  ? l10n.listingRequiredBrand
+                  : null,
+            ),
+            right: SellerTextField(
+              label: l10n.listingOemLabel,
+              hint: l10n.listingOemHint,
+              icon: Icons.tag_rounded,
+              controller: _oem,
+              required: true,
+              enabled: !_busy,
+              textCapitalization: TextCapitalization.characters,
+              validator: (value) =>
+                  (value ?? '').trim().isEmpty ? l10n.listingRequiredOem : null,
+            ),
+          ),
+          _Choice<ListingCondition>(
+            label: l10n.listingConditionLabel,
+            icon: Icons.auto_awesome_outlined,
+            value: _condition,
+            hint: l10n.addPartChoose,
+            options: [
+              for (final condition in ListingCondition.values)
+                (condition, listingConditionLabel(l10n, condition)),
+            ],
+            required: true,
+            enabled: !_busy,
+            validator: (value) =>
+                value == null ? l10n.listingRequiredCondition : null,
+            onChanged: (value) => setState(() => _condition = value),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _vehiclesCard(AppLocalizations l10n) {
+    return SellerCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SellerSectionHeader(
+            icon: Icons.directions_car_outlined,
+            title: l10n.listingFitmentSection,
+            subtitle: l10n.listingFitmentHint,
+          ),
+          if (_fitments.isNotEmpty)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final fitment in _fitments)
+                  InputChip(
+                    label: Text(fitment.label),
+                    backgroundColor: SellerColors.purpleSoft,
+                    side: BorderSide.none,
+                    labelStyle: const TextStyle(
+                      color: SellerColors.title,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    onDeleted: _busy
+                        ? null
+                        : () => setState(
+                            () => _fitments = [
+                              for (final other in _fitments)
+                                if (other != fitment) other,
+                            ],
+                          ),
+                    deleteButtonTooltipMessage: l10n.listingFitmentRemove(
+                      fitment.label,
+                    ),
+                  ),
+              ],
+            ),
+          if (_tried && _fitments.isEmpty)
+            _ErrorText(l10n.listingRequiredFitment),
+          const SizedBox(height: 10),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      final picked = await pickListingVehicles(
+                        context,
+                        selected: _fitments,
+                      );
+                      if (picked != null) setState(() => _fitments = picked);
+                    },
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l10n.listingFitmentAdd),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: SellerColors.purple,
+                side: const BorderSide(color: SellerColors.purple),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _pricingCard(AppLocalizations l10n) {
+    return SellerCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SellerSectionHeader(
+            icon: Icons.sell_outlined,
+            title: l10n.addPartPricingSection,
+          ),
+          FieldPair(
+            left: SellerTextField(
+              label: l10n.listingPriceLabel,
+              hint: priceText(4990, _lang),
+              icon: Icons.euro_rounded,
+              controller: _price,
+              required: true,
+              enabled: !_busy,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              validator: (value) {
+                final cents = parsePriceCents(value ?? '');
+                if (cents == null || cents <= 0) {
+                  return l10n.listingPriceInvalid;
+                }
+                if (cents > maxListingPriceCents) {
+                  return l10n.listingPriceTooHigh;
+                }
+                return null;
+              },
+            ),
+            right: SellerTextField(
+              key: const ValueKey('listing-quantity'),
+              label: l10n.listingQuantityLabel,
+              hint: '1',
+              icon: Icons.inventory_2_outlined,
+              controller: _quantity,
+              required: true,
+              enabled: !_busy,
+              keyboardType: TextInputType.number,
+              validator: (value) => listingQuantityError(l10n, value),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailsCard(AppLocalizations l10n) {
+    return SellerCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SellerSectionHeader(
+            icon: Icons.description_outlined,
+            title: l10n.addPartDetailsSection,
+          ),
+          SellerFieldLabel(l10n.listingDescriptionLabel, required: true),
+          TextFormField(
+            controller: _description,
+            enabled: !_busy,
+            minLines: 3,
+            maxLines: 8,
+            maxLength: maxListingDescriptionLength,
+            textCapitalization: TextCapitalization.sentences,
+            style: const TextStyle(fontSize: 15, color: SellerColors.title),
+            decoration: sellerInputDecoration(
+              icon: Icons.notes_rounded,
+              hint: l10n.listingDescriptionHint,
+            ),
+            validator: (value) =>
+                (value ?? '').trim().length < minListingDescriptionLength
+                ? l10n.listingTooShort(minListingDescriptionLength)
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+
+  static const double _tile = 96;
+
+  Widget _photosCard(AppLocalizations l10n) {
+    final missing = _tried && _photos.isEmpty;
+    final canAdd = !_busy && _photos.length < maxListingPhotos;
+
+    return SellerCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SellerSectionHeader(
+            icon: Icons.image_outlined,
+            title: l10n.addPartImagesSection,
+            subtitle: l10n.addPartImagesHint(maxListingPhotos),
+          ),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              if (canAdd)
+                Semantics(
+                  button: true,
+                  label: l10n.listingPhotoAdd,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: _addPhotos,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      width: _tile,
+                      height: _tile,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: SellerColors.purpleSoft,
+                        border: Border.all(
+                          color: missing
+                              ? SellerColors.red
+                              : SellerColors.purple,
+                          width: 1.4,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.add_rounded,
+                            color: SellerColors.purple,
+                            size: 32,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Text(
+                              l10n.listingPhotoAdd,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: SellerColors.title,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              for (final (index, photo) in _photos.indexed)
+                SizedBox(
+                  width: _tile,
+                  height: _tile,
+                  child: Stack(
+                    children: [
+                      ListingPicture(
+                        photo: ListingPhoto(id: '$index', bytes: photo.bytes),
+                        size: _tile,
+                        radius: 14,
+                      ),
+                      if (index == 0)
+                        PositionedDirectional(
+                          start: 6,
+                          bottom: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: SellerColors.purple,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              l10n.listingPhotoCover,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (!_busy)
+                        PositionedDirectional(
+                          top: 2,
+                          end: 2,
+                          child: IconButton.filled(
+                            tooltip: l10n.listingPhotoRemove,
+                            onPressed: () =>
+                                setState(() => _photos.removeAt(index)),
+                            iconSize: 16,
+                            visualDensity: VisualDensity.compact,
+                            style: IconButton.styleFrom(
+                              backgroundColor: SellerColors.title,
+                              foregroundColor: Colors.white,
+                            ),
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          if (missing) _ErrorText(l10n.listingRequiredPhoto),
+        ],
+      ),
+    );
+  }
+}
+
+/// A drop-down list of [options] (value, label) with a hint while empty.
+/// An option without a value is a heading, shown but not chosen; the
+/// [indented] options sit in under theirs. A long list scrolls.
+class _Choice<T> extends StatelessWidget implements PairableField {
+  const _Choice({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.value,
+    required this.hint,
+    required this.options,
+    required this.onChanged,
+    this.validator,
+    this.enabled = true,
+    this.indented = const {},
+    bool? required,
+  }) : required = required ?? validator != null;
+
+  final String label;
+  final IconData icon;
+  final T? value;
+  final String hint;
+  final List<(T?, String)> options;
+  final Set<T> indented;
+  final ValueChanged<T> onChanged;
+  final FormFieldValidator<T>? validator;
+  final bool enabled;
+  final bool required;
+
+  @override
+  Widget pairLabel(BuildContext context) =>
+      SellerFieldLabel(label, required: required);
+
+  @override
+  Widget build(BuildContext context) {
+    final known = options.any((option) => option.$1 == value);
+    // Keeps the app's font: a bare style would fall back to the platform's.
+    final base = Theme.of(context).textTheme.bodyLarge ?? const TextStyle();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!FieldLabelScope.labelHidden(context)) pairLabel(context),
+        DropdownButtonFormField<T>(
+          initialValue: known ? value : null,
+          isExpanded: true,
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: SellerColors.title,
+          ),
+          borderRadius: BorderRadius.circular(14),
+          dropdownColor: SellerColors.card,
+          decoration: sellerInputDecoration(icon: icon),
+          hint: Text(
+            hint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: base.copyWith(color: SellerColors.muted, fontSize: 14.5),
+          ),
+          style: base.copyWith(fontSize: 15, color: SellerColors.title),
+          validator: validator,
+          menuMaxHeight: 360,
+          items: [
+            for (final (item, text) in options)
+              if (item == null)
+                DropdownMenuItem<T>(
+                  enabled: false,
+                  child: Text(
+                    text.toUpperCase(),
+                    overflow: TextOverflow.ellipsis,
+                    style: base.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                      color: SellerColors.muted,
+                    ),
+                  ),
+                )
+              else
+                DropdownMenuItem<T>(
+                  value: item,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: indented.contains(item) ? 12 : 0,
+                    ),
+                    child: Text(text, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+          ],
+          onChanged: enabled
+              ? (selected) {
+                  if (selected != null) onChanged(selected);
+                }
+              : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _ErrorText extends StatelessWidget {
+  const _ErrorText(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, left: 4),
+      child: Text(
+        text,
+        style: const TextStyle(color: SellerColors.red, fontSize: 12.5),
+      ),
+    );
+  }
+}

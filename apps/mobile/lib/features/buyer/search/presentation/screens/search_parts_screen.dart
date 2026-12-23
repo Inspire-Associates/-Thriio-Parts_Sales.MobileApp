@@ -38,6 +38,9 @@ class _SearchPartsScreenState extends ConsumerState<SearchPartsScreen> {
   /// Waits this long after the last key before asking for suggestions.
   static const Duration _debounce = Duration(milliseconds: 200);
 
+  /// Suggestions start once this many characters are typed.
+  static const int _minSuggestionLength = 3;
+
   final TextEditingController _text = TextEditingController();
   final FocusNode _focus = FocusNode();
 
@@ -66,12 +69,17 @@ class _SearchPartsScreenState extends ConsumerState<SearchPartsScreen> {
   void _onTyped() {
     final typed = _text.text.trim();
     if (typed == _typed) return;
-    setState(() {
-      _typed = typed;
-      if (typed.isEmpty) _suggestions = const [];
-    });
     _timer?.cancel();
-    if (typed.isEmpty) return;
+    if (typed.length < _minSuggestionLength) {
+      // Too short to suggest from: no call, and older answers are dropped.
+      _request++;
+      setState(() {
+        _typed = typed;
+        _suggestions = const [];
+      });
+      return;
+    }
+    setState(() => _typed = typed);
     _timer = Timer(_debounce, () => _suggest(typed));
   }
 
@@ -230,12 +238,6 @@ class _SearchPartsScreenState extends ConsumerState<SearchPartsScreen> {
                             else ...[
                               const SizedBox(height: 14),
                               _Examples(onPick: _use),
-                              const SizedBox(height: 14),
-                              _NaturalBanner(
-                                onTap: () => _use(
-                                  PartSearchQuery(l10n.searchNaturalExample),
-                                ),
-                              ),
                               const SizedBox(height: 14),
                               _Recent(
                                 searches: recent,
@@ -653,73 +655,6 @@ class _Examples extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Mint banner: fills in a sample sentence, to show it can be asked that way.
-class _NaturalBanner extends StatelessWidget {
-  const _NaturalBanner({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Material(
-      color: AppColors.mint,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
-          child: Row(
-            children: [
-              Image.asset(
-                '$_assets/natural_language_robot.png',
-                width: 52,
-                fit: BoxFit.contain,
-                excludeFromSemantics: true,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.smart_toy_outlined,
-                  color: AppColors.darkTeal,
-                  size: 40,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.searchNaturalTitle,
-                      style: AppTypography.cardHeading.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '“${l10n.searchNaturalExample}”',
-                      style: AppTypography.supporting.copyWith(
-                        color: AppColors.textPrimary,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.primary,
-                size: 28,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

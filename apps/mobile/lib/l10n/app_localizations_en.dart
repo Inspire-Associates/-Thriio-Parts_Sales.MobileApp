@@ -2099,13 +2099,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchExampleAirFilter => 'air filter for Honda Vezel';
 
   @override
-  String get searchNaturalTitle => 'Ask in your own words';
-
-  @override
-  String get searchNaturalExample =>
-      'I need an alternator for my 2018 Toyota Corolla';
-
-  @override
   String get searchRecentTitle => 'Recent Searches';
 
   @override
@@ -2384,4 +2377,538 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderSoldBy(String seller) {
     return 'Sold by $seller';
   }
+
+  @override
+  String get sellerNavDashboard => 'Dashboard';
+
+  @override
+  String get sellerNavListings => 'Listings';
+
+  @override
+  String get sellerNavAddPart => 'Add part';
+
+  @override
+  String get sellerListingsSubtitle =>
+      'One listing per part. Drafts stay private until you publish them.';
+
+  @override
+  String get sellerListingsFilterAll => 'All';
+
+  @override
+  String get sellerListingsEmpty => 'No listings yet';
+
+  @override
+  String get sellerListingsEmptyBody =>
+      'Add your first part: a title, a few photos, the price and the vehicles it fits.';
+
+  @override
+  String get sellerListingsLoadFailed => 'Your listings couldn\'t be loaded.';
+
+  @override
+  String get sellerListingsNoPrice => 'No price yet';
+
+  @override
+  String get sellerListingsReady => 'Ready to publish';
+
+  @override
+  String sellerListingsToFinish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things to finish',
+      one: '1 thing to finish',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addPartTitle => 'Add new part';
+
+  @override
+  String get addPartBody =>
+      'List a new auto part in your store and reach more buyers on Thriio.';
+
+  @override
+  String get addPartInfoSection => 'Part information';
+
+  @override
+  String get addPartNameLabel => 'Part name';
+
+  @override
+  String get addPartChoose => 'Choose';
+
+  @override
+  String get addPartPricingSection => 'Pricing & stock';
+
+  @override
+  String get addPartDetailsSection => 'Product details';
+
+  @override
+  String get addPartImagesSection => 'Product images';
+
+  @override
+  String addPartImagesHint(int max) {
+    return 'Upload clear photos of the part (max $max). The first one is the cover.';
+  }
+
+  @override
+  String get addPartSubmit => 'List part on Thriio';
+
+  @override
+  String addPartSavedAsDraft(String reason) {
+    return 'Saved as a draft. $reason';
+  }
+
+  @override
+  String get listingStatusDraft => 'Draft';
+
+  @override
+  String get listingStatusPublished => 'On sale';
+
+  @override
+  String get listingStatusReserved => 'Reserved';
+
+  @override
+  String get listingStatusSold => 'Sold';
+
+  @override
+  String get listingStatusArchived => 'Archived';
+
+  @override
+  String get listingConditionNew => 'New';
+
+  @override
+  String get listingConditionUsed => 'Used';
+
+  @override
+  String get listingConditionRefurbished => 'Refurbished';
+
+  @override
+  String get listingEditTitle => 'Edit listing';
+
+  @override
+  String get listingViewTitle => 'Listing';
+
+  @override
+  String get listingTitleLabel => 'Title';
+
+  @override
+  String get listingTitleHint => 'e.g. Alternator Valeo – Peugeot 208';
+
+  @override
+  String listingTooShort(int min) {
+    return 'At least $min characters';
+  }
+
+  @override
+  String get listingPhotosSection => 'Photos';
+
+  @override
+  String listingPhotosHint(int max) {
+    return 'Up to $max. The first one is the cover: clear, well-lit photos sell faster.';
+  }
+
+  @override
+  String get listingPhotoCover => 'Cover';
+
+  @override
+  String get listingPhotoAdd => 'Add photos';
+
+  @override
+  String get listingPhotoCamera => 'Take a photo';
+
+  @override
+  String get listingPhotoGallery => 'Choose from the gallery';
+
+  @override
+  String get listingPhotoFile => 'Upload a file';
+
+  @override
+  String get listingQuantityLabel => 'Stock quantity';
+
+  @override
+  String listingQuantityInvalid(int max) {
+    return 'From 1 to $max';
+  }
+
+  @override
+  String listingStockCount(int count) {
+    return '$count in stock';
+  }
+
+  @override
+  String get listingPhotoRemove => 'Remove photo';
+
+  @override
+  String get listingDetailsSection => 'The part';
+
+  @override
+  String get listingCategoryLabel => 'Category';
+
+  @override
+  String get listingCategoryPick => 'Choose a category';
+
+  @override
+  String get listingCategoryChosen => 'Category chosen';
+
+  @override
+  String get listingCategorySearch => 'Search categories';
+
+  @override
+  String get listingConditionLabel => 'Condition';
+
+  @override
+  String get listingBrandLabel => 'Brand';
+
+  @override
+  String get listingBrandHint => 'e.g. Valeo, Bosch';
+
+  @override
+  String get listingOemLabel => 'OEM / part number';
+
+  @override
+  String get listingOemHint => 'e.g. 27060-0D120';
+
+  @override
+  String get listingDescriptionLabel => 'Description';
+
+  @override
+  String get listingDescriptionHint =>
+      'Condition, mileage, what\'s included, any marks…';
+
+  @override
+  String get listingFitmentSection => 'Fits these vehicles';
+
+  @override
+  String get listingFitmentHint =>
+      'Add every model it fits: buyers search by vehicle.';
+
+  @override
+  String get listingFitmentAdd => 'Add vehicles';
+
+  @override
+  String listingFitmentRemove(String vehicle) {
+    return 'Remove $vehicle';
+  }
+
+  @override
+  String get listingPriceSection => 'Price and delivery';
+
+  @override
+  String get listingPriceLabel => 'Price (€)';
+
+  @override
+  String get listingPriceInvalid => 'Enter a price, e.g. 49.90';
+
+  @override
+  String get listingPriceTooHigh => 'At most €100,000';
+
+  @override
+  String get listingDeliveryLabel => 'Delivery time (working days)';
+
+  @override
+  String get listingDeliveryFrom => 'From';
+
+  @override
+  String get listingDeliveryTo => 'To';
+
+  @override
+  String listingDeliveryInvalid(int max) {
+    return 'From 1 to $max days, the first no more than the second';
+  }
+
+  @override
+  String get listingRequiredPhoto => 'Add at least one photo';
+
+  @override
+  String get listingRequiredCategory => 'Choose a category';
+
+  @override
+  String get listingRequiredCondition => 'Choose the condition';
+
+  @override
+  String get listingRequiredBrand => 'Enter the brand';
+
+  @override
+  String get listingRequiredOem => 'Enter the OEM / part number';
+
+  @override
+  String get listingRequiredFitment => 'Add at least one vehicle';
+
+  @override
+  String get listingSaveDraft => 'Save draft';
+
+  @override
+  String get listingPublish => 'Publish';
+
+  @override
+  String get listingSaved => 'Draft saved';
+
+  @override
+  String get listingPublished => 'Your part is on sale';
+
+  @override
+  String get listingUnpublish => 'Take off sale to edit';
+
+  @override
+  String get listingUnpublished => 'Back to a draft: you can change it now';
+
+  @override
+  String get listingArchive => 'Archive';
+
+  @override
+  String get listingArchiveConfirmTitle => 'Archive this listing?';
+
+  @override
+  String get listingArchiveConfirmBody =>
+      'It goes off sale for good. This can\'t be undone.';
+
+  @override
+  String get listingArchived => 'Listing archived';
+
+  @override
+  String get listingBannerPublished =>
+      'On sale: buyers can find and buy it. To change it, take it off sale first.';
+
+  @override
+  String get listingBannerReserved =>
+      'A buyer is paying for this part, so it can\'t be changed now.';
+
+  @override
+  String get listingBannerSold => 'Sold. It stays here for your records.';
+
+  @override
+  String get listingBannerArchived => 'Archived: off sale for good.';
+
+  @override
+  String get listingDiscardTitle => 'Leave without saving?';
+
+  @override
+  String get listingDiscardBody => 'Your changes to this draft will be lost.';
+
+  @override
+  String get listingDiscard => 'Leave';
+
+  @override
+  String get listingKeepEditing => 'Keep editing';
+
+  @override
+  String get listingNotVerifiedTitle => 'Verification first';
+
+  @override
+  String get listingErrorNotEditable => 'Only a draft can be changed.';
+
+  @override
+  String get listingErrorIncomplete =>
+      'Complete the highlighted fields to publish.';
+
+  @override
+  String get listingErrorNotVerified =>
+      'You can publish once your seller account is verified. Your draft is saved.';
+
+  @override
+  String listingErrorTooManyPhotos(int max) {
+    return 'At most $max photos.';
+  }
+
+  @override
+  String get listingErrorInvalidImage =>
+      'Use a JPEG, PNG or WebP photo under 8 MB.';
+
+  @override
+  String get listingErrorWrongStatus =>
+      'This listing changed in the meantime. Pull down to refresh.';
+
+  @override
+  String get listingErrorCatalogue =>
+      'A category or vehicle is no longer available. Choose another one.';
+
+  @override
+  String get listingCatalogueFailed => 'The list couldn\'t be loaded.';
+
+  @override
+  String get listingVehiclesTitle => 'Vehicles it fits';
+
+  @override
+  String get listingVehiclesSearchMakes => 'Search makes';
+
+  @override
+  String listingVehiclesDone(int count) {
+    return 'Done ($count)';
+  }
+
+  @override
+  String listingVehiclesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models chosen',
+      one: '1 model chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listingVehiclesNone => 'No models for this make yet.';
+
+  @override
+  String get sellerListingsTitle => 'My listings';
+
+  @override
+  String get sellerOrdersTitle => 'Orders received';
+
+  @override
+  String get sellerNewListingTitle => 'New listing';
+
+  @override
+  String get sellerPayoutsTitle => 'Payouts';
+
+  @override
+  String get sellerDashTitleLead => 'Seller';
+
+  @override
+  String get sellerDashTitleAccent => 'Dashboard';
+
+  @override
+  String get sellerDashSubtitle => 'Manage sales, listings and orders.';
+
+  @override
+  String get sellerDashVerified => 'Verified seller';
+
+  @override
+  String get sellerDashVerificationPending => 'Verification in progress';
+
+  @override
+  String get sellerDashVerificationRejected => 'Verification refused';
+
+  @override
+  String get sellerDashVerificationDraft => 'Verification to finish';
+
+  @override
+  String get sellerDashNotVerifiedBody =>
+      'Your parts go on sale once Thriio has verified your business.';
+
+  @override
+  String get sellerDashSeeVerification => 'See verification';
+
+  @override
+  String get sellerDashTodaySales => 'Today\'s sales';
+
+  @override
+  String get sellerDashTotalOrders => 'Total orders';
+
+  @override
+  String get sellerDashOnSale => 'Listings on sale';
+
+  @override
+  String get sellerDashToShip => 'To ship';
+
+  @override
+  String get sellerDashSalesSummary => 'Sales summary';
+
+  @override
+  String get sellerDashTotalRevenue => 'Total revenue';
+
+  @override
+  String get sellerDashLast7Days => 'Last 7 days';
+
+  @override
+  String get sellerDashLast4Weeks => 'Last 4 weeks';
+
+  @override
+  String get sellerDashVsYesterday => 'vs. yesterday';
+
+  @override
+  String get sellerDashVsPrevious7Days => 'vs. previous 7 days';
+
+  @override
+  String get sellerDashVsPrevious4Weeks => 'vs. previous 4 weeks';
+
+  @override
+  String sellerDashChartLabel(String period, String total) {
+    return 'Sales chart, $period: $total';
+  }
+
+  @override
+  String get sellerDashListingsOverview => 'Listings overview';
+
+  @override
+  String get sellerDashViewListings => 'View listings';
+
+  @override
+  String get sellerDashListingsOnSale => 'On sale';
+
+  @override
+  String get sellerDashListingsReserved => 'Reserved';
+
+  @override
+  String get sellerDashListingsSold => 'Sold';
+
+  @override
+  String get sellerDashListingsDrafts => 'Drafts';
+
+  @override
+  String get sellerDashRecentOrders => 'Recent orders';
+
+  @override
+  String get sellerDashViewAllOrders => 'View all orders';
+
+  @override
+  String get sellerDashNoOrders => 'No orders yet. They will appear here.';
+
+  @override
+  String get sellerDashAwaitingPayment => 'Awaiting payment';
+
+  @override
+  String sellerDashMoreParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more parts',
+      one: '+1 more part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerDashQuickActions => 'Quick actions';
+
+  @override
+  String get sellerDashAddPart => 'Add a part';
+
+  @override
+  String get sellerDashManageListings => 'Manage listings';
+
+  @override
+  String get sellerDashTopCategory => 'Top category this week';
+
+  @override
+  String sellerDashSoldThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts sold in 7 days',
+      one: '1 part sold in 7 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sellerDashNoTopCategory => 'No sales this week yet.';
+
+  @override
+  String get sellerDashThisWeek => 'This week\'s performance';
+
+  @override
+  String get sellerDashVsLastWeek => 'vs. the 7 days before';
+
+  @override
+  String get sellerDashNoComparison => 'Not enough sales yet to compare.';
+
+  @override
+  String get sellerDashSampleData =>
+      'Sample figures: you are not connected to the Thriio API.';
+
+  @override
+  String get sellerDashLoadFailed => 'Your dashboard couldn\'t be loaded.';
 }

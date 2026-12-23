@@ -3902,18 +3902,6 @@ abstract class AppLocalizations {
   /// **'air filter for Honda Vezel'**
   String get searchExampleAirFilter;
 
-  /// No description provided for @searchNaturalTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask in your own words'**
-  String get searchNaturalTitle;
-
-  /// No description provided for @searchNaturalExample.
-  ///
-  /// In en, this message translates to:
-  /// **'I need an alternator for my 2018 Toyota Corolla'**
-  String get searchNaturalExample;
-
   /// No description provided for @searchRecentTitle.
   ///
   /// In en, this message translates to:
@@ -4321,6 +4309,936 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sold by {seller}'**
   String orderSoldBy(String seller);
+
+  /// No description provided for @sellerNavDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get sellerNavDashboard;
+
+  /// No description provided for @sellerNavListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Listings'**
+  String get sellerNavListings;
+
+  /// No description provided for @sellerNavAddPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add part'**
+  String get sellerNavAddPart;
+
+  /// No description provided for @sellerListingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One listing per part. Drafts stay private until you publish them.'**
+  String get sellerListingsSubtitle;
+
+  /// No description provided for @sellerListingsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get sellerListingsFilterAll;
+
+  /// No description provided for @sellerListingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No listings yet'**
+  String get sellerListingsEmpty;
+
+  /// No description provided for @sellerListingsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first part: a title, a few photos, the price and the vehicles it fits.'**
+  String get sellerListingsEmptyBody;
+
+  /// No description provided for @sellerListingsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listings couldn\'t be loaded.'**
+  String get sellerListingsLoadFailed;
+
+  /// No description provided for @sellerListingsNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'No price yet'**
+  String get sellerListingsNoPrice;
+
+  /// No description provided for @sellerListingsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to publish'**
+  String get sellerListingsReady;
+
+  /// No description provided for @sellerListingsToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing to finish} other{{count} things to finish}}'**
+  String sellerListingsToFinish(int count);
+
+  /// No description provided for @addPartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new part'**
+  String get addPartTitle;
+
+  /// No description provided for @addPartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'List a new auto part in your store and reach more buyers on Thriio.'**
+  String get addPartBody;
+
+  /// No description provided for @addPartInfoSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Part information'**
+  String get addPartInfoSection;
+
+  /// No description provided for @addPartNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Part name'**
+  String get addPartNameLabel;
+
+  /// No description provided for @addPartChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get addPartChoose;
+
+  /// No description provided for @addPartPricingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing & stock'**
+  String get addPartPricingSection;
+
+  /// No description provided for @addPartDetailsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Product details'**
+  String get addPartDetailsSection;
+
+  /// No description provided for @addPartImagesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Product images'**
+  String get addPartImagesSection;
+
+  /// No description provided for @addPartImagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload clear photos of the part (max {max}). The first one is the cover.'**
+  String addPartImagesHint(int max);
+
+  /// No description provided for @addPartSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'List part on Thriio'**
+  String get addPartSubmit;
+
+  /// No description provided for @addPartSavedAsDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as a draft. {reason}'**
+  String addPartSavedAsDraft(String reason);
+
+  /// No description provided for @listingStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get listingStatusDraft;
+
+  /// No description provided for @listingStatusPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'On sale'**
+  String get listingStatusPublished;
+
+  /// No description provided for @listingStatusReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get listingStatusReserved;
+
+  /// No description provided for @listingStatusSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get listingStatusSold;
+
+  /// No description provided for @listingStatusArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get listingStatusArchived;
+
+  /// No description provided for @listingConditionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get listingConditionNew;
+
+  /// No description provided for @listingConditionUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get listingConditionUsed;
+
+  /// No description provided for @listingConditionRefurbished.
+  ///
+  /// In en, this message translates to:
+  /// **'Refurbished'**
+  String get listingConditionRefurbished;
+
+  /// No description provided for @listingEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit listing'**
+  String get listingEditTitle;
+
+  /// No description provided for @listingViewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing'**
+  String get listingViewTitle;
+
+  /// No description provided for @listingTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get listingTitleLabel;
+
+  /// No description provided for @listingTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Alternator Valeo – Peugeot 208'**
+  String get listingTitleHint;
+
+  /// No description provided for @listingTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min} characters'**
+  String listingTooShort(int min);
+
+  /// No description provided for @listingPhotosSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get listingPhotosSection;
+
+  /// No description provided for @listingPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max}. The first one is the cover: clear, well-lit photos sell faster.'**
+  String listingPhotosHint(int max);
+
+  /// No description provided for @listingPhotoCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get listingPhotoCover;
+
+  /// No description provided for @listingPhotoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get listingPhotoAdd;
+
+  /// No description provided for @listingPhotoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get listingPhotoCamera;
+
+  /// No description provided for @listingPhotoGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from the gallery'**
+  String get listingPhotoGallery;
+
+  /// No description provided for @listingPhotoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a file'**
+  String get listingPhotoFile;
+
+  /// No description provided for @listingQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock quantity'**
+  String get listingQuantityLabel;
+
+  /// No description provided for @listingQuantityInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'From 1 to {max}'**
+  String listingQuantityInvalid(int max);
+
+  /// No description provided for @listingStockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in stock'**
+  String listingStockCount(int count);
+
+  /// No description provided for @listingPhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get listingPhotoRemove;
+
+  /// No description provided for @listingDetailsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'The part'**
+  String get listingDetailsSection;
+
+  /// No description provided for @listingCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get listingCategoryLabel;
+
+  /// No description provided for @listingCategoryPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get listingCategoryPick;
+
+  /// No description provided for @listingCategoryChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Category chosen'**
+  String get listingCategoryChosen;
+
+  /// No description provided for @listingCategorySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search categories'**
+  String get listingCategorySearch;
+
+  /// No description provided for @listingConditionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get listingConditionLabel;
+
+  /// No description provided for @listingBrandLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get listingBrandLabel;
+
+  /// No description provided for @listingBrandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Valeo, Bosch'**
+  String get listingBrandHint;
+
+  /// No description provided for @listingOemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM / part number'**
+  String get listingOemLabel;
+
+  /// No description provided for @listingOemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 27060-0D120'**
+  String get listingOemHint;
+
+  /// No description provided for @listingDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get listingDescriptionLabel;
+
+  /// No description provided for @listingDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition, mileage, what\'s included, any marks…'**
+  String get listingDescriptionHint;
+
+  /// No description provided for @listingFitmentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits these vehicles'**
+  String get listingFitmentSection;
+
+  /// No description provided for @listingFitmentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add every model it fits: buyers search by vehicle.'**
+  String get listingFitmentHint;
+
+  /// No description provided for @listingFitmentAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add vehicles'**
+  String get listingFitmentAdd;
+
+  /// No description provided for @listingFitmentRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {vehicle}'**
+  String listingFitmentRemove(String vehicle);
+
+  /// No description provided for @listingPriceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Price and delivery'**
+  String get listingPriceSection;
+
+  /// No description provided for @listingPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (€)'**
+  String get listingPriceLabel;
+
+  /// No description provided for @listingPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price, e.g. 49.90'**
+  String get listingPriceInvalid;
+
+  /// No description provided for @listingPriceTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'At most €100,000'**
+  String get listingPriceTooHigh;
+
+  /// No description provided for @listingDeliveryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery time (working days)'**
+  String get listingDeliveryLabel;
+
+  /// No description provided for @listingDeliveryFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get listingDeliveryFrom;
+
+  /// No description provided for @listingDeliveryTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get listingDeliveryTo;
+
+  /// No description provided for @listingDeliveryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'From 1 to {max} days, the first no more than the second'**
+  String listingDeliveryInvalid(int max);
+
+  /// No description provided for @listingRequiredPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one photo'**
+  String get listingRequiredPhoto;
+
+  /// No description provided for @listingRequiredCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get listingRequiredCategory;
+
+  /// No description provided for @listingRequiredCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the condition'**
+  String get listingRequiredCondition;
+
+  /// No description provided for @listingRequiredBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the brand'**
+  String get listingRequiredBrand;
+
+  /// No description provided for @listingRequiredOem.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the OEM / part number'**
+  String get listingRequiredOem;
+
+  /// No description provided for @listingRequiredFitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one vehicle'**
+  String get listingRequiredFitment;
+
+  /// No description provided for @listingSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get listingSaveDraft;
+
+  /// No description provided for @listingPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get listingPublish;
+
+  /// No description provided for @listingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get listingSaved;
+
+  /// No description provided for @listingPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part is on sale'**
+  String get listingPublished;
+
+  /// No description provided for @listingUnpublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Take off sale to edit'**
+  String get listingUnpublish;
+
+  /// No description provided for @listingUnpublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to a draft: you can change it now'**
+  String get listingUnpublished;
+
+  /// No description provided for @listingArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get listingArchive;
+
+  /// No description provided for @listingArchiveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive this listing?'**
+  String get listingArchiveConfirmTitle;
+
+  /// No description provided for @listingArchiveConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes off sale for good. This can\'t be undone.'**
+  String get listingArchiveConfirmBody;
+
+  /// No description provided for @listingArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing archived'**
+  String get listingArchived;
+
+  /// No description provided for @listingBannerPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'On sale: buyers can find and buy it. To change it, take it off sale first.'**
+  String get listingBannerPublished;
+
+  /// No description provided for @listingBannerReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'A buyer is paying for this part, so it can\'t be changed now.'**
+  String get listingBannerReserved;
+
+  /// No description provided for @listingBannerSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold. It stays here for your records.'**
+  String get listingBannerSold;
+
+  /// No description provided for @listingBannerArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived: off sale for good.'**
+  String get listingBannerArchived;
+
+  /// No description provided for @listingDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get listingDiscardTitle;
+
+  /// No description provided for @listingDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to this draft will be lost.'**
+  String get listingDiscardBody;
+
+  /// No description provided for @listingDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get listingDiscard;
+
+  /// No description provided for @listingKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get listingKeepEditing;
+
+  /// No description provided for @listingNotVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification first'**
+  String get listingNotVerifiedTitle;
+
+  /// No description provided for @listingErrorNotEditable.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a draft can be changed.'**
+  String get listingErrorNotEditable;
+
+  /// No description provided for @listingErrorIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the highlighted fields to publish.'**
+  String get listingErrorIncomplete;
+
+  /// No description provided for @listingErrorNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'You can publish once your seller account is verified. Your draft is saved.'**
+  String get listingErrorNotVerified;
+
+  /// No description provided for @listingErrorTooManyPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} photos.'**
+  String listingErrorTooManyPhotos(int max);
+
+  /// No description provided for @listingErrorInvalidImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a JPEG, PNG or WebP photo under 8 MB.'**
+  String get listingErrorInvalidImage;
+
+  /// No description provided for @listingErrorWrongStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'This listing changed in the meantime. Pull down to refresh.'**
+  String get listingErrorWrongStatus;
+
+  /// No description provided for @listingErrorCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'A category or vehicle is no longer available. Choose another one.'**
+  String get listingErrorCatalogue;
+
+  /// No description provided for @listingCatalogueFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The list couldn\'t be loaded.'**
+  String get listingCatalogueFailed;
+
+  /// No description provided for @listingVehiclesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles it fits'**
+  String get listingVehiclesTitle;
+
+  /// No description provided for @listingVehiclesSearchMakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Search makes'**
+  String get listingVehiclesSearchMakes;
+
+  /// No description provided for @listingVehiclesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done ({count})'**
+  String listingVehiclesDone(int count);
+
+  /// No description provided for @listingVehiclesSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 model chosen} other{{count} models chosen}}'**
+  String listingVehiclesSelected(int count);
+
+  /// No description provided for @listingVehiclesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No models for this make yet.'**
+  String get listingVehiclesNone;
+
+  /// No description provided for @sellerListingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My listings'**
+  String get sellerListingsTitle;
+
+  /// No description provided for @sellerOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders received'**
+  String get sellerOrdersTitle;
+
+  /// No description provided for @sellerNewListingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New listing'**
+  String get sellerNewListingTitle;
+
+  /// No description provided for @sellerPayoutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get sellerPayoutsTitle;
+
+  /// No description provided for @sellerDashTitleLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get sellerDashTitleLead;
+
+  /// No description provided for @sellerDashTitleAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get sellerDashTitleAccent;
+
+  /// No description provided for @sellerDashSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage sales, listings and orders.'**
+  String get sellerDashSubtitle;
+
+  /// No description provided for @sellerDashVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified seller'**
+  String get sellerDashVerified;
+
+  /// No description provided for @sellerDashVerificationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification in progress'**
+  String get sellerDashVerificationPending;
+
+  /// No description provided for @sellerDashVerificationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification refused'**
+  String get sellerDashVerificationRejected;
+
+  /// No description provided for @sellerDashVerificationDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification to finish'**
+  String get sellerDashVerificationDraft;
+
+  /// No description provided for @sellerDashNotVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your parts go on sale once Thriio has verified your business.'**
+  String get sellerDashNotVerifiedBody;
+
+  /// No description provided for @sellerDashSeeVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'See verification'**
+  String get sellerDashSeeVerification;
+
+  /// No description provided for @sellerDashTodaySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s sales'**
+  String get sellerDashTodaySales;
+
+  /// No description provided for @sellerDashTotalOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Total orders'**
+  String get sellerDashTotalOrders;
+
+  /// No description provided for @sellerDashOnSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Listings on sale'**
+  String get sellerDashOnSale;
+
+  /// No description provided for @sellerDashToShip.
+  ///
+  /// In en, this message translates to:
+  /// **'To ship'**
+  String get sellerDashToShip;
+
+  /// No description provided for @sellerDashSalesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales summary'**
+  String get sellerDashSalesSummary;
+
+  /// No description provided for @sellerDashTotalRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total revenue'**
+  String get sellerDashTotalRevenue;
+
+  /// No description provided for @sellerDashLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get sellerDashLast7Days;
+
+  /// No description provided for @sellerDashLast4Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 weeks'**
+  String get sellerDashLast4Weeks;
+
+  /// No description provided for @sellerDashVsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'vs. yesterday'**
+  String get sellerDashVsYesterday;
+
+  /// No description provided for @sellerDashVsPrevious7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'vs. previous 7 days'**
+  String get sellerDashVsPrevious7Days;
+
+  /// No description provided for @sellerDashVsPrevious4Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'vs. previous 4 weeks'**
+  String get sellerDashVsPrevious4Weeks;
+
+  /// No description provided for @sellerDashChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales chart, {period}: {total}'**
+  String sellerDashChartLabel(String period, String total);
+
+  /// No description provided for @sellerDashListingsOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Listings overview'**
+  String get sellerDashListingsOverview;
+
+  /// No description provided for @sellerDashViewListings.
+  ///
+  /// In en, this message translates to:
+  /// **'View listings'**
+  String get sellerDashViewListings;
+
+  /// No description provided for @sellerDashListingsOnSale.
+  ///
+  /// In en, this message translates to:
+  /// **'On sale'**
+  String get sellerDashListingsOnSale;
+
+  /// No description provided for @sellerDashListingsReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get sellerDashListingsReserved;
+
+  /// No description provided for @sellerDashListingsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get sellerDashListingsSold;
+
+  /// No description provided for @sellerDashListingsDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get sellerDashListingsDrafts;
+
+  /// No description provided for @sellerDashRecentOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent orders'**
+  String get sellerDashRecentOrders;
+
+  /// No description provided for @sellerDashViewAllOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'View all orders'**
+  String get sellerDashViewAllOrders;
+
+  /// No description provided for @sellerDashNoOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet. They will appear here.'**
+  String get sellerDashNoOrders;
+
+  /// No description provided for @sellerDashAwaitingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting payment'**
+  String get sellerDashAwaitingPayment;
+
+  /// No description provided for @sellerDashMoreParts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more part} other{+{count} more parts}}'**
+  String sellerDashMoreParts(int count);
+
+  /// No description provided for @sellerDashQuickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get sellerDashQuickActions;
+
+  /// No description provided for @sellerDashAddPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a part'**
+  String get sellerDashAddPart;
+
+  /// No description provided for @sellerDashManageListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage listings'**
+  String get sellerDashManageListings;
+
+  /// No description provided for @sellerDashTopCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Top category this week'**
+  String get sellerDashTopCategory;
+
+  /// No description provided for @sellerDashSoldThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part sold in 7 days} other{{count} parts sold in 7 days}}'**
+  String sellerDashSoldThisWeek(int count);
+
+  /// No description provided for @sellerDashNoTopCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales this week yet.'**
+  String get sellerDashNoTopCategory;
+
+  /// No description provided for @sellerDashThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s performance'**
+  String get sellerDashThisWeek;
+
+  /// No description provided for @sellerDashVsLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'vs. the 7 days before'**
+  String get sellerDashVsLastWeek;
+
+  /// No description provided for @sellerDashNoComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough sales yet to compare.'**
+  String get sellerDashNoComparison;
+
+  /// No description provided for @sellerDashSampleData.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample figures: you are not connected to the Thriio API.'**
+  String get sellerDashSampleData;
+
+  /// No description provided for @sellerDashLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dashboard couldn\'t be loaded.'**
+  String get sellerDashLoadFailed;
 }
 
 class _AppLocalizationsDelegate

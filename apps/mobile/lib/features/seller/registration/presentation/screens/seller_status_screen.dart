@@ -8,6 +8,7 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../common/account/presentation/screens/details/account_detail_scaffold.dart';
 import '../../../../common/account/presentation/screens/details/support_screens.dart';
+import '../../../../common/auth/presentation/providers/current_user_provider.dart';
 import '../../domain/seller_application.dart';
 import '../providers/seller_providers.dart';
 import '../widgets/seller_profile_photo.dart';
@@ -115,7 +116,9 @@ class _StatusView extends ConsumerWidget {
           _SubmittedDocuments(application: application),
           const SizedBox(height: 4),
           FilledButton.icon(
-            onPressed: () => context.go(AppRoutes.buyerHome),
+            onPressed: () => context.go(
+              AppRoutes.homeFor(ref.read(currentUserProvider)?.role),
+            ),
             icon: const Icon(Icons.home_outlined),
             label: Text(l10n.sellerBackHome),
             style: FilledButton.styleFrom(

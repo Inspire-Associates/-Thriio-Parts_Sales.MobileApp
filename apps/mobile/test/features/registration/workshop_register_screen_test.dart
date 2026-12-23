@@ -351,6 +351,12 @@ void main() {
     await _verifyAndDismiss(tester);
     await _completeStep2(tester);
 
+    // Two characters: no suggestions, and no call.
+    await _enter(tester, 'Street address', 'ru');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text('75002 Paris'), findsNothing);
+
     await _enter(tester, 'Street address', 'rue de la paix');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
