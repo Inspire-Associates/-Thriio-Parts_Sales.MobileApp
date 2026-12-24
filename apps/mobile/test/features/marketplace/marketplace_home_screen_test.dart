@@ -69,8 +69,9 @@ class _SignedInRepository extends FakeAuthRepository {
   );
 
   @override
-  Future<void> updateProfile({required String fullName, String? phone}) async {
+  Future<bool> updateProfile({required String fullName, String? phone}) async {
     _user.value = AuthUser(email: 'test@example.fr', fullName: fullName);
+    return true;
   }
 }
 

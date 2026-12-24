@@ -61,6 +61,9 @@ const int minListingDescriptionLength = 20;
 /// Longest description the form takes.
 const int maxListingDescriptionLength = 5000;
 
+/// Longest storage place, e.g. "1st floor - left shelf B2". Matches the API.
+const int maxListingStorageLength = 80;
+
 /// Photos per listing, the API's limit.
 const int maxListingPhotos = 10;
 
@@ -173,6 +176,7 @@ class SellerListing {
     this.condition,
     this.oemNumber,
     this.brand,
+    this.storageLocation,
     this.deliveryDaysMin,
     this.deliveryDaysMax,
     this.quantity = 1,
@@ -197,6 +201,7 @@ class SellerListing {
       condition: ListingCondition.fromApi(json['condition']),
       oemNumber: json['oemNumber'] as String?,
       brand: json['brand'] as String?,
+      storageLocation: json['storageLocation'] as String?,
       deliveryDaysMin: (json['deliveryDaysMin'] as num?)?.toInt(),
       deliveryDaysMax: (json['deliveryDaysMax'] as num?)?.toInt(),
       quantity: (json['quantity'] as num?)?.toInt() ?? 1,
@@ -231,6 +236,9 @@ class SellerListing {
   final ListingCondition? condition;
   final String? oemNumber;
   final String? brand;
+
+  /// Where the seller keeps the part, free text ("1st floor - left shelf B2").
+  final String? storageLocation;
   final int? deliveryDaysMin;
   final int? deliveryDaysMax;
 
@@ -267,6 +275,7 @@ class SellerListing {
     ListingCondition? Function()? condition,
     String? Function()? oemNumber,
     String? Function()? brand,
+    String? Function()? storageLocation,
     int? Function()? deliveryDaysMin,
     int? Function()? deliveryDaysMax,
     int? quantity,
@@ -284,6 +293,9 @@ class SellerListing {
     condition: condition == null ? this.condition : condition(),
     oemNumber: oemNumber == null ? this.oemNumber : oemNumber(),
     brand: brand == null ? this.brand : brand(),
+    storageLocation: storageLocation == null
+        ? this.storageLocation
+        : storageLocation(),
     deliveryDaysMin: deliveryDaysMin == null
         ? this.deliveryDaysMin
         : deliveryDaysMin(),
@@ -308,6 +320,7 @@ class ListingChanges {
     this.condition,
     this.oemNumber,
     this.brand,
+    this.storageLocation,
     this.deliveryDaysMin,
     this.deliveryDaysMax,
     this.clearDeliveryDays = false,
@@ -322,6 +335,9 @@ class ListingChanges {
   final ListingCondition? condition;
   final String? oemNumber;
   final String? brand;
+
+  /// Empty string clears it.
+  final String? storageLocation;
   final int? deliveryDaysMin;
   final int? deliveryDaysMax;
   final bool clearDeliveryDays;
@@ -342,6 +358,7 @@ class ListingChanges {
     'condition': ?condition?.apiName,
     'oemNumber': ?oemNumber,
     'brand': ?brand,
+    'storageLocation': ?storageLocation,
     if (clearDeliveryDays) ...{
       'deliveryDaysMin': null,
       'deliveryDaysMax': null,

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
+
+import '../../../ai_scan/presentation/screens/photo_upload_screen.dart'
+    show PartPhoto, PhotoAngle;
 
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../l10n/app_localizations.dart';
@@ -15,6 +18,7 @@ import '../providers/seller_listings_providers.dart';
 import '../widgets/listing_pickers.dart';
 import '../widgets/listing_widgets.dart';
 import 'listing_editor_screen.dart';
+import 'part_photo_review_screen.dart' show PhotoReviewRequest;
 
 /// "Add new part": the whole listing on one page. The button creates the
 /// draft, sends the photos and publishes it. When publishing is refused
@@ -34,6 +38,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
   final _price = TextEditingController();
   final _quantity = TextEditingController(text: '1');
   final _description = TextEditingController();
+  final _storage = TextEditingController();
 
   String? _categoryId;
   ListingCondition? _condition;
@@ -55,6 +60,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
     _price,
     _quantity,
     _description,
+    _storage,
   ];
 
   @override
@@ -93,25 +99,79 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
 
   // ---- photos
 
+  /// Photos go through the capture screen, then the Photo Upload screen:
+  /// its Next Step checks them and shows any that need an update. Only the
+  /// photos it hands back are added to the part.
   Future<void> _addPhotos() async {
     final l10n = AppLocalizations.of(context);
-    final room = maxListingPhotos - _photos.length;
-    if (room <= 0) {
-      _show(l10n.listingErrorTooManyPhotos(maxListingPhotos));
+    final current = [
+      for (final photo in _photos)
+        XFile.fromData(photo.bytes, name: photo.filename),
+    ];
+    final names = {
+      for (var i = 0; i < current.length; i++) current[i]: _photos[i].filename,
+    };
+    final taken = await context.push<List<XFile>>(
+      AppRoutes.sellerCapturePhotos,
+      extra: current,
+    );
+    if (taken == null || !mounted) return;
+
+    final files = taken.take(maxListingPhotos).toList();
+    for (final file in files) {
+      names.putIfAbsent(file, () => file.name);
+    }
+    final reviewed = await context.push<List<PartPhoto>>(
+      AppRoutes.sellerPhotoUpload,
+      extra: PhotoReviewRequest(
+        photos: [
+          for (var i = 0; i < files.length; i++)
+            PartPhoto(
+              id: 'photo-$i',
+              angle: i < 5 ? PhotoAngle.values[i] : PhotoAngle.extra,
+              file: files[i],
+            ),
+        ],
+        results: null,
+      ),
+    );
+    if (reviewed == null || !mounted) return;
+
+    final kept = await _pickedFrom([
+      for (final photo in reviewed.take(maxListingPhotos)) photo.file!,
+    ], names);
+    if (!mounted) return;
+    if (kept.isEmpty) {
+      _show(
+        listingFailureMessage(
+          l10n,
+          const ListingFailure(ListingFailureReason.invalidImage),
+        ),
+      );
       return;
     }
-    final source = await askListingPhotoSource(context);
-    if (source == null || !mounted) return;
-    try {
-      final picked = await ref
-          .read(listingPhotoPickerProvider)
-          .pick(source: source, limit: room);
-      if (mounted) setState(() => _photos.addAll(picked.take(room)));
-    } on PlatformException {
-      _show(l10n.photoNoAccess);
-    } on ListingFailure catch (failure) {
-      _show(listingFailureMessage(l10n, failure));
+    setState(() {
+      _photos
+        ..clear()
+        ..addAll(kept);
+    });
+  }
+
+  /// The files as the listing sends them. [names] keeps the filenames of the
+  /// photos that came from the listing; a file over the API limit is left out.
+  Future<List<PickedListingPhoto>> _pickedFrom(
+    Iterable<XFile> files,
+    Map<XFile, String> names,
+  ) async {
+    final picked = <PickedListingPhoto>[];
+    for (final file in files) {
+      final bytes = await file.readAsBytes();
+      if (bytes.length > maxListingPhotoBytes) continue;
+      picked.add(
+        PickedListingPhoto(bytes: bytes, filename: names[file] ?? file.name),
+      );
     }
+    return picked;
   }
 
   // ---- sending
@@ -152,6 +212,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
           brand: brand,
           oemNumber: oem,
           quantity: int.parse(_quantity.text.trim()),
+          storageLocation: _storage.text.trim(),
           fitments: _fitments,
         ),
       );
@@ -498,6 +559,20 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                 ? l10n.listingTooShort(minListingDescriptionLength)
                 : null,
           ),
+          const SizedBox(height: 14),
+          // Optional: for a big stock, the place the seller finds it.
+          SellerTextField(
+            label: l10n.listingStorageLabel,
+            hint: l10n.listingStorageHint,
+            icon: Icons.warehouse_outlined,
+            controller: _storage,
+            enabled: !_busy,
+            textCapitalization: TextCapitalization.sentences,
+            validator: (value) =>
+                (value ?? '').trim().length > maxListingStorageLength
+                ? l10n.listingStorageTooLong(maxListingStorageLength)
+                : null,
+          ),
         ],
       ),
     );
@@ -507,7 +582,10 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
 
   Widget _photosCard(AppLocalizations l10n) {
     final missing = _tried && _photos.isEmpty;
-    final canAdd = !_busy && _photos.length < maxListingPhotos;
+    // Always open: the capture screen shows, changes and adds the photos.
+    final label = _photos.isEmpty
+        ? l10n.listingPhotoAdd
+        : l10n.listingPhotoEdit;
 
     return SellerCard(
       child: Column(
@@ -522,10 +600,10 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
             spacing: 10,
             runSpacing: 10,
             children: [
-              if (canAdd)
+              if (!_busy)
                 Semantics(
                   button: true,
-                  label: l10n.listingPhotoAdd,
+                  label: label,
                   excludeSemantics: true,
                   child: InkWell(
                     onTap: _addPhotos,
@@ -554,7 +632,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: Text(
-                              l10n.listingPhotoAdd,
+                              label,
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,

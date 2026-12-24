@@ -41,7 +41,9 @@ abstract interface class AuthRepository {
   Future<void> updateWorkshop(WorkshopUpdate update);
 
   /// Saves the user's name and phone number. A null [phone] clears it.
-  Future<void> updateProfile({required String fullName, String? phone});
+  /// Returns false when a seller's change waits for an admin's approval:
+  /// the name and phone stay as they were until then.
+  Future<bool> updateProfile({required String fullName, String? phone});
 
   /// Uploads a new profile photo or workshop logo, replacing the old one.
   Future<void> uploadImage(
@@ -192,6 +194,9 @@ enum AuthFailureReason {
 
   /// "Submit for Verification" before every document is uploaded.
   documentsMissing,
+
+  /// A document the admin refused is still the old file: upload it again.
+  documentsRejected,
 
   /// Workshop registration: the authorized person's ID is missing or its
   /// upload is too old; upload it again.

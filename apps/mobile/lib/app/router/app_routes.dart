@@ -1,3 +1,5 @@
+import '../../features/common/auth/domain/entities/auth_user.dart';
+
 class AppRoutes {
   AppRoutes._();
 
@@ -69,6 +71,10 @@ class AppRoutes {
   // Opened on top of the seller tabs.
   static const String sellerNewListing = '/seller/listings/new';
 
+  /// Photographing a part (camera or gallery). Returns the photos to the caller.
+  static const String sellerCapturePhotos = '/seller/capture-photos';
+  static const String sellerPhotoUpload = '/seller/photo-upload';
+
   /// One of the seller's listings: edit a draft, or see where it stands.
   static const String sellerListingPattern = '/seller/listings/:id';
   static String sellerListing(String id) =>
@@ -76,8 +82,9 @@ class AppRoutes {
 
   static const String sellerPayouts = '/seller/payouts';
 
-  /// Where an account starts: sellers on their dashboard, everyone else
-  /// (guests, customers, workshops) on the marketplace.
-  static String homeFor(String? role) =>
-      role == 'SELLER' ? sellerDashboard : buyerHome;
+  /// Where an account starts: verified sellers on their dashboard, everyone
+  /// else (guests, customers, workshops, sellers not yet verified) on the
+  /// marketplace.
+  static String homeFor(AuthUser? user) =>
+      user?.isVerifiedSeller == true ? sellerDashboard : buyerHome;
 }

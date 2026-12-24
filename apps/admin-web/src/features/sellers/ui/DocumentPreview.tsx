@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Alert } from '@/shared/components/feedback/Alert';
-import { LoadingSpinner } from '@/shared/components/feedback/LoadingSpinner';
-import { Modal } from '@/shared/components/modals/Modal';
-import { Button, buttonClass } from '@/shared/components/ui/Button';
-import { sellersApi } from '../data/sellers.api';
-import type { DocumentType } from '../domain/seller';
-import { errorText } from './labels';
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Alert } from "@/shared/components/feedback/Alert";
+import { LoadingSpinner } from "@/shared/components/feedback/LoadingSpinner";
+import { Modal } from "@/shared/components/modals/Modal";
+import { Button, buttonClass } from "@/shared/components/ui/Button";
+import { sellersApi } from "../data/sellers.api";
+import type { DocumentType } from "../domain/seller";
+import { errorText } from "./labels";
 
 /**
  * The private file, fetched with the admin's token and shown in the page
@@ -48,8 +48,18 @@ export function DocumentPreview(props: {
       onClose={props.onClose}
       actions={
         <>
-          {url && <a className={buttonClass('outline', 'sm')} href={url} download={props.fileName}>{t('sellers.download')}</a>}
-          <Button size="sm" onClick={props.onClose}>{t('common.close')}</Button>
+          {url && (
+            <a
+              className={buttonClass("outline", "sm")}
+              href={url}
+              download={props.fileName}
+            >
+              {t("sellers.download")}
+            </a>
+          )}
+          <Button size="sm" onClick={props.onClose}>
+            {t("common.close")}
+          </Button>
         </>
       }
     >
@@ -58,10 +68,18 @@ export function DocumentPreview(props: {
           <Alert tone="error">{errorText(t, error)}</Alert>
         ) : !url ? (
           <LoadingSpinner />
-        ) : props.contentType.startsWith('image/') ? (
-          <img src={url} alt={props.fileName} className="max-h-full max-w-full object-contain" />
+        ) : props.contentType.startsWith("image/") ? (
+          <img
+            src={url}
+            alt={props.fileName}
+            className="max-h-full max-w-full object-contain"
+          />
         ) : (
-          <iframe src={url} title={props.fileName} className="size-full border-0" />
+          <iframe
+            src={url}
+            title={props.fileName}
+            className="size-full border-0"
+          />
         )}
       </div>
     </Modal>

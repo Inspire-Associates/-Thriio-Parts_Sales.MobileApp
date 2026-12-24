@@ -22,7 +22,6 @@ export function TopBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => 
       </button>
       <div className="flex items-center gap-2 lg:hidden">
         <Logo />
-        <span className="hidden font-heading text-lg font-bold text-heading min-[400px]:inline">Thriio</span>
       </div>
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">

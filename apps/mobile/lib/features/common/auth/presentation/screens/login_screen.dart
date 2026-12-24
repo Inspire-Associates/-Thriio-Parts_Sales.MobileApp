@@ -11,6 +11,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/widgets/branding/app_logo.dart';
 import '../../../../../shared/widgets/buttons/app_primary_button.dart';
 import '../../../../../shared/widgets/feedback/app_toast.dart';
+import '../../../../seller/registration/presentation/providers/seller_providers.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../providers/auth_repository_provider.dart';
 import '../widgets/auth_ui.dart';
@@ -98,7 +99,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
-    _leaveSignedIn();
+    unawaited(_leaveSignedIn());
 
     messenger
       ..hideCurrentSnackBar()
@@ -178,15 +179,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       extra: _email,
     );
     // The reset signed the user in: leave the login screen too.
-    if (signedIn == true && mounted) _leaveSignedIn();
+    if (signedIn == true && mounted) unawaited(_leaveSignedIn());
   }
 
-  /// Sellers start on their dashboard, wherever the login was opened from.
-  /// Everyone else goes back to where they were, or to the marketplace.
-  void _leaveSignedIn() {
+  /// Verified sellers start on their dashboard, wherever the login was
+  /// opened from. Everyone else goes back to where they were, or to the
+  /// marketplace.
+  Future<void> _leaveSignedIn() async {
     final role = ref.read(authRepositoryProvider).currentUser.value?.role;
     if (role == 'SELLER') {
-      context.go(AppRoutes.sellerDashboard);
+      await refreshSellerStatus(ref);
+      if (!mounted) return;
+      context.go(
+        AppRoutes.homeFor(ref.read(authRepositoryProvider).currentUser.value),
+      );
     } else if (context.canPop()) {
       context.pop(true);
     } else {

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,7 @@ import 'package:thriio/features/seller/listings/domain/seller_listing.dart';
 import 'package:thriio/features/seller/listings/presentation/providers/seller_listings_providers.dart';
 import 'package:thriio/features/seller/listings/presentation/screens/listing_editor_screen.dart';
 import 'package:thriio/features/seller/listings/presentation/screens/new_listing_screen.dart';
+import 'package:thriio/features/seller/listings/presentation/screens/part_photo_review_screen.dart';
 import 'package:thriio/features/seller/listings/presentation/screens/seller_listings_screen.dart';
 import 'package:thriio/l10n/app_localizations.dart';
 
@@ -90,6 +92,37 @@ Widget _app({
       GoRoute(
         path: AppRoutes.sellerNewListing,
         builder: (_, _) => const NewListingScreen(),
+      ),
+      // The part photo screen needs a camera: here it hands back one photo.
+      GoRoute(
+        path: AppRoutes.sellerCapturePhotos,
+        builder: (context, state) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              // Keeps the photos it was given and adds one more.
+              onPressed: () => context.pop([
+                ...(state.extra as List<XFile>?) ?? const <XFile>[],
+                XFile.fromData(
+                  Uint8List.fromList(
+                    base64Decode(
+                      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+                    ),
+                  ),
+                  name: 'part.jpg',
+                ),
+              ]),
+              child: const Text('Use these photos'),
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerPhotoUpload,
+        builder: (context, state) => PartPhotoReviewScreen(
+          logo: const SizedBox(width: 110),
+          initialPhotos: (state.extra as PhotoReviewRequest).photos,
+          initialResults: (state.extra as PhotoReviewRequest).results,
+        ),
       ),
       GoRoute(
         path: AppRoutes.sellerListingPattern,
@@ -557,11 +590,12 @@ void main() {
       expect(find.text('Peugeot 208 (2012–2019)'), findsOneWidget);
 
       await _tap(tester, find.text('Add photos'));
-      await _tap(tester, find.text('Choose from the gallery'));
-      expect(picker.asked.single, (
-        ListingPhotoSource.gallery,
-        maxListingPhotos,
-      ));
+      await _tap(tester, find.text('Use these photos'));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Next Step'));
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      });
+      await tester.pump();
       expect(find.text('Cover'), findsOneWidget);
 
       await _tap(tester, find.text('List part on Thriio'));
@@ -607,7 +641,12 @@ void main() {
       await _tap(tester, find.text('208'));
       await _tap(tester, find.text('Done (1)'));
       await _tap(tester, find.text('Add photos'));
-      await _tap(tester, find.text('Upload a file'));
+      await _tap(tester, find.text('Use these photos'));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Next Step'));
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      });
+      await tester.pump();
 
       await _tap(tester, find.text('List part on Thriio'));
 
@@ -688,10 +727,7 @@ void main() {
       // A photo from the gallery becomes the cover.
       await _tap(tester, find.text('Add photos'));
       await _tap(tester, find.text('Choose from the gallery'));
-      expect(picker.asked.single, (
-        ListingPhotoSource.gallery,
-        maxListingPhotos,
-      ));
+      expect(picker.asked.last, (ListingPhotoSource.gallery, maxListingPhotos));
       expect(find.text('Cover'), findsOneWidget);
 
       await _tap(tester, find.text('Choose a category').first);

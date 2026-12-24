@@ -11,16 +11,97 @@
     "finance": "Finance", "catalogue": "Catalogue"
   },
   "auth": {
-    "title": "Connexion", "subtitle": "Portail admin Thriio", "email": "E-mail", "password": "Mot de passe", "submit": "Se connecter",
+    "title": "Connexion admin",
+    "subtitle": "Connectez-vous pour accéder au portail admin Thriio.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "submit": "Se connecter",
     "errors": {
       "INVALID_CREDENTIALS": "E-mail ou mot de passe incorrect.",
       "TOO_MANY_ATTEMPTS": "Trop de mots de passe erronés. Réessayez dans 15 minutes.",
       "TOO_MANY_REQUESTS": "Trop de tentatives. Patientez une minute.",
       "VALIDATION_FAILED": "Saisissez un e-mail valide et votre mot de passe.",
-      "NETWORK": "L'API Thriio est injoignable. Est-elle démarrée ?"
+      "NETWORK": "L'API Thriio est injoignable. Est-elle démarrée ?",
+      "INVALID_RESET_TOKEN": "Ce lien de réinitialisation est invalide, déjà utilisé ou expiré. Demandez-en un nouveau."
+    },
+    "portal": "Portail admin",
+    "heroTitle": "Marketplace pièces auto\nPortail admin",
+    "heroCopy": "Gérez les utilisateurs, annonces, commandes, livraisons, paiements et opérations de la plateforme en un seul endroit.",
+    "partsAlt": "Pièces automobiles : une roue, un filtre, un disque de frein et un alternateur",
+    "features": {
+      "users": "Gestion des\nutilisateurs",
+      "listings": "Annonces &\nstock",
+      "orders": "Commandes &\nlivraisons",
+      "reports": "Rapports &\nanalyses"
+    },
+    "emailPlaceholder": "Saisissez l’e-mail admin",
+    "passwordPlaceholder": "Saisissez le mot de passe",
+    "remember": "Se souvenir de moi",
+    "forgot": "Mot de passe oublié ?",
+    "secured": "Protégé par une sécurité de niveau entreprise",
+    "security": {
+      "secureAccess": "Accès\nsécurisé",
+      "roleControl": "Contrôle\npar rôle",
+      "activityLogs": "Journal\nd’activité"
+    },
+    "forgotPage": {
+      "heroTitle": "Mot de passe\noublié ?",
+      "heroCopy": "Pas d’inquiétude ! Saisissez votre e-mail admin et nous vous enverrons un lien de réinitialisation.",
+      "artAlt": "Un ordinateur portable avec un cadenas et un mot de passe masqué, une enveloppe et un signe d’actualisation",
+      "title": "Réinitialiser le mot de passe",
+      "subtitle": "Saisissez votre e-mail admin pour recevoir un lien de réinitialisation.",
+      "email": "Adresse e-mail admin",
+      "emailPlaceholder": "Saisissez votre e-mail admin",
+      "submit": "Envoyer le lien",
+      "sent": "Si un compte admin existe pour {{email}}, un lien de réinitialisation est en route. Il ne sert qu’une fois et expire dans 30 minutes. Pensez à vérifier vos spams.",
+      "sendAgain": "Renvoyer le lien",
+      "invalidEmail": "Saisissez une adresse e-mail valide.",
+      "remember": "Vous vous souvenez de votre mot de passe ?",
+      "back": "Retour à la connexion"
+    },
+    "resetPage": {
+      "heroTitle": "Créez un nouveau\nmot de passe",
+      "heroCopy": "Choisissez un mot de passe solide que vous n’utilisez nulle part ailleurs. Le lien ne sert qu’une fois.",
+      "title": "Nouveau mot de passe",
+      "subtitle": "Choisissez un nouveau mot de passe pour votre compte admin.",
+      "newPassword": "Nouveau mot de passe",
+      "newPasswordPlaceholder": "Saisissez le nouveau mot de passe",
+      "confirm": "Confirmer le mot de passe",
+      "confirmPlaceholder": "Saisissez-le à nouveau",
+      "rulesTitle": "Votre mot de passe doit contenir :",
+      "rules": {
+        "length": "Au moins 8 caractères",
+        "upper": "Une majuscule",
+        "lower": "Une minuscule",
+        "digit": "Un chiffre",
+        "special": "Un caractère spécial"
+      },
+      "mismatch": "Les deux mots de passe sont différents.",
+      "submit": "Mettre à jour",
+      "done": "Votre mot de passe a été mis à jour. Connectez-vous avec le nouveau mot de passe.",
+      "toSignIn": "Aller à la connexion",
+      "missingToken": "Cette page a besoin du lien reçu par e-mail. Demandez un nouveau lien.",
+      "requestNew": "Demander un nouveau lien"
     }
   },
+  "profileChanges": {
+    "title": "Modifications de nom et de téléphone",
+    "subtitle": "Les vendeurs ne changent leur nom ou téléphone qu’après votre validation. La validation applique les nouvelles informations et envoie un e-mail au vendeur.",
+    "back": "Retour aux vendeurs",
+    "empty": "Aucune modification en attente de validation.",
+    "name": "Nom",
+    "phone": "Téléphone",
+    "approve": "Valider",
+    "reject": "Refuser",
+    "approveTitle": "Valider cette modification ?",
+    "approveBody": "Le nom et le téléphone du vendeur seront mis à jour, et un e-mail lui sera envoyé.",
+    "rejectTitle": "Refuser cette modification ?",
+    "rejectHint": "Indiquez pourquoi, pour que le vendeur sache quoi corriger. Ce motif lui est envoyé par e-mail."
+  },
   "sellers": {
+    "profileChangesLink": "Modifications de nom et téléphone",
     "title": "Vérification des vendeurs",
     "subtitle": "Comparez les justificatifs de chaque vendeur avec ses informations, puis approuvez ou refusez.",
     "search": "Entreprise, contact, e-mail, SIRET ou SEL-…",

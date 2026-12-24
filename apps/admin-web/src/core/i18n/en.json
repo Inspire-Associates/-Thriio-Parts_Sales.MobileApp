@@ -11,16 +11,97 @@
     "finance": "Finance", "catalogue": "Catalogue"
   },
   "auth": {
-    "title": "Sign in", "subtitle": "Thriio admin portal", "email": "Email", "password": "Password", "submit": "Sign in",
+    "title": "Admin Login",
+    "subtitle": "Sign in to access the Thriio Admin Portal.",
+    "email": "Email Address",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign In",
     "errors": {
       "INVALID_CREDENTIALS": "Wrong email or password.",
       "TOO_MANY_ATTEMPTS": "Too many wrong passwords. Try again in 15 minutes.",
       "TOO_MANY_REQUESTS": "Too many attempts. Wait a minute and try again.",
       "VALIDATION_FAILED": "Enter a valid email and your password.",
-      "NETWORK": "The Thriio API cannot be reached. Is it running?"
+      "NETWORK": "The Thriio API cannot be reached. Is it running?",
+      "INVALID_RESET_TOKEN": "This reset link is invalid, already used or expired. Ask for a new one."
+    },
+    "portal": "Admin Portal",
+    "heroTitle": "Auto Parts Marketplace\nAdmin Portal",
+    "heroCopy": "Manage users, listings, orders, deliveries, payments and platform operations in one place.",
+    "partsAlt": "Automotive parts including a wheel, filter, brake disc and alternator",
+    "features": {
+      "users": "User\nManagement",
+      "listings": "Listings &\nInventory",
+      "orders": "Orders &\nDeliveries",
+      "reports": "Reports &\nAnalytics"
+    },
+    "emailPlaceholder": "Enter admin email",
+    "passwordPlaceholder": "Enter password",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "secured": "Secured by enterprise-grade security",
+    "security": {
+      "secureAccess": "Secure\nAccess",
+      "roleControl": "Role-based\nControl",
+      "activityLogs": "Activity\nLogs"
+    },
+    "forgotPage": {
+      "heroTitle": "Forgot Your\nPassword?",
+      "heroCopy": "No worries! Enter your admin email and we'll send a password reset link to your inbox.",
+      "artAlt": "A laptop with a padlock and a hidden password, an envelope and a refresh sign",
+      "title": "Reset Password",
+      "subtitle": "Enter your admin email to receive a password reset link.",
+      "email": "Admin Email Address",
+      "emailPlaceholder": "Enter your admin email",
+      "submit": "Send Reset Link",
+      "sent": "If an admin account exists for {{email}}, a reset link is on its way. It works once and expires in 30 minutes. Check your spam folder too.",
+      "sendAgain": "Send it again",
+      "invalidEmail": "Enter a valid email address.",
+      "remember": "Remember your password?",
+      "back": "Back to Login"
+    },
+    "resetPage": {
+      "heroTitle": "Create a New\nPassword",
+      "heroCopy": "Choose a strong password you don't use anywhere else. The reset link works only once.",
+      "title": "New Password",
+      "subtitle": "Choose a new password for your admin account.",
+      "newPassword": "New Password",
+      "newPasswordPlaceholder": "Enter new password",
+      "confirm": "Confirm Password",
+      "confirmPlaceholder": "Enter new password again",
+      "rulesTitle": "Your password needs:",
+      "rules": {
+        "length": "At least 8 characters",
+        "upper": "An uppercase letter",
+        "lower": "A lowercase letter",
+        "digit": "A number",
+        "special": "A special character"
+      },
+      "mismatch": "The two passwords are different.",
+      "submit": "Update Password",
+      "done": "Your password has been updated. Sign in with your new password.",
+      "toSignIn": "Go to Login",
+      "missingToken": "This page needs the link from the reset email. Ask for a new link.",
+      "requestNew": "Request a new link"
     }
   },
+  "profileChanges": {
+    "title": "Name and phone changes",
+    "subtitle": "Sellers change their name or phone only after you approve it. Approving applies the new details and emails the seller.",
+    "back": "Back to sellers",
+    "empty": "No change is waiting for approval.",
+    "name": "Name",
+    "phone": "Phone",
+    "approve": "Approve",
+    "reject": "Refuse",
+    "approveTitle": "Approve this change?",
+    "approveBody": "The seller’s name and phone will be updated and they will be emailed.",
+    "rejectTitle": "Refuse this change?",
+    "rejectHint": "Say why, so the seller knows what to fix. The seller is emailed this reason."
+  },
   "sellers": {
+    "profileChangesLink": "Name and phone changes",
     "title": "Seller verification",
     "subtitle": "Check each seller's documents against their business details, then approve or reject.",
     "search": "Business, contact, email, SIRET or SEL-…",

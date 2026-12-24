@@ -116,9 +116,8 @@ class _StatusView extends ConsumerWidget {
           _SubmittedDocuments(application: application),
           const SizedBox(height: 4),
           FilledButton.icon(
-            onPressed: () => context.go(
-              AppRoutes.homeFor(ref.read(currentUserProvider)?.role),
-            ),
+            onPressed: () =>
+                context.go(AppRoutes.homeFor(ref.read(currentUserProvider))),
             icon: const Icon(Icons.home_outlined),
             label: Text(l10n.sellerBackHome),
             style: FilledButton.styleFrom(

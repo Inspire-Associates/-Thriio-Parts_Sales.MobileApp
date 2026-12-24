@@ -2,6 +2,9 @@
 @import './variables.css';
 @import './typography.css';
 
+/* Laptops with little height (1366x768, 1280x720): the sign-in page tightens up. */
+@custom-variant short (@media (min-width: 1024px) and (max-height: 820px));
+
 @layer base {
   body {
     @apply bg-background font-sans text-sm text-ink antialiased;

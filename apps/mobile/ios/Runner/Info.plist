@@ -25,9 +25,9 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Thriio uses the camera to take your profile photo or workshop logo.</string>
+	<string>Thriio uses the camera to take photos of your parts for your listings, and your profile photo or workshop logo.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Thriio uses your photos so you can choose a profile photo or workshop logo.</string>
+	<string>Thriio uses your photos so you can choose photos of your parts for your listings, or a profile photo or workshop logo.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

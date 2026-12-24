@@ -10,4 +10,10 @@ export type AdminSession = {
 export const authApi = {
   login: (email: string, password: string) =>
     postJson<AdminSession>('/admin/auth/login', { email, password }),
+  /** Always succeeds for a valid email, whether or not it is an admin's. */
+  forgotPassword: (email: string, locale: 'fr' | 'en') =>
+    postJson<void>('/admin/auth/forgot-password', { email, locale }),
+  /** `token` comes from the emailed link. */
+  resetPassword: (token: string, newPassword: string) =>
+    postJson<void>('/admin/auth/reset-password', { token, newPassword }),
 };

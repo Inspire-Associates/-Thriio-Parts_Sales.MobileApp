@@ -6,6 +6,9 @@ import '../../../common/auth/data/repositories/http_auth_repository.dart';
 import '../../../common/auth/domain/repositories/auth_repository.dart';
 import '../domain/seller_listing.dart';
 
+/// A photo to check or send: its bytes and the name it is sent under.
+typedef PhotoFile = ({Uint8List bytes, String filename});
+
 /// The signed-in seller's listings: write a draft, add photos, publish.
 abstract class SellerListingsRepository {
   /// Newest first.
@@ -25,6 +28,10 @@ abstract class SellerListingsRepository {
     Uint8List bytes, {
     required String filename,
   });
+
+  /// Checks photos before they are listed; nothing is stored. One list of
+  /// issue codes per photo, in order; an empty list means it passed.
+  Future<List<List<String>>> checkPhotoQuality(List<PhotoFile> photos);
 
   /// The next one becomes the cover if this was it.
   Future<SellerListing> removePhoto(String id, String photoId);
@@ -63,6 +70,40 @@ class HttpSellerListingsRepository implements SellerListingsRepository {
   static const _base = '/sellers/me/listings';
 
   static String _one(String id) => '$_base/${Uri.encodeComponent(id)}';
+
+  @override
+  Future<List<List<String>>> checkPhotoQuality(List<PhotoFile> photos) async {
+    try {
+      final body = await _auth.authorized(
+        'POST',
+        '$_base/photo-quality-check',
+        // Built per attempt: a FormData can only be sent once.
+        () => FormData.fromMap({
+          'files': [
+            for (final photo in photos)
+              MultipartFile.fromBytes(photo.bytes, filename: photo.filename),
+          ],
+        }),
+      );
+      final results = List<List<String>?>.filled(photos.length, null);
+      for (final row in body['results'] as List? ?? const []) {
+        if (row is! Map<String, dynamic>) continue;
+        final index = row['index'];
+        if (index is! int || index < 0 || index >= photos.length) continue;
+        results[index] = [
+          for (final code in row['issues'] as List? ?? const [])
+            if (code is String) code,
+        ];
+      }
+      // A photo without an answer must never count as passed.
+      if (results.contains(null)) {
+        throw const ListingFailure(ListingFailureReason.network);
+      }
+      return [for (final result in results) result!];
+    } on AuthFailure catch (failure) {
+      throw listingFailureOf(failure);
+    }
+  }
 
   Future<SellerListing> _call(
     String method,
@@ -134,6 +175,10 @@ class HttpSellerListingsRepository implements SellerListingsRepository {
 /// Kept in memory, for running the app without the API. Starts with a few
 /// sample listings; publishing works as for a verified seller.
 class FakeSellerListingsRepository implements SellerListingsRepository {
+  @override
+  Future<List<List<String>>> checkPhotoQuality(List<PhotoFile> photos) async =>
+      photos.map((_) => const <String>[]).toList();
+
   FakeSellerListingsRepository({
     List<SellerListing>? listings,
     this.delay = const Duration(milliseconds: 250),
@@ -297,6 +342,11 @@ class FakeSellerListingsRepository implements SellerListingsRepository {
         brand: changes.brand == null
             ? null
             : () => changes.brand!.isEmpty ? null : changes.brand,
+        storageLocation: changes.storageLocation == null
+            ? null
+            : () => changes.storageLocation!.isEmpty
+                  ? null
+                  : changes.storageLocation,
         deliveryDaysMin: changes.clearDeliveryDays
             ? () => null
             : changes.deliveryDaysMin == null

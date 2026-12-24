@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { access, type SectionId } from '@/app/access';
 import { useSession } from '@/core/auth/session';
+import { ThriioLogo } from '@/shared/components/ThriioLogo';
 
 const sectionPath: Record<SectionId, string> = {
   overview: '/', sellers: '/sellers', buyers: '/buyers', moderation: '/moderation', orders: '/orders',
@@ -9,19 +10,17 @@ const sectionPath: Record<SectionId, string> = {
   promotions: '/promotions', integrations: '/integrations', settings: '/settings', audit: '/audit',
 };
 
-export function Logo() {
-  return <span className="grid size-8 shrink-0 place-items-center rounded-md bg-accent font-heading text-base font-extrabold text-inverse">T</span>;
+/** The mobile app's logo. On the navy menu the name is white (darkBackground). */
+export function Logo({ darkBackground = false }: { darkBackground?: boolean }) {
+  return <ThriioLogo darkBackground={darkBackground} className="h-8" />;
 }
 
 export function Brand() {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-2.5">
-      <Logo />
-      <div className="leading-tight">
-        <div className="font-heading text-lg font-bold">Thriio</div>
-        <div className="text-xs text-inverse/70">{t('app.subtitle')}</div>
-      </div>
+    <div className="grid gap-1 leading-tight">
+      <Logo darkBackground />
+      <div className="text-xs text-inverse/70">{t('app.subtitle')}</div>
     </div>
   );
 }

@@ -128,14 +128,27 @@ class HttpAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> updateProfile({required String fullName, String? phone}) async {
-    final user = AuthUser.fromJson(
-      await authorized('PATCH', '/users/me', {
-        'fullName': fullName,
-        'phone': phone,
-      }),
-    );
+  Future<bool> updateProfile({required String fullName, String? phone}) async {
+    final json = await authorized('PATCH', '/users/me', {
+      'fullName': fullName,
+      'phone': phone,
+    });
+    final user = AuthUser.fromJson(json)
+        .copyWith(sellerVerified: _user.value?.sellerVerified ?? false);
 
+    await _tokens.saveUser(jsonEncode(user.toJson()));
+    _user.value = user;
+    // A seller's change waits for approval: the server returns it as pending.
+    return json['pendingProfileChange'] == null;
+  }
+
+  /// The seller's status from the API (see HttpSellerRepository). Kept in
+  /// the saved session, so the app opens on the right home.
+  Future<void> setSellerVerified(bool verified) async {
+    final current = _user.value;
+    if (current == null || current.sellerVerified == verified) return;
+
+    final user = current.copyWith(sellerVerified: verified);
     await _tokens.saveUser(jsonEncode(user.toJson()));
     _user.value = user;
   }
@@ -177,6 +190,7 @@ class HttpAuthRepository implements AuthRepository {
       fullName: current.fullName,
       role: current.role,
       avatarUrl: url,
+      sellerVerified: current.sellerVerified,
     );
     await _tokens.saveUser(jsonEncode(user.toJson()));
     _user.value = user;
@@ -525,7 +539,13 @@ class HttpAuthRepository implements AuthRepository {
   // =========================
 
   Future<void> _saveSession(Map<String, dynamic> data) async {
-    final user = AuthUser.fromJson(data['user'] as Map<String, dynamic>);
+    var user = AuthUser.fromJson(data['user'] as Map<String, dynamic>);
+    // A token refresh keeps the seller status already read. A different
+    // account starts unverified until the app reads its status.
+    final previous = _user.value;
+    if (previous != null && previous.email == user.email) {
+      user = user.copyWith(sellerVerified: previous.sellerVerified);
+    }
 
     await _tokens.saveSession(
       accessToken: data['accessToken'] as String,
@@ -566,6 +586,7 @@ class HttpAuthRepository implements AuthRepository {
       'INVALID_IMAGE' || 'FILE_TOO_LARGE' => AuthFailureReason.invalidImage,
       'INVALID_FILE' => AuthFailureReason.invalidFile,
       'DOCUMENTS_MISSING' => AuthFailureReason.documentsMissing,
+      'DOCUMENTS_REJECTED' => AuthFailureReason.documentsRejected,
       'AUTHORIZED_ID_REQUIRED' => AuthFailureReason.authorizedIdRequired,
       'APPLICATION_LOCKED' => AuthFailureReason.applicationLocked,
       'UNKNOWN_PART' => AuthFailureReason.partUnavailable,

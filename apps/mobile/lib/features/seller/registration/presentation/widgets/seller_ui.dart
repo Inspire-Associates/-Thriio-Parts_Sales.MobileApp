@@ -99,7 +99,7 @@ class SellerScaffold extends ConsumerWidget {
       if (context.canPop()) {
         context.pop();
       } else {
-        context.go(AppRoutes.homeFor(ref.read(currentUserProvider)?.role));
+        context.go(AppRoutes.homeFor(ref.read(currentUserProvider)));
       }
     }
 

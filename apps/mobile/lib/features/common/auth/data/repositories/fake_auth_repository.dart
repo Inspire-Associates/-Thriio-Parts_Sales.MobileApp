@@ -133,7 +133,7 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> updateProfile({required String fullName, String? phone}) async {
+  Future<bool> updateProfile({required String fullName, String? phone}) async {
     final user = currentUser.value;
     if (user == null) throw const AuthFailure(AuthFailureReason.sessionExpired);
 
@@ -143,6 +143,7 @@ class FakeAuthRepository implements AuthRepository {
       fullName: fullName,
       role: user.role,
     );
+    return true;
   }
 
   /// Photos need the real API.

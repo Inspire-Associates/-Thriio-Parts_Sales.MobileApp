@@ -414,23 +414,18 @@ void main() {
     );
   });
 
-  test(
-    "a seller's taken registration number becomes "
-    'registrationNumberAlreadyUsed',
-    () async {
-      api.routes['/auth/otp/verify'] = (
-        409,
-        {'code': 'REGISTRATION_NUMBER_ALREADY_USED'},
-      );
+  test("a seller's taken registration number becomes "
+      'registrationNumberAlreadyUsed', () async {
+    api.routes['/auth/otp/verify'] = (
+      409,
+      {'code': 'REGISTRATION_NUMBER_ALREADY_USED'},
+    );
 
-      expect(
-        await reasonOf(
-          repository.verifyEmailCode(email: 'a@b.fr', code: '1234'),
-        ),
-        AuthFailureReason.registrationNumberAlreadyUsed,
-      );
-    },
-  );
+    expect(
+      await reasonOf(repository.verifyEmailCode(email: 'a@b.fr', code: '1234')),
+      AuthFailureReason.registrationNumberAlreadyUsed,
+    );
+  });
 
   test('an expired access token is renewed and the request repeated', () async {
     tokens

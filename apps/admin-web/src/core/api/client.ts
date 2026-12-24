@@ -39,7 +39,10 @@ async function send(path: string, init: RequestInit = {}) {
 
 // Temporary thin wrapper. Replaced by packages/api-contract/ts_client once openapi.yaml exists.
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  return (await send(path, init)).json() as Promise<T>;
+  const res = await send(path, init);
+  // 204 No Content (forgot / reset password) has no body to parse.
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
 }
 
 /** A private file (seller documents), fetched with the admin's token. */

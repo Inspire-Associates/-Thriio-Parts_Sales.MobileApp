@@ -6,6 +6,7 @@ import '../../../../registration/domain/phone_number.dart';
 import '../../../../registration/presentation/widgets/phone_country_prefix.dart';
 import '../../../../../../l10n/app_localizations.dart';
 import '../../../../../../shared/widgets/buttons/app_primary_button.dart';
+import '../../../application/account_controller.dart';
 import '../../../../auth/domain/entities/account_details.dart';
 import '../../../../auth/domain/repositories/auth_repository.dart';
 import '../../../../auth/presentation/providers/auth_repository_provider.dart';
@@ -87,16 +88,21 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     setState(() => _saving = true);
 
     try {
-      await ref
+      final applied = await ref
           .read(authRepositoryProvider)
           .updateProfile(
             fullName: _name.text.trim(),
             phone: phone.isEmpty ? null : phone,
           );
+      ref.invalidate(accountDetailsProvider);
 
       messenger.showSnackBar(
         SnackBar(
-          content: Text(l10n.accountProfileSaved),
+          content: Text(
+            applied
+                ? l10n.accountProfileSaved
+                : l10n.accountProfileSentForApproval,
+          ),
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppColors.primary,
         ),
@@ -125,6 +131,26 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.details.pendingChange != null) ...[
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.hourglass_top_rounded,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(l10n.accountProfilePending)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           TextFormField(
             controller: _name,
             enabled: !_saving,

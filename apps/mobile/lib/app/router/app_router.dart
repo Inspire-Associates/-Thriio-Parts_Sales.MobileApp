@@ -1,5 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
+
+import '../../features/common/auth/domain/entities/auth_user.dart';
 
 import '../../features/buyer/cart/presentation/screens/cart_screen.dart';
 import '../../features/buyer/checkout/presentation/screens/checkout_screen.dart';
@@ -19,6 +23,8 @@ import '../../features/marketplace/categories/data/part_categories.dart';
 import '../../features/marketplace/categories/presentation/screens/categories_screen.dart';
 import '../../features/marketplace/home/presentation/screens/marketplace_home_screen.dart';
 import '../../features/marketplace/parts/presentation/screens/part_details_screen.dart';
+import '../../features/seller/ai_scan/presentation/screens/capture_part_photos_screen.dart';
+import '../../features/seller/listings/presentation/screens/part_photo_review_screen.dart';
 import '../../features/seller/dashboard/presentation/screens/seller_dashboard_screen.dart';
 import '../../features/seller/listings/presentation/screens/listing_editor_screen.dart';
 import '../../features/seller/listings/presentation/screens/new_listing_screen.dart';
@@ -27,6 +33,7 @@ import '../../features/seller/navigation/seller_navigation_shell.dart';
 import '../../features/seller/registration/presentation/screens/seller_business_details_screen.dart';
 import '../../features/seller/registration/presentation/screens/seller_status_screen.dart';
 import '../../features/seller/registration/presentation/screens/seller_verification_screen.dart';
+import '../../shared/widgets/branding/app_logo.dart';
 import '../../shared/widgets/feedback/app_placeholder_screen.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -57,11 +64,33 @@ GoRoute _placeholderRoute({
   );
 }
 
-GoRouter createAppRouter() {
+/// Seller screens that open before the admin has verified the seller: the
+/// registration, its verification and the status page.
+const Set<String> _unverifiedSellerPaths = {
+  AppRoutes.sellerRegister,
+  AppRoutes.sellerVerification,
+  AppRoutes.sellerStatus,
+};
+
+/// Keeps seller screens for verified sellers. An unverified seller, and so
+/// a seller still in registration, is sent to the marketplace instead.
+String? _sellerGate(AuthUser? user, String path) {
+  if (user == null || user.role != 'SELLER' || user.sellerVerified) return null;
+  if (!path.startsWith('/seller/')) return null;
+  if (_unverifiedSellerPaths.contains(path)) return null;
+  return AppRoutes.buyerHome;
+}
+
+GoRouter createAppRouter({required ValueListenable<AuthUser?> currentUser}) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
 
     initialLocation: AppRoutes.splash,
+
+    // Checks again whenever the signed-in user changes.
+    refreshListenable: currentUser,
+    redirect: (context, state) =>
+        _sellerGate(currentUser.value, state.matchedLocation),
 
     routes: [
       GoRoute(
@@ -215,6 +244,28 @@ GoRouter createAppRouter() {
         path: AppRoutes.sellerNewListing,
         name: 'sellerNewListing',
         builder: (context, state) => const NewListingScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.sellerCapturePhotos,
+        name: 'sellerCapturePhotos',
+        builder: (context, state) => CapturePartPhotosScreen(
+          logo: const AppLogo(width: 110, isDarkBackground: true),
+          // The photos already on the listing, to show and change here.
+          initialPhotos: (state.extra as List<XFile>?) ?? const [],
+          // Hands the photos back to the screen that opened this one.
+          onContinue: (photos) async => context.pop(photos),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerPhotoUpload,
+        name: 'sellerPhotoUpload',
+        builder: (context, state) => PartPhotoReviewScreen(
+          logo: const AppLogo(width: 110, isDarkBackground: true),
+          initialPhotos:
+              (state.extra as PhotoReviewRequest?)?.photos ?? const [],
+          initialResults: (state.extra as PhotoReviewRequest?)?.results,
+        ),
       ),
 
       GoRoute(

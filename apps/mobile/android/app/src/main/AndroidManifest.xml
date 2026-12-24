@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Camera: the seller photographs the parts (audio is not recorded). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <!-- Internet permission -->
     <uses-permission
         android:name="android.permission.INTERNET" />

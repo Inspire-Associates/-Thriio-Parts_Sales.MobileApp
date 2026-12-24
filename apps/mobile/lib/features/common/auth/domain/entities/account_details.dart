@@ -10,10 +10,12 @@ class AccountDetails {
     this.savedDeliveryAddress,
     this.savedBillingAddress,
     this.hasPassword = false,
+    this.pendingChange,
   });
 
   factory AccountDetails.fromJson(Map<String, dynamic> json) {
     final workshop = json['workshop'];
+    final pending = json['pendingProfileChange'];
     AddressDetails? address(String key) {
       final value = json[key];
       return value is Map<String, dynamic>
@@ -31,12 +33,21 @@ class AccountDetails {
       savedDeliveryAddress: address('deliveryAddress'),
       savedBillingAddress: address('billingAddress'),
       hasPassword: json['hasPassword'] == true,
+      pendingChange: pending is Map<String, dynamic>
+          ? (
+              fullName: (pending['fullName'] as String?) ?? '',
+              phone: pending['phone'] as String?,
+            )
+          : null,
     );
   }
 
   final String email;
   final String fullName;
   final String? phone;
+
+  /// A seller's name / phone change waiting for an admin. Null when none.
+  final ({String fullName, String? phone})? pendingChange;
 
   /// False until the user creates a password in Manage profile.
   final bool hasPassword;

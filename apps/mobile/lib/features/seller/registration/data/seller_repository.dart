@@ -44,9 +44,12 @@ class HttpSellerRepository implements SellerRepository {
     String path, [
     Object? body,
   ]) async {
-    return SellerApplication.fromJson(
+    final application = SellerApplication.fromJson(
       await _auth.authorized(method, path, body),
     );
+    // Every seller screen reads the status here, so the session stays current.
+    await _auth.setSellerVerified(application.status == SellerStatus.verified);
+    return application;
   }
 
   @override

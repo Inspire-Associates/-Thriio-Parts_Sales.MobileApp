@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
 import '../core/localization/app_language_controller.dart';
+import '../features/common/auth/presentation/providers/auth_repository_provider.dart';
 import '../l10n/app_localizations.dart';
 
 import 'router/app_router.dart';
 
-class ThriioApp extends StatefulWidget {
+class ThriioApp extends ConsumerStatefulWidget {
   const ThriioApp({super.key});
 
   @override
-  State<ThriioApp> createState() => _ThriioAppState();
+  ConsumerState<ThriioApp> createState() => _ThriioAppState();
 }
 
-class _ThriioAppState extends State<ThriioApp> {
+class _ThriioAppState extends ConsumerState<ThriioApp> {
   late final GoRouter _router;
 
   final AppLanguageController _languageController =
@@ -26,7 +28,9 @@ class _ThriioAppState extends State<ThriioApp> {
     super.initState();
 
     // Initialize the application router
-    _router = createAppRouter();
+    _router = createAppRouter(
+      currentUser: ref.read(authRepositoryProvider).currentUser,
+    );
   }
 
   @override

@@ -747,6 +747,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountProfileSaved => 'Votre profil a été mis à jour.';
 
   @override
+  String get accountProfileSentForApproval =>
+      'Envoyé à l’équipe Thriio pour validation. Nous vous écrirons à la décision.';
+
+  @override
+  String get accountProfilePending =>
+      'Une modification de votre nom ou de votre téléphone attend une validation. Vos informations restent inchangées jusque-là.';
+
+  @override
   String get accountNameRequired => 'Saisissez votre nom complet';
 
   @override
@@ -964,7 +972,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get photoInvalid =>
-      'Choisissez une image JPEG, PNG ou WebP de moins de 8 Mo.';
+      'Choisissez une photo JPG, PNG, WebP ou HEIC de moins de 8 Mo.';
 
   @override
   String get photoNeedsServer =>
@@ -1191,6 +1199,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sellerDocumentsMissing =>
       'Téléversez les trois documents avant d\'envoyer.';
+
+  @override
+  String get sellerDocumentsRejected =>
+      'Téléversez à nouveau chaque document refusé avant d\'envoyer.';
 
   @override
   String get sellerApplicationLocked =>
@@ -2533,6 +2545,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listingPhotoAdd => 'Ajouter des photos';
 
   @override
+  String get listingPhotoEdit => 'Modifier les photos';
+
+  @override
   String get listingPhotoCamera => 'Prendre une photo';
 
   @override
@@ -2593,6 +2608,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get listingDescriptionHint =>
       'État, kilométrage, ce qui est inclus, défauts éventuels…';
+
+  @override
+  String get listingStorageLabel => 'Emplacement de stockage (facultatif)';
+
+  @override
+  String get listingStorageHint => 'ex. 1er étage - étagère gauche B2';
+
+  @override
+  String listingStorageTooLong(int max) {
+    return '$max caractères au maximum.';
+  }
 
   @override
   String get listingFitmentSection => 'Véhicules compatibles';
@@ -2734,7 +2760,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listingErrorInvalidImage =>
-      'Utilisez une photo JPEG, PNG ou WebP de moins de 8 Mo.';
+      'Utilisez une photo JPG, PNG, WebP ou HEIC de moins de 8 Mo.';
 
   @override
   String get listingErrorWrongStatus =>

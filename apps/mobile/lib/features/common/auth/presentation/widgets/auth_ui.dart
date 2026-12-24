@@ -541,6 +541,7 @@ String authFailureMessage(
     AuthFailureReason.invalidImage => l10n.photoInvalid,
     AuthFailureReason.invalidFile => l10n.sellerFileInvalid,
     AuthFailureReason.documentsMissing => l10n.sellerDocumentsMissing,
+    AuthFailureReason.documentsRejected => l10n.sellerDocumentsRejected,
     AuthFailureReason.authorizedIdRequired => l10n.authorizedIdRequired,
     AuthFailureReason.applicationLocked => l10n.sellerApplicationLocked,
     AuthFailureReason.partUnavailable => l10n.checkoutPartUnavailable,

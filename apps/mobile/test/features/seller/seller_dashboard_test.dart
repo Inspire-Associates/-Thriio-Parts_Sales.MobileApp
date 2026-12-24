@@ -31,7 +31,14 @@ import 'package:thriio/shared/widgets/localization/language_selector.dart';
 
 /// A signed-in seller; logs in with a password like any account.
 class _SellerAuth extends FakeAuthRepository {
-  _SellerAuth({bool signedIn = true}) : super(delay: Duration.zero) {
+  _SellerAuth({bool signedIn = true, bool verified = true})
+    : _user = AuthUser(
+        email: email,
+        fullName: 'Claire Martin',
+        role: 'SELLER',
+        sellerVerified: verified,
+      ),
+      super(delay: Duration.zero) {
     passwords[email] = password;
     if (signedIn) _seller.value = _user;
   }
@@ -41,11 +48,7 @@ class _SellerAuth extends FakeAuthRepository {
 
   final ValueNotifier<AuthUser?> _seller = ValueNotifier(null);
 
-  static const AuthUser _user = AuthUser(
-    email: email,
-    fullName: 'Claire Martin',
-    role: 'SELLER',
-  );
+  final AuthUser _user;
 
   @override
   ValueListenable<AuthUser?> get currentUser => _seller;
@@ -307,15 +310,20 @@ void main() {
       );
     });
 
-    test(
-      'sellers start on their dashboard, everyone else on the marketplace',
-      () {
-        expect(AppRoutes.homeFor('SELLER'), AppRoutes.sellerDashboard);
-        expect(AppRoutes.homeFor('CUSTOMER'), AppRoutes.buyerHome);
-        expect(AppRoutes.homeFor('WORKSHOP'), AppRoutes.buyerHome);
-        expect(AppRoutes.homeFor(null), AppRoutes.buyerHome);
-      },
-    );
+    test('verified sellers start on their dashboard, everyone else on the marketplace', () {
+      const verified = AuthUser(
+        email: 'seller@example.fr',
+        role: 'SELLER',
+        sellerVerified: true,
+      );
+      const unverified = AuthUser(email: 'seller@example.fr', role: 'SELLER');
+      const customer = AuthUser(email: 'marie@example.fr', role: 'CUSTOMER');
+
+      expect(AppRoutes.homeFor(verified), AppRoutes.sellerDashboard);
+      expect(AppRoutes.homeFor(unverified), AppRoutes.buyerHome);
+      expect(AppRoutes.homeFor(customer), AppRoutes.buyerHome);
+      expect(AppRoutes.homeFor(null), AppRoutes.buyerHome);
+    });
   });
 
   group('Dashboard', () {
@@ -674,5 +682,33 @@ void main() {
       expect(find.byType(SellerDashboardScreen), findsOneWidget);
       expect(find.text('Open login'), findsNothing);
     });
+
+    testWidgets(
+      'an unverified seller who logs in is not sent to the dashboard',
+      (tester) async {
+        _setSize(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          _app(
+            tester,
+            dashboards: _Dashboards(),
+            auth: _SellerAuth(signedIn: false, verified: false),
+            initialLocation: '/',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await _tap(tester, find.text('Open login'));
+        await tester.enterText(find.byType(TextFormField), _SellerAuth.email);
+        await _tap(tester, find.text('Continue'));
+        await tester.enterText(
+          find.byType(TextFormField),
+          _SellerAuth.password,
+        );
+        await _tap(tester, find.text('Log In'));
+
+        // Waiting for the seller's status: no seller screens until the admin verifies.
+        expect(find.byType(SellerDashboardScreen), findsNothing);
+      },
+    );
   });
 }

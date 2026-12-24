@@ -13,6 +13,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/current_user_provider.dart';
+import '../../../../seller/registration/presentation/providers/seller_providers.dart';
 
 import '../../../../../shared/widgets/branding/app_logo.dart';
 import '../../../../../shared/widgets/backgrounds/brand_wave_background.dart';
@@ -41,19 +42,23 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     // Starts restoring the saved session while the splash shows.
     ref.read(currentUserProvider);
 
-    _navigationTimer = Timer(widget.duration, () {
-      if (!mounted) return;
+    _navigationTimer = Timer(widget.duration, () => unawaited(_goNext()));
+  }
 
-      // First launch: show onboarding.
-      // Returning user: their home, the seller dashboard for sellers.
-      final bool hasSeenOnboarding = OnboardingPreferences.instance.isCompleted;
+  Future<void> _goNext() async {
+    if (!mounted) return;
 
-      context.go(
-        hasSeenOnboarding
-            ? AppRoutes.homeFor(ref.read(currentUserProvider)?.role)
-            : AppRoutes.onboarding,
-      );
-    });
+    // First launch: show onboarding.
+    // Returning user: their home, the seller dashboard once verified.
+    final bool hasSeenOnboarding = OnboardingPreferences.instance.isCompleted;
+    if (hasSeenOnboarding) await refreshSellerStatus(ref);
+    if (!mounted) return;
+
+    context.go(
+      hasSeenOnboarding
+          ? AppRoutes.homeFor(ref.read(currentUserProvider))
+          : AppRoutes.onboarding,
+    );
   }
 
   @override

@@ -1460,6 +1460,18 @@ abstract class AppLocalizations {
   /// **'Your profile has been updated.'**
   String get accountProfileSaved;
 
+  /// No description provided for @accountProfileSentForApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the Thriio team for approval. We will email you when it is decided.'**
+  String get accountProfileSentForApproval;
+
+  /// No description provided for @accountProfilePending.
+  ///
+  /// In en, this message translates to:
+  /// **'A change to your name or phone number is waiting for approval. Your details stay the same until then.'**
+  String get accountProfilePending;
+
   /// No description provided for @accountNameRequired.
   ///
   /// In en, this message translates to:
@@ -1853,7 +1865,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Choose a JPEG, PNG or WebP image under 8 MB.'**
+  /// **'Choose a JPG, PNG, WebP or HEIC photo under 8 MB.'**
   String get photoInvalid;
 
   /// No description provided for @photoNeedsServer.
@@ -2269,6 +2281,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload all three documents before submitting.'**
   String get sellerDocumentsMissing;
+
+  /// No description provided for @sellerDocumentsRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a new copy of each refused document before submitting.'**
+  String get sellerDocumentsRejected;
 
   /// No description provided for @sellerApplicationLocked.
   ///
@@ -4544,6 +4562,12 @@ abstract class AppLocalizations {
   /// **'Add photos'**
   String get listingPhotoAdd;
 
+  /// No description provided for @listingPhotoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit photos'**
+  String get listingPhotoEdit;
+
   /// No description provided for @listingPhotoCamera.
   ///
   /// In en, this message translates to:
@@ -4657,6 +4681,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Condition, mileage, what\'s included, any marks…'**
   String get listingDescriptionHint;
+
+  /// No description provided for @listingStorageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage location (optional)'**
+  String get listingStorageLabel;
+
+  /// No description provided for @listingStorageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1st floor - left shelf B2'**
+  String get listingStorageHint;
+
+  /// No description provided for @listingStorageTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} characters.'**
+  String listingStorageTooLong(int max);
 
   /// No description provided for @listingFitmentSection.
   ///
@@ -4907,7 +4949,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingErrorInvalidImage.
   ///
   /// In en, this message translates to:
-  /// **'Use a JPEG, PNG or WebP photo under 8 MB.'**
+  /// **'Use a JPG, PNG, WebP or HEIC photo under 8 MB.'**
   String get listingErrorInvalidImage;
 
   /// No description provided for @listingErrorWrongStatus.

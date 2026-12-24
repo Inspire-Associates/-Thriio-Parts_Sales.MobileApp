@@ -1,14 +1,20 @@
 // Shapes of GET /admin/sellers and GET /admin/sellers/:id. Dates are UTC ISO strings.
 
-export type SellerStatus = 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
+export type SellerStatus =
+  "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "VERIFIED" | "REJECTED";
 
 /** The list tabs: the review queue (SUBMITTED + UNDER_REVIEW) or one status. */
-export type SellerFilter = 'TO_REVIEW' | 'VERIFIED' | 'REJECTED' | 'DRAFT';
+export type SellerFilter = "TO_REVIEW" | "VERIFIED" | "REJECTED" | "DRAFT";
 
-export type DocumentType = 'BUSINESS_REGISTRATION' | 'TAX_CERTIFICATE' | 'REPRESENTATIVE_ID';
-export type DocumentStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type DocumentType =
+  "BUSINESS_REGISTRATION" | "TAX_CERTIFICATE" | "REPRESENTATIVE_ID";
+export type DocumentStatus = "PENDING" | "APPROVED" | "REJECTED";
 
-export const DOCUMENT_TYPES: DocumentType[] = ['BUSINESS_REGISTRATION', 'TAX_CERTIFICATE', 'REPRESENTATIVE_ID'];
+export const DOCUMENT_TYPES: DocumentType[] = [
+  "BUSINESS_REGISTRATION",
+  "TAX_CERTIFICATE",
+  "REPRESENTATIVE_ID",
+];
 
 export type SellerSummary = {
   id: string;
@@ -22,7 +28,12 @@ export type SellerSummary = {
   status: SellerStatus;
   submittedAt: string | null;
   reviewedAt: string | null;
-  documents: { required: number; uploaded: number; approved: number; rejected: number };
+  documents: {
+    required: number;
+    uploaded: number;
+    approved: number;
+    rejected: number;
+  };
 };
 
 export type SellerPage = {
@@ -30,7 +41,7 @@ export type SellerPage = {
   total: number;
   page: number;
   pageSize: number;
-  counts: Record<SellerStatus | 'TO_REVIEW', number>;
+  counts: Record<SellerStatus | "TO_REVIEW", number>;
 };
 
 export type SellerDocument =
@@ -63,7 +74,11 @@ export type ReviewEvent = {
   at: string;
 };
 
-export type Blockers = { missing: DocumentType[]; pending: DocumentType[]; rejected: DocumentType[] };
+export type Blockers = {
+  missing: DocumentType[];
+  pending: DocumentType[];
+  rejected: DocumentType[];
+};
 
 export type SellerApplication = {
   id: string;
@@ -76,7 +91,12 @@ export type SellerApplication = {
   registrationNumber: string | null;
   vatRegistered: boolean | null;
   vatNumber: string | null;
-  contact: { name: string; email: string; phone: string | null; accountCreatedAt: string };
+  contact: {
+    name: string;
+    email: string;
+    phone: string | null;
+    accountCreatedAt: string;
+  };
   createdAt: string;
   submittedAt: string | null;
   reviewStartedAt: string | null;

@@ -75,6 +75,7 @@ class _EditorState extends ConsumerState<_Editor> {
   final _quantity = TextEditingController();
   final _brand = TextEditingController();
   final _oem = TextEditingController();
+  final _storage = TextEditingController();
   String? _categoryId;
   ListingCondition? _condition;
   List<ListingFitment> _fitments = const [];
@@ -105,6 +106,7 @@ class _EditorState extends ConsumerState<_Editor> {
     _quantity,
     _brand,
     _oem,
+    _storage,
   ];
 
   @override
@@ -137,6 +139,7 @@ class _EditorState extends ConsumerState<_Editor> {
     _quantity.text = '${listing.quantity}';
     _brand.text = listing.brand ?? '';
     _oem.text = listing.oemNumber ?? '';
+    _storage.text = listing.storageLocation ?? '';
     _categoryId = listing.categoryId;
     _condition = listing.condition;
     _fitments = listing.fitments;
@@ -153,6 +156,7 @@ class _EditorState extends ConsumerState<_Editor> {
     final quantity = int.tryParse(_quantity.text.trim());
     final brand = _brand.text.trim();
     final oem = _oem.text.trim();
+    final storage = _storage.text.trim();
     final fitmentIds = [for (final fitment in _fitments) fitment.modelId];
     final savedIds = [for (final fitment in listing.fitments) fitment.modelId];
 
@@ -168,6 +172,9 @@ class _EditorState extends ConsumerState<_Editor> {
           : null,
       brand: brand != (listing.brand ?? '') ? brand : null,
       oemNumber: oem != (listing.oemNumber ?? '') ? oem : null,
+      storageLocation: storage != (listing.storageLocation ?? '')
+          ? storage
+          : null,
       fitments: fitmentIds.join(',') != savedIds.join(',') ? _fitments : null,
     );
   }
@@ -631,6 +638,20 @@ class _EditorState extends ConsumerState<_Editor> {
               (value ?? '').trim().length < minListingDescriptionLength,
               l10n.listingTooShort(minListingDescriptionLength),
             ),
+          ),
+          const SizedBox(height: 14),
+          // Optional: where the seller keeps the part, for their own use.
+          SellerTextField(
+            label: l10n.listingStorageLabel,
+            hint: l10n.listingStorageHint,
+            icon: Icons.warehouse_outlined,
+            controller: _storage,
+            enabled: editable,
+            textCapitalization: TextCapitalization.sentences,
+            validator: (value) =>
+                (value ?? '').trim().length > maxListingStorageLength
+                ? l10n.listingStorageTooLong(maxListingStorageLength)
+                : null,
           ),
         ],
       ),

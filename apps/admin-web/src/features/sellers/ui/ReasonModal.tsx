@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ConfirmModal } from '@/shared/components/ConfirmModal';
-import { Alert } from '@/shared/components/feedback/Alert';
-import { Field, Textarea } from '@/shared/components/ui/Input';
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ConfirmModal } from "@/shared/components/ConfirmModal";
+import { Alert } from "@/shared/components/feedback/Alert";
+import { Field, Textarea } from "@/shared/components/ui/Input";
 
 const MIN = 5;
 const MAX = 1000;
@@ -20,8 +20,10 @@ export function ReasonModal(props: {
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
-  const [reason, setReason] = useState('');
-  useEffect(() => { if (props.open) setReason(''); }, [props.open]);
+  const [reason, setReason] = useState("");
+  useEffect(() => {
+    if (props.open) setReason("");
+  }, [props.open]);
   const trimmed = reason.trim();
 
   return (
@@ -50,8 +52,20 @@ export function ReasonModal(props: {
               </button>
             ))}
           </div>
-          <Field label={t('sellers.reason')} hint={t('sellers.reasonHint', { min: MIN, count: trimmed.length, max: MAX })}>
-            <Textarea maxLength={MAX} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus />
+          <Field
+            label={t("sellers.reason")}
+            hint={t("sellers.reasonHint", {
+              min: MIN,
+              count: trimmed.length,
+              max: MAX,
+            })}
+          >
+            <Textarea
+              maxLength={MAX}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              autoFocus
+            />
           </Field>
         </div>
       }

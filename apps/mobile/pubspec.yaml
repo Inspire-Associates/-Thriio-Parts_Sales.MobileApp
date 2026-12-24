@@ -26,6 +26,7 @@ dependencies:
   image_picker: ^1.2.4
   file_picker: ^13.6.3
   url_launcher: ^6.3.3
+  camera: ^0.12.2
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +61,8 @@ flutter:
     - assets/logos/
     - assets/icons/
     - assets/images/onboarding/
+    - assets/images/part_capture/
+    - assets/images/photo_upload/
     - assets/images/welcome/
     - assets/images/home/banners/
     - assets/images/categories/

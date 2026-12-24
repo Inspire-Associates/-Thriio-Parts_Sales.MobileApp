@@ -118,7 +118,7 @@ void main() {
 
     expect(repository.uploads, isEmpty);
     expect(
-      find.text('Choose a JPEG, PNG or WebP image under 8 MB.'),
+      find.text('Choose a JPG, PNG, WebP or HEIC photo under 8 MB.'),
       findsOneWidget,
     );
   });
