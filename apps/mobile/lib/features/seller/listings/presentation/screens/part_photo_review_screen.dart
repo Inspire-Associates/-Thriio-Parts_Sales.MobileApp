@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../../../ai_scan/presentation/screens/photo_upload_screen.dart';
 import '../../domain/seller_listing.dart' show maxListingPhotos;
@@ -9,6 +10,18 @@ import '../providers/seller_listings_providers.dart';
 /// What the review opens with: the photos and the check's answers.
 class PhotoReviewRequest {
   const PhotoReviewRequest({required this.photos, required this.results});
+
+  /// The photos the camera handed back, in the order of the guided angles.
+  PhotoReviewRequest.captured(List<XFile> files)
+    : photos = [
+        for (var i = 0; i < files.length; i++)
+          PartPhoto(
+            id: 'photo-$i',
+            angle: i < 5 ? PhotoAngle.values[i] : PhotoAngle.extra,
+            file: files[i],
+          ),
+      ],
+      results = null;
 
   final List<PartPhoto> photos;
   final Map<String, List<PhotoIssue>>? results;

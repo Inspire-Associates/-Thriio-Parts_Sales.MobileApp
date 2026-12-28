@@ -1,3 +1,5 @@
+import 'listing_catalogue.dart';
+
 import 'dart:typed_data';
 
 /// Where a listing stands. A listing is one physical part: once sold it
@@ -67,6 +69,9 @@ const int maxListingStorageLength = 80;
 /// Photos per listing, the API's limit.
 const int maxListingPhotos = 10;
 
+/// Photos per quality check request, the API's limit.
+const int maxPhotosPerQualityCheck = 5;
+
 /// Most units in stock of one listing, the API's limit.
 const int maxListingQuantity = 9999;
 
@@ -134,6 +139,16 @@ class ListingFitment {
     yearFrom: (json['yearFrom'] as num?)?.toInt(),
     yearTo: (json['yearTo'] as num?)?.toInt(),
   );
+
+  factory ListingFitment.of(VehicleMakeOption make, VehicleModelOption model) =>
+      ListingFitment(
+        modelId: model.id,
+        makeId: make.id,
+        makeName: make.name,
+        modelName: model.name,
+        yearFrom: model.yearFrom,
+        yearTo: model.yearTo,
+      );
 
   final String modelId;
   final String makeId;

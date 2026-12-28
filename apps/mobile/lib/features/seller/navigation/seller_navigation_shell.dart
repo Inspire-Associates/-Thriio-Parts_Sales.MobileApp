@@ -9,6 +9,7 @@ import '../../buyer/navigation/buyer_navigation_shell.dart';
 import '../../common/account/presentation/widgets/account_widgets.dart';
 import '../../common/account/presentation/widgets/sign_in_prompt_bar.dart';
 import '../../common/auth/presentation/providers/current_user_provider.dart';
+import '../listings/presentation/ai_add_part_flow.dart';
 
 /// The seller's tabs: Dashboard, Listings, Orders and Account, with a
 /// button in the middle to add a part.
@@ -106,7 +107,7 @@ class SellerBottomNavigation extends ConsumerWidget {
                     Expanded(
                       child: _AddPartButton(
                         label: l10n.sellerNavAddPart,
-                        onTap: () => context.push(AppRoutes.sellerNewListing),
+                        onTap: () => startAiAddPart(context),
                       ),
                     ),
                   Expanded(
@@ -135,7 +136,8 @@ class SellerBottomNavigation extends ConsumerWidget {
   }
 }
 
-/// The round "+" in the middle of the bar: opens a new listing.
+/// The round "+" in the middle of the bar: photographs a part and lets the
+/// AI fill in its listing. Typing it all in starts from the Listings tab.
 class _AddPartButton extends StatelessWidget {
   const _AddPartButton({required this.label, required this.onTap});
 

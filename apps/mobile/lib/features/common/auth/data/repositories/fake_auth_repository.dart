@@ -146,6 +146,10 @@ class FakeAuthRepository implements AuthRepository {
     return true;
   }
 
+  /// Changes need no approval here, so there are no decisions.
+  @override
+  Future<void> markDecisionSeen(String id) async {}
+
   /// Photos need the real API.
   @override
   Future<void> uploadImage(

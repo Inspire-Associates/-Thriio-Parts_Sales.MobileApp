@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +9,7 @@ import '../../../../registration/presentation/widgets/phone_country_prefix.dart'
 import '../../../../../../l10n/app_localizations.dart';
 import '../../../../../../shared/widgets/buttons/app_primary_button.dart';
 import '../../../application/account_controller.dart';
+import '../../../application/profile_change_watcher.dart';
 import '../../../../auth/domain/entities/account_details.dart';
 import '../../../../auth/domain/repositories/auth_repository.dart';
 import '../../../../auth/presentation/providers/auth_repository_provider.dart';
@@ -32,7 +35,11 @@ class EditProfileScreen extends StatelessWidget {
       title: title ?? AppLocalizations.of(context).accountEditProfile,
       builder: (details) => [
         if (showPhoto) const _ProfilePhoto(),
-        _ProfileForm(details: details),
+        _ProfileForm(
+          // Starts over with the new details once an admin approves them.
+          key: ValueKey((details.fullName, details.phone)),
+          details: details,
+        ),
       ],
     );
   }
@@ -55,7 +62,7 @@ class _ProfilePhoto extends ConsumerWidget {
 }
 
 class _ProfileForm extends ConsumerStatefulWidget {
-  const _ProfileForm({required this.details});
+  const _ProfileForm({super.key, required this.details});
 
   final AccountDetails details;
 
@@ -95,6 +102,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             phone: phone.isEmpty ? null : phone,
           );
       ref.invalidate(accountDetailsProvider);
+      // Starts waiting for the admin's answer.
+      if (!applied) {
+        unawaited(ref.read(profileChangeWatcherProvider.notifier).check());
+      }
 
       messenger.showSnackBar(
         SnackBar(

@@ -703,7 +703,9 @@ class SellerDropdownField<T> extends StatelessWidget implements PairableField {
           borderRadius: BorderRadius.circular(14),
           dropdownColor: SellerColors.card,
           decoration: sellerInputDecoration(icon: icon),
-          style: const TextStyle(fontSize: 15, color: SellerColors.title),
+          // A bare style would fall back to the platform's font.
+          style: (Theme.of(context).textTheme.bodyLarge ?? const TextStyle())
+              .copyWith(fontSize: 15, color: SellerColors.title),
           items: [
             for (final item in values)
               DropdownMenuItem<T>(

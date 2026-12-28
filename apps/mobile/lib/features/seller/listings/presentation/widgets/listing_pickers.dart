@@ -209,14 +209,7 @@ class _VehiclePickerPageState extends ConsumerState<_VehiclePickerPage> {
   var _query = '';
 
   void _toggle(VehicleMakeOption make, VehicleModelOption model) {
-    final fitment = ListingFitment(
-      modelId: model.id,
-      makeId: make.id,
-      makeName: make.name,
-      modelName: model.name,
-      yearFrom: model.yearFrom,
-      yearTo: model.yearTo,
-    );
+    final fitment = ListingFitment.of(make, model);
     setState(() {
       if (!_selected.remove(fitment)) _selected.add(fitment);
     });

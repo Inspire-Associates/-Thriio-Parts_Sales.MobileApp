@@ -45,6 +45,9 @@ abstract interface class AuthRepository {
   /// the name and phone stay as they were until then.
   Future<bool> updateProfile({required String fullName, String? phone});
 
+  /// The seller has read the decision [id] on their name / phone change.
+  Future<void> markDecisionSeen(String id);
+
   /// Uploads a new profile photo or workshop logo, replacing the old one.
   Future<void> uploadImage(
     AccountImage kind,

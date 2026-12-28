@@ -161,6 +161,7 @@ Widget _app(
       for (final (path, label) in [
         (AppRoutes.buyerHome, 'Buyer home'),
         (AppRoutes.sellerNewListing, 'New listing page'),
+        (AppRoutes.sellerCapturePhotos, 'Camera page'),
         (AppRoutes.sellerPayouts, 'Payouts page'),
         (AppRoutes.sellerStatus, 'Status page'),
         (AppRoutes.sellerVerification, 'Verification page'),
@@ -656,7 +657,7 @@ void main() {
       expect(tester.getCenter(add).dx, closeTo(160, 1));
 
       await _tap(tester, add);
-      expect(find.text('New listing page'), findsOneWidget);
+      expect(find.text('Camera page'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

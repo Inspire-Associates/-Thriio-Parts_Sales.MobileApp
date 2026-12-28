@@ -11,14 +11,20 @@ class AppLogo extends StatelessWidget {
     this.width = 240,
     this.iconOnly = false,
     this.isDarkBackground = false,
+    this.nameColor,
   });
 
   final double width;
   final bool iconOnly;
   final bool isDarkBackground;
 
+  /// Colour of the brand name: navy unless set, white on a dark background.
+  final Color? nameColor;
+
   @override
   Widget build(BuildContext context) {
+    final nameColor =
+        this.nameColor ?? (isDarkBackground ? AppColors.white : null);
     return SvgPicture.asset(
       iconOnly ? AppAssets.logoIcon : AppAssets.logo,
 
@@ -28,10 +34,10 @@ class AppLogo extends StatelessWidget {
 
       semanticsLabel: AppConstants.appName,
 
-      // Convert only the navy brand name to white.
+      // Recolour only the navy brand name.
       // Purple and teal colors remain unchanged.
-      colorMapper: isDarkBackground && !iconOnly
-          ? const _DarkBackgroundLogoMapper()
+      colorMapper: nameColor != null && !iconOnly
+          ? _NameColorMapper(nameColor)
           : null,
 
       placeholderBuilder: (context) {
@@ -46,7 +52,7 @@ class AppLogo extends StatelessWidget {
           AppConstants.appName,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: isDarkBackground ? AppColors.white : AppColors.primary,
+            color: nameColor ?? AppColors.primary,
             fontSize: 36,
             fontWeight: FontWeight.w800,
           ),
@@ -56,8 +62,10 @@ class AppLogo extends StatelessWidget {
   }
 }
 
-class _DarkBackgroundLogoMapper extends ColorMapper {
-  const _DarkBackgroundLogoMapper();
+class _NameColorMapper extends ColorMapper {
+  const _NameColorMapper(this.nameColor);
+
+  final Color nameColor;
 
   @override
   Color substitute(
@@ -68,10 +76,18 @@ class _DarkBackgroundLogoMapper extends ColorMapper {
   ) {
     // Replace only the original navy SVG color.
     if (color == const Color(0xFF022457)) {
-      return AppColors.white;
+      return nameColor;
     }
 
     // Preserve all other original logo colors.
     return color;
   }
+
+  // Equal mappers share the cached picture.
+  @override
+  bool operator ==(Object other) =>
+      other is _NameColorMapper && other.nameColor == nameColor;
+
+  @override
+  int get hashCode => nameColor.hashCode;
 }

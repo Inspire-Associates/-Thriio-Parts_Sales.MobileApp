@@ -29,6 +29,13 @@ int? parsePriceCents(String text) {
   return (double.parse(cleaned) * 100).round();
 }
 
+/// Why [text] is not a price the API takes, or null.
+String? listingPriceError(AppLocalizations l10n, String? text) {
+  final cents = parsePriceCents(text ?? '');
+  if (cents == null || cents <= 0) return l10n.listingPriceInvalid;
+  return cents > maxListingPriceCents ? l10n.listingPriceTooHigh : null;
+}
+
 /// Cents as the seller would type them: "49,90" in French, "49.90" else.
 String priceText(int cents, String languageCode) {
   final text = (cents / 100).toStringAsFixed(2);

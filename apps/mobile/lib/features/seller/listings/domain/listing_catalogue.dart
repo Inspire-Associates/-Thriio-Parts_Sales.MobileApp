@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// A part category from the API's catalogue; sub-categories have a parent.
 class CatalogueCategory {
   const CatalogueCategory({
@@ -85,4 +87,26 @@ class VehicleModelOption {
   final String name;
   final int? yearFrom;
   final int? yearTo;
+}
+
+/// The model called [name] sharing the most years with [yearFrom] to
+/// [yearTo]; null when none does. A model can have several generations.
+VehicleModelOption? closestModel(
+  List<VehicleModelOption> models, {
+  required String name,
+  required int yearFrom,
+  required int yearTo,
+}) {
+  VehicleModelOption? best;
+  var most = 0;
+  for (final model in models) {
+    if (model.name.toLowerCase() != name.toLowerCase()) continue;
+    final from = math.max(model.yearFrom ?? yearFrom, yearFrom);
+    final to = math.min(model.yearTo ?? yearTo, yearTo);
+    final shared = to - from + 1;
+    if (shared <= most) continue;
+    most = shared;
+    best = model;
+  }
+  return best;
 }

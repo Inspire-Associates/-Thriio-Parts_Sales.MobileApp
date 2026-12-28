@@ -117,9 +117,25 @@ class HttpAuthRepository implements AuthRepository {
 
   @override
   Future<AccountDetails> fetchAccount() async {
-    return AccountDetails.fromJson(
+    final account = AccountDetails.fromJson(
       await authorized('GET', '/users/me/account'),
     );
+
+    // An admin may have approved a new name since the session was saved.
+    final user = _user.value;
+    if (user != null &&
+        user.email == account.email &&
+        user.fullName != account.fullName) {
+      final renamed = user.copyWith(fullName: account.fullName);
+      await _tokens.saveUser(jsonEncode(renamed.toJson()));
+      _user.value = renamed;
+    }
+    return account;
+  }
+
+  @override
+  Future<void> markDecisionSeen(String id) async {
+    await authorized('POST', '/users/me/profile-changes/$id/seen');
   }
 
   @override

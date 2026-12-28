@@ -11,11 +11,13 @@ class AccountDetails {
     this.savedBillingAddress,
     this.hasPassword = false,
     this.pendingChange,
+    this.changeDecision,
   });
 
   factory AccountDetails.fromJson(Map<String, dynamic> json) {
     final workshop = json['workshop'];
     final pending = json['pendingProfileChange'];
+    final decision = json['profileChangeDecision'];
     AddressDetails? address(String key) {
       final value = json[key];
       return value is Map<String, dynamic>
@@ -39,6 +41,9 @@ class AccountDetails {
               phone: pending['phone'] as String?,
             )
           : null,
+      changeDecision: decision is Map<String, dynamic>
+          ? ProfileChangeDecision.fromJson(decision)
+          : null,
     );
   }
 
@@ -48,6 +53,9 @@ class AccountDetails {
 
   /// A seller's name / phone change waiting for an admin. Null when none.
   final ({String fullName, String? phone})? pendingChange;
+
+  /// The admin's answer to such a change, until the seller has read it.
+  final ProfileChangeDecision? changeDecision;
 
   /// False until the user creates a password in Manage profile.
   final bool hasPassword;
@@ -66,6 +74,44 @@ class AccountDetails {
 
   /// Null for accounts that aren't workshops.
   final WorkshopDetails? workshop;
+}
+
+/// An admin approved or refused a seller's name / phone change.
+class ProfileChangeDecision {
+  const ProfileChangeDecision({
+    required this.id,
+    required this.approved,
+    required this.nameChanged,
+    required this.phoneChanged,
+    required this.fullName,
+    required this.phone,
+    this.reason,
+  });
+
+  factory ProfileChangeDecision.fromJson(Map<String, dynamic> json) {
+    final fields = (json['fields'] as List<dynamic>?) ?? const [];
+    return ProfileChangeDecision(
+      id: json['id'] as String,
+      approved: json['status'] == 'APPROVED',
+      nameChanged: fields.contains('name'),
+      phoneChanged: fields.contains('phone'),
+      fullName: (json['fullName'] as String?) ?? '',
+      phone: (json['phone'] as String?) ?? '',
+      reason: json['reason'] as String?,
+    );
+  }
+
+  final String id;
+  final bool approved;
+  final bool nameChanged;
+  final bool phoneChanged;
+
+  /// What the seller asked for; on the account once [approved].
+  final String fullName;
+  final String phone;
+
+  /// Why it was refused.
+  final String? reason;
 }
 
 class WorkshopDetails {

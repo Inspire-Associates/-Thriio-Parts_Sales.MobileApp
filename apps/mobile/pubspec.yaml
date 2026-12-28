@@ -63,6 +63,7 @@ flutter:
     - assets/images/onboarding/
     - assets/images/part_capture/
     - assets/images/photo_upload/
+    - assets/images/ai_analysis/
     - assets/images/welcome/
     - assets/images/home/banners/
     - assets/images/categories/

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
 import '../core/localization/app_language_controller.dart';
+import '../features/common/account/presentation/widgets/profile_change_notice.dart';
 import '../features/common/auth/presentation/providers/auth_repository_provider.dart';
 import '../l10n/app_localizations.dart';
 
@@ -70,6 +71,10 @@ class _ThriioAppState extends ConsumerState<ThriioApp> {
 
           // Application navigation
           routerConfig: _router,
+
+          // Tells sellers when their name or phone change is decided
+          builder: (context, child) =>
+              ProfileChangeNotice(router: _router, child: child!),
         );
       },
     );

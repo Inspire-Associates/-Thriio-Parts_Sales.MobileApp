@@ -71,8 +71,18 @@ class HttpSellerListingsRepository implements SellerListingsRepository {
 
   static String _one(String id) => '$_base/${Uri.encodeComponent(id)}';
 
+  /// Sent in groups, one after the other: a listing may have more photos than
+  /// the API checks at once.
   @override
-  Future<List<List<String>>> checkPhotoQuality(List<PhotoFile> photos) async {
+  Future<List<List<String>>> checkPhotoQuality(List<PhotoFile> photos) async =>
+      [
+        for (var i = 0; i < photos.length; i += maxPhotosPerQualityCheck)
+          ...await _checkPhotoGroup(
+            photos.skip(i).take(maxPhotosPerQualityCheck).toList(),
+          ),
+      ];
+
+  Future<List<List<String>>> _checkPhotoGroup(List<PhotoFile> photos) async {
     try {
       final body = await _auth.authorized(
         'POST',

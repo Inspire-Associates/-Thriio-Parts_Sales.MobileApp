@@ -41,9 +41,9 @@ class AuthUser {
     'sellerVerified': sellerVerified,
   };
 
-  AuthUser copyWith({bool? sellerVerified}) => AuthUser(
+  AuthUser copyWith({String? fullName, bool? sellerVerified}) => AuthUser(
     email: email,
-    fullName: fullName,
+    fullName: fullName ?? this.fullName,
     role: role,
     avatarUrl: avatarUrl,
     sellerVerified: sellerVerified ?? this.sellerVerified,

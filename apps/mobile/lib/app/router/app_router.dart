@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Consumer;
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../../features/common/auth/domain/entities/auth_user.dart';
 
+import '../../features/buyer/cart/application/cart_controller.dart';
 import '../../features/buyer/cart/presentation/screens/cart_screen.dart';
 import '../../features/buyer/checkout/presentation/screens/checkout_screen.dart';
 import '../../features/buyer/search/presentation/screens/search_parts_screen.dart';
@@ -23,7 +25,15 @@ import '../../features/marketplace/categories/data/part_categories.dart';
 import '../../features/marketplace/categories/presentation/screens/categories_screen.dart';
 import '../../features/marketplace/home/presentation/screens/marketplace_home_screen.dart';
 import '../../features/marketplace/parts/presentation/screens/part_details_screen.dart';
+import '../../features/seller/ai_scan/presentation/screens/ai_analysis_screen.dart';
+import '../../features/seller/ai_scan/presentation/screens/ai_results_screen.dart';
+import '../../features/seller/ai_scan/presentation/screens/ocr_results_screen.dart';
+import '../../features/seller/ai_scan/presentation/screens/price_recommendation_screen.dart';
+import '../../features/seller/ai_scan/presentation/screens/vehicle_compatibility_screen.dart';
+import '../../features/seller/ai_scan/presentation/widgets/ai_top_bar.dart';
+import '../../features/seller/ai_scan/domain/ai_identification.dart';
 import '../../features/seller/ai_scan/presentation/screens/capture_part_photos_screen.dart';
+import '../../features/seller/listings/presentation/ai_add_part_flow.dart';
 import '../../features/seller/listings/presentation/screens/part_photo_review_screen.dart';
 import '../../features/seller/dashboard/presentation/screens/seller_dashboard_screen.dart';
 import '../../features/seller/listings/presentation/screens/listing_editor_screen.dart';
@@ -243,7 +253,8 @@ GoRouter createAppRouter({required ValueListenable<AuthUser?> currentUser}) {
       GoRoute(
         path: AppRoutes.sellerNewListing,
         name: 'sellerNewListing',
-        builder: (context, state) => const NewListingScreen(),
+        builder: (context, state) =>
+            NewListingScreen(prefill: state.extra as NewListingPrefill?),
       ),
 
       GoRoute(
@@ -261,10 +272,119 @@ GoRouter createAppRouter({required ValueListenable<AuthUser?> currentUser}) {
         path: AppRoutes.sellerPhotoUpload,
         name: 'sellerPhotoUpload',
         builder: (context, state) => PartPhotoReviewScreen(
-          logo: const AppLogo(width: 110, isDarkBackground: true),
+          logo: const AppLogo(width: 110, nameColor: Colors.black),
           initialPhotos:
               (state.extra as PhotoReviewRequest?)?.photos ?? const [],
           initialResults: (state.extra as PhotoReviewRequest?)?.results,
+        ),
+      ),
+
+      // The AI steps of startAiAddPart. The real analysis isn't connected
+      // yet: the progress and the answer are samples. Null when going back.
+      GoRoute(
+        path: AppRoutes.sellerAiAnalysis,
+        name: 'sellerAiAnalysis',
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => SimulatedAiAnalysis(
+            logo: const AppLogo(width: 114),
+            cartCount: ref.watch(cartItemCountProvider),
+            onBack: () => context.pop(),
+            onNotifications: () => context.push(AppRoutes.notifications),
+            onCart: () => context.push(AppRoutes.cart),
+            onDone: (found) => context.pop(found),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerAiResults,
+        name: 'sellerAiResults',
+        // Needs the answer it shows; without one, the flow starts over.
+        redirect: (context, state) =>
+            state.extra is AiResultsRequest ? null : AppRoutes.sellerDashboard,
+        builder: (context, state) {
+          final request = state.extra! as AiResultsRequest;
+          return Consumer(
+            builder: (context, ref, _) => AiResultsScreen(
+              logo: const AppLogo(width: 114),
+              request: request,
+              cartCount: ref.watch(cartItemCountProvider),
+              onBack: () => context.pop(),
+              onNotifications: () => context.push(AppRoutes.notifications),
+              onCart: () => context.push(AppRoutes.cart),
+              onEditPhotos: (photos) => editPartPhotos(context, photos),
+              onUse: (request) => context.pop(request),
+            ),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.sellerOcrResults,
+        name: 'sellerOcrResults',
+        redirect: (context, state) => switch (state.extra) {
+          AiResultsRequest(result: AiIdentification(ocr: _?)) => null,
+          _ => AppRoutes.sellerDashboard,
+        },
+        builder: (context, state) {
+          final request = state.extra! as AiResultsRequest;
+          return Consumer(
+            builder: (context, ref, _) => OcrResultsScreen(
+              logo: const AppLogo(width: 114),
+              request: request,
+              cartCount: ref.watch(cartItemCountProvider),
+              onBack: (request) => context.pop(AiResultsBack(request)),
+              onNotifications: () => context.push(AppRoutes.notifications),
+              onCart: () => context.push(AppRoutes.cart),
+              onUse: (request) => context.pop(request),
+            ),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.sellerCompatibility,
+        name: 'sellerCompatibility',
+        redirect: (context, state) => switch (state.extra) {
+          AiResultsRequest(compatibility: _?) => null,
+          _ => AppRoutes.sellerDashboard,
+        },
+        builder: (context, state) {
+          final request = state.extra! as AiResultsRequest;
+          return Consumer(
+            builder: (context, ref, _) => VehicleCompatibilityScreen(
+              topBar: AiTopBar(
+                logo: const AppLogo(width: 114),
+                cartCount: ref.watch(cartItemCountProvider),
+                onNotifications: () => context.push(AppRoutes.notifications),
+                onCart: () => context.push(AppRoutes.cart),
+              ),
+              request: request,
+              onBack: (request) => context.pop(AiResultsBack(request)),
+              onDone: (request) => context.pop(request),
+            ),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.sellerPriceRecommendation,
+        name: 'sellerPriceRecommendation',
+        redirect: (context, state) => switch (state.extra) {
+          AiResultsRequest(result: AiIdentification(price: _?)) => null,
+          _ => AppRoutes.sellerDashboard,
+        },
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => PriceRecommendationScreen(
+            topBar: AiTopBar(
+              logo: const AppLogo(width: 114),
+              cartCount: ref.watch(cartItemCountProvider),
+              onNotifications: () => context.push(AppRoutes.notifications),
+              onCart: () => context.push(AppRoutes.cart),
+            ),
+            request: state.extra! as AiResultsRequest,
+            onBack: () => context.pop(),
+            onDone: (request) => context.pop(request),
+          ),
         ),
       ),
 

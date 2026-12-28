@@ -74,6 +74,12 @@ class AppRoutes {
   /// Photographing a part (camera or gallery). Returns the photos to the caller.
   static const String sellerCapturePhotos = '/seller/capture-photos';
   static const String sellerPhotoUpload = '/seller/photo-upload';
+  static const String sellerAiAnalysis = '/seller/ai-analysis';
+  static const String sellerAiResults = '/seller/ai-results';
+  static const String sellerOcrResults = '/seller/ocr-results';
+  static const String sellerCompatibility = '/seller/vehicle-compatibility';
+  static const String sellerPriceRecommendation =
+      '/seller/price-recommendation';
 
   /// One of the seller's listings: edit a draft, or see where it stands.
   static const String sellerListingPattern = '/seller/listings/:id';

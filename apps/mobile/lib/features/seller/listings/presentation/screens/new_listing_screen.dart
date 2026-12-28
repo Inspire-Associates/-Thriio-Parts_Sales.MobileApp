@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../../../ai_scan/presentation/screens/photo_upload_screen.dart'
-    show PartPhoto, PhotoAngle;
+    show PartPhoto;
 
 import '../../../../../app/router/app_routes.dart';
 import '../../../../../l10n/app_localizations.dart';
@@ -12,6 +14,8 @@ import '../../../../../shared/widgets/forms/field_pair.dart';
 import '../../../../common/auth/presentation/widgets/auth_ui.dart';
 import '../../../dashboard/presentation/providers/seller_dashboard_providers.dart';
 import '../../../registration/presentation/widgets/seller_ui.dart';
+import '../../../ai_scan/domain/ai_identification.dart';
+import '../../../ai_scan/domain/ai_part_details.dart';
 import '../../domain/listing_catalogue.dart';
 import '../../domain/seller_listing.dart';
 import '../providers/seller_listings_providers.dart';
@@ -20,11 +24,31 @@ import '../widgets/listing_widgets.dart';
 import 'listing_editor_screen.dart';
 import 'part_photo_review_screen.dart' show PhotoReviewRequest;
 
+/// What the AI flow already knows about the part.
+class NewListingPrefill {
+  const NewListingPrefill({
+    required this.photos,
+    required this.details,
+    this.vehicles = const [],
+  });
+
+  final List<XFile> photos;
+  final AiPartDetails details;
+
+  /// The compatible vehicles the seller ticked.
+  final List<CompatibleVehicle> vehicles;
+}
+
 /// "Add new part": the whole listing on one page. The button creates the
 /// draft, sends the photos and publishes it. When publishing is refused
 /// (seller not verified yet, say) the draft is kept and opened instead.
+///
+/// Opened from Listings it is empty, and the photos only get the quality
+/// check. After the AI analysis it starts with a [prefill].
 class NewListingScreen extends ConsumerStatefulWidget {
-  const NewListingScreen({super.key});
+  const NewListingScreen({super.key, this.prefill});
+
+  final NewListingPrefill? prefill;
 
   @override
   ConsumerState<NewListingScreen> createState() => _NewListingScreenState();
@@ -39,10 +63,14 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
   final _quantity = TextEditingController(text: '1');
   final _description = TextEditingController();
   final _storage = TextEditingController();
+  final _pricingKey = GlobalKey();
 
   String? _categoryId;
   ListingCondition? _condition;
   List<ListingFitment> _fitments = const [];
+
+  /// Ticked in the AI flow, but not found in the catalogue.
+  List<CompatibleVehicle> _unmatched = const [];
   final List<PickedListingPhoto> _photos = [];
 
   var _busy = false;
@@ -69,6 +97,95 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
     for (final controller in _controllers) {
       controller.addListener(_changed);
     }
+    if (widget.prefill case final prefill?) _fill(prefill);
+  }
+
+  /// What the seller checked, and changed, after the analysis.
+  void _fill(NewListingPrefill prefill) {
+    final details = prefill.details;
+    _name.text = details.partName;
+    _brand.text = details.brand;
+    _oem.text = details.oemNumber;
+    _condition = details.condition;
+    _quantity.text = '${details.quantity}';
+    _description.text = details.description;
+    _storage.text = details.storageLocation;
+    _fitments = details.fitments;
+    _categoryId = details.categoryId;
+
+    ref.listenManual(listingCategoriesProvider, (_, categories) {
+      final found = categories.value
+          ?.where((category) => category.slug == details.categorySlug)
+          .firstOrNull;
+      if (found == null || _categoryId != null) return;
+      setState(() => _categoryId = found.id);
+    }, fireImmediately: true);
+
+    unawaited(_fillPhotos(prefill.photos));
+    unawaited(_fillVehicles(prefill.vehicles));
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Not before: how a price is written depends on the language.
+      if (details.priceCents case final cents?) {
+        _price.text = priceText(cents, _lang);
+      }
+      // The first thing the analysis can't know.
+      final target = _pricingKey.currentContext;
+      if (target != null) {
+        Scrollable.ensureVisible(
+          target,
+          duration: const Duration(milliseconds: 400),
+          alignment: 0.3,
+        );
+      }
+    });
+  }
+
+  Future<void> _fillPhotos(List<XFile> files) async {
+    final photos = await _pickedFrom(files.take(maxListingPhotos), const {});
+    if (mounted) setState(() => _photos.addAll(photos));
+  }
+
+  /// The analysis names vehicles; the listing needs the catalogue's own. The
+  /// ones without a match are shown for the seller to add.
+  Future<void> _fillVehicles(List<CompatibleVehicle> vehicles) async {
+    if (vehicles.isEmpty) return;
+    final found = <ListingFitment>[];
+    final unmatched = <CompatibleVehicle>[];
+    try {
+      final catalogue = ref.read(listingCatalogueRepositoryProvider);
+      final makes = await catalogue.makes();
+      final models = <String, List<VehicleModelOption>>{};
+      for (final vehicle in vehicles) {
+        final make = makes
+            .where((m) => m.name.toLowerCase() == vehicle.make.toLowerCase())
+            .firstOrNull;
+        final model = make == null
+            ? null
+            : closestModel(
+                models[make.id] ??= await catalogue.models(make.id),
+                name: vehicle.model,
+                yearFrom: vehicle.yearFrom,
+                yearTo: vehicle.yearTo,
+              );
+        if (make == null || model == null) {
+          unmatched.add(vehicle);
+        } else {
+          found.add(ListingFitment.of(make, model));
+        }
+      }
+    } on ListingFailure {
+      found.clear();
+      unmatched
+        ..clear()
+        ..addAll(vehicles);
+    }
+    if (!mounted) return;
+    setState(() {
+      _fitments = {..._fitments, ...found}.toList();
+      _unmatched = unmatched;
+    });
   }
 
   void _changed() => setState(() {});
@@ -123,17 +240,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
     }
     final reviewed = await context.push<List<PartPhoto>>(
       AppRoutes.sellerPhotoUpload,
-      extra: PhotoReviewRequest(
-        photos: [
-          for (var i = 0; i < files.length; i++)
-            PartPhoto(
-              id: 'photo-$i',
-              angle: i < 5 ? PhotoAngle.values[i] : PhotoAngle.extra,
-              file: files[i],
-            ),
-        ],
-        results: null,
-      ),
+      extra: PhotoReviewRequest.captured(files),
     );
     if (reviewed == null || !mounted) return;
 
@@ -168,7 +275,10 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
       final bytes = await file.readAsBytes();
       if (bytes.length > maxListingPhotoBytes) continue;
       picked.add(
-        PickedListingPhoto(bytes: bytes, filename: names[file] ?? file.name),
+        PickedListingPhoto(
+          bytes: bytes,
+          filename: names[file] ?? (file.name.isEmpty ? 'part.jpg' : file.name),
+        ),
       );
     }
     return picked;
@@ -456,6 +566,12 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                   ),
               ],
             ),
+          if (_unmatched.isNotEmpty)
+            Text(
+              l10n.addPartVehiclesUnmatched(
+                [for (final vehicle in _unmatched) vehicle.name].join(', '),
+              ),
+            ),
           if (_tried && _fitments.isEmpty)
             _ErrorText(l10n.listingRequiredFitment),
           const SizedBox(height: 10),
@@ -469,7 +585,11 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                         context,
                         selected: _fitments,
                       );
-                      if (picked != null) setState(() => _fitments = picked);
+                      if (picked == null || !mounted) return;
+                      setState(() {
+                        _fitments = picked;
+                        _unmatched = const [];
+                      });
                     },
               icon: const Icon(Icons.add_rounded),
               label: Text(l10n.listingFitmentAdd),
@@ -486,6 +606,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
 
   Widget _pricingCard(AppLocalizations l10n) {
     return SellerCard(
+      key: _pricingKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -504,16 +625,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              validator: (value) {
-                final cents = parsePriceCents(value ?? '');
-                if (cents == null || cents <= 0) {
-                  return l10n.listingPriceInvalid;
-                }
-                if (cents > maxListingPriceCents) {
-                  return l10n.listingPriceTooHigh;
-                }
-                return null;
-              },
+              validator: (value) => listingPriceError(l10n, value),
             ),
             right: SellerTextField(
               key: const ValueKey('listing-quantity'),

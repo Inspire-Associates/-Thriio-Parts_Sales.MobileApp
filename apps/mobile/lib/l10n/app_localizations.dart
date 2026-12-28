@@ -1463,7 +1463,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountProfileSentForApproval.
   ///
   /// In en, this message translates to:
-  /// **'Sent to the Thriio team for approval. We will email you when it is decided.'**
+  /// **'Sent to the Thriio team for approval. We will tell you here and by email when it is decided.'**
   String get accountProfileSentForApproval;
 
   /// No description provided for @accountProfilePending.
@@ -1471,6 +1471,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A change to your name or phone number is waiting for approval. Your details stay the same until then.'**
   String get accountProfilePending;
+
+  /// No description provided for @profileNameApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name is updated'**
+  String get profileNameApproved;
+
+  /// No description provided for @profilePhoneApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number is updated'**
+  String get profilePhoneApproved;
+
+  /// No description provided for @profileBothApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name and phone number are updated'**
+  String get profileBothApproved;
+
+  /// No description provided for @profileNameRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name was not updated'**
+  String get profileNameRefused;
+
+  /// No description provided for @profilePhoneRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number was not updated'**
+  String get profilePhoneRefused;
+
+  /// No description provided for @profileBothRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name and phone number were not updated'**
+  String get profileBothRefused;
+
+  /// No description provided for @profileChangeApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The Thriio team approved your change.'**
+  String get profileChangeApprovedBody;
+
+  /// No description provided for @profileChangeRefusedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The Thriio team refused your change. Your details stay the same.'**
+  String get profileChangeRefusedBody;
+
+  /// No description provided for @profileNewName.
+  ///
+  /// In en, this message translates to:
+  /// **'New name: {name}'**
+  String profileNewName(String name);
+
+  /// No description provided for @profileNewPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'New phone number: {phone}'**
+  String profileNewPhone(String phone);
+
+  /// No description provided for @profileChangeReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String profileChangeReason(String reason);
+
+  /// No description provided for @profileChangeOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get profileChangeOk;
 
   /// No description provided for @accountNameRequired.
   ///
@@ -4393,6 +4465,546 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 thing to finish} other{{count} things to finish}}'**
   String sellerListingsToFinish(int count);
+
+  /// No description provided for @aiAnalysisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Analysis in Progress'**
+  String get aiAnalysisTitle;
+
+  /// No description provided for @aiAnalysisBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our AI is analyzing your part details and images in the background.'**
+  String get aiAnalysisBody;
+
+  /// No description provided for @aiAnalysisAnalyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing...'**
+  String get aiAnalysisAnalyzing;
+
+  /// No description provided for @aiAnalysisStepImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing images'**
+  String get aiAnalysisStepImages;
+
+  /// No description provided for @aiAnalysisStepIdentify.
+  ///
+  /// In en, this message translates to:
+  /// **'Identifying the part'**
+  String get aiAnalysisStepIdentify;
+
+  /// No description provided for @aiAnalysisStepIdentified.
+  ///
+  /// In en, this message translates to:
+  /// **'Identifying the part ({part})'**
+  String aiAnalysisStepIdentified(String part);
+
+  /// No description provided for @aiAnalysisStepQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking image quality'**
+  String get aiAnalysisStepQuality;
+
+  /// No description provided for @aiAnalysisStepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying part details'**
+  String get aiAnalysisStepDetails;
+
+  /// No description provided for @aiAnalysisStepCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching with catalog'**
+  String get aiAnalysisStepCatalogue;
+
+  /// No description provided for @aiAnalysisDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get aiAnalysisDone;
+
+  /// No description provided for @aiAnalysisRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get aiAnalysisRunning;
+
+  /// No description provided for @aiAnalysisWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get aiAnalysisWaiting;
+
+  /// No description provided for @aiAnalysisWaitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please Wait'**
+  String get aiAnalysisWaitTitle;
+
+  /// No description provided for @aiAnalysisWaitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually takes a few seconds. We’ll notify you once the analysis is complete.'**
+  String get aiAnalysisWaitBody;
+
+  /// No description provided for @aiAnalysisSamplePart.
+  ///
+  /// In en, this message translates to:
+  /// **'Headlight'**
+  String get aiAnalysisSamplePart;
+
+  /// No description provided for @aiResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Identification Results'**
+  String get aiResultsTitle;
+
+  /// No description provided for @aiResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our AI has analyzed your images and identified the part details.'**
+  String get aiResultsBody;
+
+  /// No description provided for @aiResultsIdentified.
+  ///
+  /// In en, this message translates to:
+  /// **'Part Identified'**
+  String get aiResultsIdentified;
+
+  /// No description provided for @aiResultsConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence:'**
+  String get aiResultsConfidence;
+
+  /// No description provided for @aiResultsPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number}'**
+  String aiResultsPhoto(int number);
+
+  /// No description provided for @aiResultsDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected Details'**
+  String get aiResultsDetails;
+
+  /// No description provided for @aiResultsPartName.
+  ///
+  /// In en, this message translates to:
+  /// **'Part name'**
+  String get aiResultsPartName;
+
+  /// No description provided for @aiResultsBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get aiResultsBrand;
+
+  /// No description provided for @aiResultsOem.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM number'**
+  String get aiResultsOem;
+
+  /// No description provided for @aiResultsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You Can Edit'**
+  String get aiResultsEditTitle;
+
+  /// No description provided for @aiResultsEditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please review the detected details and make changes if needed before listing the part.'**
+  String get aiResultsEditBody;
+
+  /// No description provided for @aiResultsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Details'**
+  String get aiResultsEdit;
+
+  /// No description provided for @aiResultsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use These Details'**
+  String get aiResultsUse;
+
+  /// No description provided for @aiResultsPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get aiResultsPrice;
+
+  /// No description provided for @aiResultsStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage location'**
+  String get aiResultsStorage;
+
+  /// No description provided for @aiResultsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added yet'**
+  String get aiResultsMissing;
+
+  /// No description provided for @aiSampleCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Headlights'**
+  String get aiSampleCategory;
+
+  /// No description provided for @aiSampleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Left headlight assembly for Toyota, in good used condition. OEM number 81170-02E60.'**
+  String get aiSampleDescription;
+
+  /// No description provided for @aiEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Part Information'**
+  String get aiEditTitle;
+
+  /// No description provided for @aiEditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and correct the AI-generated details before listing your part.'**
+  String get aiEditBody;
+
+  /// No description provided for @aiEditGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Generated (Editable)'**
+  String get aiEditGenerated;
+
+  /// No description provided for @aiEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Part Details'**
+  String get aiEditDetails;
+
+  /// No description provided for @aiEditReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to AI Details'**
+  String get aiEditReset;
+
+  /// No description provided for @aiEditDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to these details will be lost.'**
+  String get aiEditDiscard;
+
+  /// No description provided for @aiSampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Headlight (Left Side)'**
+  String get aiSampleTitle;
+
+  /// No description provided for @aiSamplePartName.
+  ///
+  /// In en, this message translates to:
+  /// **'Headlight (Left)'**
+  String get aiSamplePartName;
+
+  /// No description provided for @ocrResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR Results'**
+  String get ocrResultsTitle;
+
+  /// No description provided for @ocrResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ve extracted the part numbers and key details from the label in your photo.'**
+  String get ocrResultsBody;
+
+  /// No description provided for @ocrResultsLabelPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of the label'**
+  String get ocrResultsLabelPhoto;
+
+  /// No description provided for @ocrResultsInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracted Information'**
+  String get ocrResultsInformation;
+
+  /// No description provided for @ocrResultsOem.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM / Part Number'**
+  String get ocrResultsOem;
+
+  /// No description provided for @ocrResultsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR (Optical Character Recognition) reads the text from your image and automatically extracts the part numbers and details.'**
+  String get ocrResultsNote;
+
+  /// No description provided for @ocrResultsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Manually'**
+  String get ocrResultsEdit;
+
+  /// No description provided for @ocrSamplePartName.
+  ///
+  /// In en, this message translates to:
+  /// **'Headlamp Assembly (Left)'**
+  String get ocrSamplePartName;
+
+  /// No description provided for @compatibilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Compatibility'**
+  String get compatibilityTitle;
+
+  /// No description provided for @compatibilityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-suggested compatible vehicles for this part based on OEM data and vehicle fitment.'**
+  String get compatibilityBody;
+
+  /// No description provided for @compatibilityOem.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM:'**
+  String get compatibilityOem;
+
+  /// No description provided for @compatibilityVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatible Vehicles ({count})'**
+  String compatibilityVehicles(int count);
+
+  /// No description provided for @compatibilityHighMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'High Match (AI)'**
+  String get compatibilityHighMatch;
+
+  /// No description provided for @compatibilityCompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatible'**
+  String get compatibilityCompatible;
+
+  /// No description provided for @compatibilityNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get compatibilityNoteTitle;
+
+  /// No description provided for @compatibilityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility is based on OEM and vehicle fitment data. Please confirm with the customer’s vehicle details before selling.'**
+  String get compatibilityNote;
+
+  /// No description provided for @compatibilityEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Compatibility'**
+  String get compatibilityEdit;
+
+  /// No description provided for @compatibilityContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue Listing'**
+  String get compatibilityContinue;
+
+  /// No description provided for @compatibilityEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Compatibility'**
+  String get compatibilityEditTitle;
+
+  /// No description provided for @compatibilityEditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a vehicle to select it, remove the ones that don’t fit, or add others.'**
+  String get compatibilityEditBody;
+
+  /// No description provided for @compatibilityAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by you'**
+  String get compatibilityAdded;
+
+  /// No description provided for @compatibilityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No vehicles yet. Add the ones this part fits.'**
+  String get compatibilityEmpty;
+
+  /// No description provided for @compatibilitySampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Headlight Assembly (Left Side)'**
+  String get compatibilitySampleTitle;
+
+  /// No description provided for @addPartVehiclesUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t add these automatically: {vehicles}. Please add the vehicles yourself.'**
+  String addPartVehiclesUnmatched(String vehicles);
+
+  /// No description provided for @priceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Price Recommendation'**
+  String get priceTitle;
+
+  /// No description provided for @priceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our AI analyzes market listings, part condition and demand to suggest the best price.'**
+  String get priceBody;
+
+  /// No description provided for @priceCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition: {condition}'**
+  String priceCondition(String condition);
+
+  /// No description provided for @priceMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Market Price Analysis'**
+  String get priceMarket;
+
+  /// No description provided for @priceLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest Price'**
+  String get priceLowest;
+
+  /// No description provided for @priceAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Price'**
+  String get priceAverage;
+
+  /// No description provided for @priceHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Price'**
+  String get priceHighest;
+
+  /// No description provided for @priceSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Suggested Price'**
+  String get priceSuggested;
+
+  /// No description provided for @priceSuggestedInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'This is only a suggestion: you always decide the final price.'**
+  String get priceSuggestedInfo;
+
+  /// No description provided for @priceBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Price'**
+  String get priceBest;
+
+  /// No description provided for @priceEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated based on {count} similar listings and current market demand.'**
+  String priceEstimate(int count);
+
+  /// No description provided for @priceEstimateCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated based on {count} similar listings, part condition ({condition}) and current market demand.'**
+  String priceEstimateCondition(int count, String condition);
+
+  /// No description provided for @priceRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Range Insight'**
+  String get priceRange;
+
+  /// No description provided for @priceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get priceLow;
+
+  /// No description provided for @priceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get priceHigh;
+
+  /// No description provided for @priceRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get priceRecommended;
+
+  /// No description provided for @priceYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your price'**
+  String get priceYours;
+
+  /// No description provided for @priceDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the marker to change the price.'**
+  String get priceDragHint;
+
+  /// No description provided for @priceLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “Set My Own Price” to change the price.'**
+  String get priceLockedHint;
+
+  /// No description provided for @priceTipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip'**
+  String get priceTipTitle;
+
+  /// No description provided for @priceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing at {price} gives you a higher chance of faster sales with a good return.'**
+  String priceTip(String price);
+
+  /// No description provided for @priceSetOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Set My Own Price'**
+  String get priceSetOwn;
+
+  /// No description provided for @priceUseSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Suggested Price'**
+  String get priceUseSuggested;
+
+  /// No description provided for @priceOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your price (€)'**
+  String get priceOwn;
+
+  /// No description provided for @priceUseOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Use My Price'**
+  String get priceUseOwn;
 
   /// No description provided for @addPartTitle.
   ///

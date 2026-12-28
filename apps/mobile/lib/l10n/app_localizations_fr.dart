@@ -748,11 +748,59 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountProfileSentForApproval =>
-      'Envoyé à l’équipe Thriio pour validation. Nous vous écrirons à la décision.';
+      'Envoyé à l’équipe Thriio pour validation. Nous vous préviendrons ici et par e-mail.';
 
   @override
   String get accountProfilePending =>
       'Une modification de votre nom ou de votre téléphone attend une validation. Vos informations restent inchangées jusque-là.';
+
+  @override
+  String get profileNameApproved => 'Votre nom a été mis à jour';
+
+  @override
+  String get profilePhoneApproved =>
+      'Votre numéro de téléphone a été mis à jour';
+
+  @override
+  String get profileBothApproved =>
+      'Votre nom et votre numéro de téléphone ont été mis à jour';
+
+  @override
+  String get profileNameRefused => 'Votre nom n’a pas été modifié';
+
+  @override
+  String get profilePhoneRefused =>
+      'Votre numéro de téléphone n’a pas été modifié';
+
+  @override
+  String get profileBothRefused =>
+      'Votre nom et votre numéro de téléphone n’ont pas été modifiés';
+
+  @override
+  String get profileChangeApprovedBody =>
+      'L’équipe Thriio a validé votre modification.';
+
+  @override
+  String get profileChangeRefusedBody =>
+      'L’équipe Thriio a refusé votre modification. Vos informations restent inchangées.';
+
+  @override
+  String profileNewName(String name) {
+    return 'Nouveau nom : $name';
+  }
+
+  @override
+  String profileNewPhone(String phone) {
+    return 'Nouveau numéro : $phone';
+  }
+
+  @override
+  String profileChangeReason(String reason) {
+    return 'Motif : $reason';
+  }
+
+  @override
+  String get profileChangeOk => 'OK';
 
   @override
   String get accountNameRequired => 'Saisissez votre nom complet';
@@ -2450,6 +2498,308 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get aiAnalysisTitle => 'Analyse IA en cours';
+
+  @override
+  String get aiAnalysisBody =>
+      'Notre IA analyse les informations et les photos de votre pièce en arrière-plan.';
+
+  @override
+  String get aiAnalysisAnalyzing => 'Analyse...';
+
+  @override
+  String get aiAnalysisStepImages => 'Traitement des photos';
+
+  @override
+  String get aiAnalysisStepIdentify => 'Identification de la pièce';
+
+  @override
+  String aiAnalysisStepIdentified(String part) {
+    return 'Identification de la pièce ($part)';
+  }
+
+  @override
+  String get aiAnalysisStepQuality => 'Contrôle de la qualité des photos';
+
+  @override
+  String get aiAnalysisStepDetails => 'Vérification des informations';
+
+  @override
+  String get aiAnalysisStepCatalogue => 'Recherche dans le catalogue';
+
+  @override
+  String get aiAnalysisDone => 'Terminé';
+
+  @override
+  String get aiAnalysisRunning => 'En cours';
+
+  @override
+  String get aiAnalysisWaiting => 'En attente';
+
+  @override
+  String get aiAnalysisWaitTitle => 'Veuillez patienter';
+
+  @override
+  String get aiAnalysisWaitBody =>
+      'Cela prend généralement quelques secondes. Nous vous préviendrons une fois l’analyse terminée.';
+
+  @override
+  String get aiAnalysisSamplePart => 'Phare';
+
+  @override
+  String get aiResultsTitle => 'Résultats de l’analyse IA';
+
+  @override
+  String get aiResultsBody =>
+      'Notre IA a analysé vos photos et identifié les informations de la pièce.';
+
+  @override
+  String get aiResultsIdentified => 'Pièce identifiée';
+
+  @override
+  String get aiResultsConfidence => 'Fiabilité :';
+
+  @override
+  String aiResultsPhoto(int number) {
+    return 'Photo $number';
+  }
+
+  @override
+  String get aiResultsDetails => 'Informations détectées';
+
+  @override
+  String get aiResultsPartName => 'Nom de la pièce';
+
+  @override
+  String get aiResultsBrand => 'Marque';
+
+  @override
+  String get aiResultsOem => 'Référence OEM';
+
+  @override
+  String get aiResultsEditTitle => 'Vous pouvez modifier';
+
+  @override
+  String get aiResultsEditBody =>
+      'Vérifiez les informations détectées et corrigez-les si besoin avant de publier la pièce.';
+
+  @override
+  String get aiResultsEdit => 'Modifier';
+
+  @override
+  String get aiResultsUse => 'Utiliser ces infos';
+
+  @override
+  String get aiResultsPrice => 'Prix';
+
+  @override
+  String get aiResultsStorage => 'Emplacement de stockage';
+
+  @override
+  String get aiResultsMissing => 'À compléter';
+
+  @override
+  String get aiSampleCategory => 'Phares';
+
+  @override
+  String get aiSampleDescription =>
+      'Bloc optique gauche pour Toyota, d’occasion et en bon état. Référence OEM 81170-02E60.';
+
+  @override
+  String get aiEditTitle => 'Modifier la pièce';
+
+  @override
+  String get aiEditBody =>
+      'Vérifiez et corrigez les informations générées par l’IA avant de publier la pièce.';
+
+  @override
+  String get aiEditGenerated => 'Généré par l’IA (modifiable)';
+
+  @override
+  String get aiEditDetails => 'Informations sur la pièce';
+
+  @override
+  String get aiEditReset => 'Rétablir l’IA';
+
+  @override
+  String get aiEditDiscard =>
+      'Vos modifications de ces informations seront perdues.';
+
+  @override
+  String get aiSampleTitle => 'Phare (côté gauche)';
+
+  @override
+  String get aiSamplePartName => 'Phare (gauche)';
+
+  @override
+  String get ocrResultsTitle => 'Résultats OCR';
+
+  @override
+  String get ocrResultsBody =>
+      'Nous avons extrait les références et les informations clés de l’étiquette sur votre photo.';
+
+  @override
+  String get ocrResultsLabelPhoto => 'Photo de l’étiquette';
+
+  @override
+  String get ocrResultsInformation => 'Informations extraites';
+
+  @override
+  String get ocrResultsOem => 'Référence OEM';
+
+  @override
+  String get ocrResultsNote =>
+      'L’OCR (reconnaissance optique de caractères) lit le texte de votre photo et en extrait automatiquement les références et les informations.';
+
+  @override
+  String get ocrResultsEdit => 'Modifier';
+
+  @override
+  String get ocrSamplePartName => 'Bloc optique (gauche)';
+
+  @override
+  String get compatibilityTitle => 'Véhicules compatibles';
+
+  @override
+  String get compatibilityBody =>
+      'Véhicules compatibles suggérés par l’IA d’après la référence OEM et les données de montage.';
+
+  @override
+  String get compatibilityOem => 'OEM :';
+
+  @override
+  String compatibilityVehicles(int count) {
+    return 'Véhicules compatibles ($count)';
+  }
+
+  @override
+  String get compatibilityHighMatch => 'Très fiable (IA)';
+
+  @override
+  String get compatibilityCompatible => 'Compatible';
+
+  @override
+  String get compatibilityNoteTitle => 'Remarque';
+
+  @override
+  String get compatibilityNote =>
+      'La compatibilité repose sur la référence OEM et les données de montage. Vérifiez les informations du véhicule du client avant de vendre.';
+
+  @override
+  String get compatibilityEdit => 'Modifier';
+
+  @override
+  String get compatibilityContinue => 'Continuer l’annonce';
+
+  @override
+  String get compatibilityEditTitle => 'Modifier les véhicules';
+
+  @override
+  String get compatibilityEditBody =>
+      'Touchez un véhicule pour le sélectionner, retirez ceux qui ne conviennent pas ou ajoutez-en d’autres.';
+
+  @override
+  String get compatibilityAdded => 'Ajouté par vous';
+
+  @override
+  String get compatibilityEmpty =>
+      'Aucun véhicule. Ajoutez ceux qui sont compatibles avec cette pièce.';
+
+  @override
+  String get compatibilitySampleTitle => 'Bloc optique (côté gauche)';
+
+  @override
+  String addPartVehiclesUnmatched(String vehicles) {
+    return 'Nous n’avons pas pu ajouter automatiquement : $vehicles. Ajoutez les véhicules vous-même.';
+  }
+
+  @override
+  String get priceTitle => 'Prix conseillé par l’IA';
+
+  @override
+  String get priceBody =>
+      'Notre IA analyse les annonces, l’état de la pièce et la demande pour vous conseiller le meilleur prix.';
+
+  @override
+  String priceCondition(String condition) {
+    return 'État : $condition';
+  }
+
+  @override
+  String get priceMarket => 'Analyse des prix du marché';
+
+  @override
+  String get priceLowest => 'Prix le plus bas';
+
+  @override
+  String get priceAverage => 'Prix moyen';
+
+  @override
+  String get priceHighest => 'Prix le plus haut';
+
+  @override
+  String get priceSuggested => 'Prix conseillé';
+
+  @override
+  String get priceSuggestedInfo =>
+      'Ce n’est qu’un conseil : vous fixez toujours le prix final.';
+
+  @override
+  String get priceBest => 'Meilleur prix';
+
+  @override
+  String priceEstimate(int count) {
+    return 'Estimation d’après $count annonces similaires et la demande actuelle.';
+  }
+
+  @override
+  String priceEstimateCondition(int count, String condition) {
+    return 'Estimation d’après $count annonces similaires, l’état de la pièce ($condition) et la demande actuelle.';
+  }
+
+  @override
+  String get priceRange => 'Fourchette de prix';
+
+  @override
+  String get priceLow => 'Bas';
+
+  @override
+  String get priceHigh => 'Haut';
+
+  @override
+  String get priceRecommended => 'Conseillé';
+
+  @override
+  String get priceYours => 'Votre prix';
+
+  @override
+  String get priceDragHint => 'Faites glisser le repère pour changer le prix.';
+
+  @override
+  String get priceLockedHint =>
+      'Touchez « Fixer mon prix » pour changer le prix.';
+
+  @override
+  String get priceTipTitle => 'Conseil';
+
+  @override
+  String priceTip(String price) {
+    return 'À $price, vous avez plus de chances de vendre vite, à un bon prix.';
+  }
+
+  @override
+  String get priceSetOwn => 'Fixer mon prix';
+
+  @override
+  String get priceUseSuggested => 'Utiliser ce prix';
+
+  @override
+  String get priceOwn => 'Votre prix (€)';
+
+  @override
+  String get priceUseOwn => 'Utiliser mon prix';
 
   @override
   String get addPartTitle => 'Ajouter une pièce';
