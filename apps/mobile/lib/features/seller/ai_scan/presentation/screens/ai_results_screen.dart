@@ -1,17 +1,13 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
-import '../../../dashboard/presentation/widgets/dashboard_widgets.dart'
-    show formatMoney;
 import '../../../listings/domain/seller_listing.dart' show ListingFitment;
-import '../../../listings/presentation/widgets/listing_widgets.dart'
-    show listingConditionLabel;
 import '../../domain/ai_identification.dart';
 import '../../domain/ai_part_details.dart';
 import '../widgets/ai_analysis_art.dart';
 import '../widgets/ai_details_editor.dart';
 import '../widgets/ai_results_widgets.dart';
+import '../widgets/ai_step_bar.dart';
 import '../widgets/ai_top_bar.dart';
 import 'photo_upload_screen.dart' show PartPhoto;
 
@@ -37,13 +33,23 @@ class AiResultsRequest {
   /// The same for the vehicles the seller added; null is all of them.
   final List<ListingFitment>? confirmedFitments;
 
-  AiResultsRequest withDetails(AiPartDetails details) => AiResultsRequest(
-    photos: photos,
+  AiResultsRequest withDetails(
+    AiPartDetails details, {
+    List<PartPhoto>? photos,
+  }) => AiResultsRequest(
+    photos: photos ?? this.photos,
     result: result,
     details: details,
     confirmedVehicles: confirmedVehicles,
     confirmedFitments: confirmedFitments,
   );
+
+  /// The vehicles to list the part for: all of them until the seller unticks
+  /// some.
+  List<CompatibleVehicle> get tickedVehicles =>
+      confirmedVehicles ?? details.suggestedVehicles;
+  List<ListingFitment> get tickedFitments =>
+      confirmedFitments ?? details.fitments;
 
   /// The answer of the compatibility screen: its vehicles, and which of them
   /// are ticked.
@@ -69,32 +75,20 @@ class AiResultsRequest {
   String get fullTitle =>
       renamed ? title : result.compatibility?.partTitle ?? title;
 
-  /// The vehicles to confirm, maybe none any more; null when the AI didn't
-  /// look for them.
-  VehicleCompatibility? get compatibility => result.compatibility == null
-      ? null
-      : VehicleCompatibility(
-          partTitle: fullTitle,
-          vehicles: details.suggestedVehicles,
-        );
-
   /// The logo belongs to the brand that was found, not to another one.
-  String? get brandLogo => details.brand == result.brand
-      ? result.brandLogo
-      : details.brand == result.ocr?.brand
-      ? result.ocr?.brandLogo
-      : null;
+  String? get brandLogo =>
+      details.brand == result.brand ? result.brandLogo : null;
 }
 
-/// Back to the page before, with what was changed on this one.
-class AiResultsBack {
-  const AiResultsBack(this.request);
+/// Opens the vehicles; the request with the seller's choice, or null when
+/// nothing changed.
+typedef EditVehicles = Future<AiResultsRequest?> Function(
+  AiResultsRequest request,
+);
 
-  final AiResultsRequest request;
-}
-
-/// "AI Identification Results": the seller's photos and what the AI read
-/// from them. "Edit Details" turns the details into fields on this screen.
+/// "Review Part": the seller's photos, what the AI read from them, and the
+/// vehicles the part fits. The details are fields from the start; a tap on the
+/// vehicles opens them.
 class AiResultsScreen extends StatefulWidget {
   const AiResultsScreen({
     super.key,
@@ -102,11 +96,8 @@ class AiResultsScreen extends StatefulWidget {
     required this.request,
     required this.onUse,
     this.onEditPhotos,
+    this.onEditVehicles,
     this.onBack,
-    this.onNotifications,
-    this.onCart,
-    this.cartCount = 0,
-    this.hasNotifications = false,
   });
 
   final Widget logo;
@@ -115,11 +106,8 @@ class AiResultsScreen extends StatefulWidget {
   /// With the seller's changes.
   final ValueChanged<AiResultsRequest> onUse;
   final EditPartPhotos? onEditPhotos;
+  final EditVehicles? onEditVehicles;
   final VoidCallback? onBack;
-  final VoidCallback? onNotifications;
-  final VoidCallback? onCart;
-  final int cartCount;
-  final bool hasNotifications;
 
   @override
   State<AiResultsScreen> createState() => _AiResultsScreenState();
@@ -127,59 +115,80 @@ class AiResultsScreen extends StatefulWidget {
 
 class _AiResultsScreenState extends State<AiResultsScreen> {
   final _editor = GlobalKey<AiDetailsEditorState>();
-  final _detailsKey = GlobalKey();
   late var _request = widget.request;
   var _selected = 0;
-  var _editing = false;
 
-  void _setEditing(bool editing) {
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _editing = editing);
-    showAiCard(_detailsKey);
-  }
+  /// What the AI found, to go back to.
+  late final _found = AiPartDetails.of(_request.result);
 
-  /// Back out of the fields; asks first when changes would be lost.
-  Future<void> _leaveEditing() async {
-    final changed = _editor.currentState?.changed ?? false;
-    if (changed && !await confirmAiDiscard(context)) return;
+  /// Whether going back to the photos would lose the seller's changes.
+  bool get _edited =>
+      !_request.details.sameAs(_found) ||
+      _request.confirmedVehicles != null ||
+      _request.photos != widget.request.photos;
+
+  Future<void> _back() async {
+    if (_edited && !await confirmAiDiscard(context)) return;
     if (!mounted) return;
-    _setEditing(false);
+    if (widget.onBack case final onBack?) return onBack();
+    Navigator.of(context).pop();
   }
 
-  void _save() {
-    final saved = _editor.currentState?.save();
-    if (saved == null) return;
-    _request = AiResultsRequest(
-      photos: saved.photos,
-      result: _request.result,
-      details: saved.details,
+  Future<void> _reset() async {
+    final editor = _editor.currentState!;
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (editor.differsFromFound && !await _confirmReset()) return;
+    if (mounted) editor.reset();
+  }
+
+  Future<bool> _confirmReset() async {
+    final l10n = AppLocalizations.of(context);
+    final reset = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.aiResetTitle),
+        content: Text(l10n.aiResetBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.listingKeepEditing),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.aiResetConfirm),
+          ),
+        ],
+      ),
     );
-    _selected = 0;
-    _setEditing(false);
+    return reset ?? false;
+  }
+
+  void _use() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (_editor.currentState!.validate()) widget.onUse(_request);
+  }
+
+  Future<void> _openVehicles() async {
+    final changed = await widget.onEditVehicles?.call(_request);
+    if (changed != null && mounted) setState(() => _request = changed);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // Back while editing leaves the fields, not the screen.
     return PopScope(
-      canPop: !_editing,
+      canPop: !_edited,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _leaveEditing();
+        if (!didPop) _back();
       },
       child: AiResultsFrame(
-        topBar: AiTopBar(
-          logo: widget.logo,
-          onBack: _editing ? _leaveEditing : widget.onBack,
-          onNotifications: widget.onNotifications,
-          onCart: widget.onCart,
-          cartCount: widget.cartCount,
-          hasNotifications: widget.hasNotifications,
-        ),
-        icon: _editing ? aiEditIcon : const AiChipIcon(size: 44),
-        title: _editing ? l10n.aiEditTitle : l10n.aiResultsTitle,
-        body: _editing ? l10n.aiEditBody : l10n.aiResultsBody,
+        topBar: AiTopBar(logo: widget.logo, onBack: _back),
+        step: AiAddStep.review,
+        icon: const AiChipIcon(size: 44),
+        title: l10n.aiResultsTitle,
+        body: l10n.aiResultsBody,
         cards: [
+          AiFilledBanner(filled: _filled, total: _fieldCount),
           AiCard(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,29 +200,37 @@ class _AiResultsScreenState extends State<AiResultsScreen> {
                   child: AiPartSummary(
                     title: _request.title,
                     category: _request.details.categoryName,
-                    confidence: _editing ? null : _request.result.confidence,
+                    confidence: _request.result.confidence,
                   ),
                 ),
               ],
             ),
           ),
           _detailsCard(l10n),
-          if (!_editing)
-            AiNote(
-              title: l10n.aiResultsEditTitle,
-              body: l10n.aiResultsEditBody,
-            ),
+          _vehiclesCard(l10n),
+          AiNote(title: l10n.aiResultsEditTitle, body: l10n.aiResultsEditBody),
         ],
-        editIcon: _editing ? Icons.restart_alt_rounded : Icons.edit_outlined,
-        editLabel: _editing ? l10n.aiEditReset : l10n.aiResultsEdit,
-        useLabel: _editing ? l10n.accountSaveChanges : l10n.aiResultsUse,
-        onEdit: _editing
-            ? () => _editor.currentState?.reset()
-            : () => _setEditing(true),
-        onUse: _editing ? _save : () => widget.onUse(_request),
+        editIcon: Icons.restart_alt_rounded,
+        editLabel: l10n.aiEditReset,
+        useLabel: l10n.aiResultsUse,
+        onEdit: _reset,
+        onUse: _use,
       ),
     );
   }
+
+  /// The fields of the details card without the photos: six the AI can fill
+  /// in, then the price, the stock and the storage location.
+  static const _fieldCount = 9;
+
+  int get _filled => [
+    _found.partName,
+    _found.brand,
+    _found.oemNumber,
+    _found.categoryName,
+    _found.condition?.name ?? '',
+    _found.description,
+  ].where((value) => value.isNotEmpty).length;
 
   Widget _gallery(AppLocalizations l10n) {
     final photos = _request.photos;
@@ -270,157 +287,130 @@ class _AiResultsScreenState extends State<AiResultsScreen> {
     );
   }
 
-  // ---- the details
+  // ---- the vehicles
 
-  Widget _detailsCard(AppLocalizations l10n) {
-    final details = _request.details;
-    final lang = Localizations.localeOf(context).languageCode;
-    // Says so when the seller still has to add it.
-    Widget text(String value) => value.isEmpty
-        ? Text(
-            l10n.aiResultsMissing,
-            style: aiValueStyle.copyWith(color: AiColors.waiting),
-          )
-        : Text(value, style: aiValueStyle);
-    final condition = details.condition;
+  static const _warning = Color(0xFF9A5B00);
 
-    final rows = <(IconData, String, Widget)>[
-      (Icons.sell_outlined, l10n.addPartNameLabel, text(details.partName)),
-      (
-        Icons.category_outlined,
-        l10n.listingCategoryLabel,
-        text(details.categoryName),
-      ),
-      (
-        Icons.apartment_rounded,
-        l10n.listingBrandLabel,
-        AiBrand(name: details.brand, logo: _request.brandLogo),
-      ),
-      (CupertinoIcons.barcode, l10n.aiResultsOem, text(details.oemNumber)),
-      (
-        Icons.verified_user_outlined,
-        l10n.listingConditionLabel,
-        condition == null
-            ? text('')
-            : Align(
-                alignment: Alignment.centerLeft,
-                child: AiPill(
-                  color: AiColors.greenSoft,
-                  icon: const Icon(
-                    Icons.check_rounded,
-                    color: AiColors.green,
-                    size: 17,
-                  ),
-                  child: Text(
-                    listingConditionLabel(l10n, condition),
-                    style: aiValueStyle.copyWith(
-                      color: AiColors.green,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-      ),
-      (
-        Icons.euro_rounded,
-        l10n.aiResultsPrice,
-        text(switch (details.priceCents) {
-          final cents? => formatMoney(cents, lang),
-          null => '',
-        }),
-      ),
-      (
-        Icons.inventory_2_outlined,
-        l10n.listingQuantityLabel,
-        text('${details.quantity}'),
-      ),
-      (
-        Icons.notes_rounded,
-        l10n.listingDescriptionLabel,
-        text(details.description),
-      ),
-      (
-        Icons.warehouse_outlined,
-        l10n.aiResultsStorage,
-        text(details.storageLocation),
-      ),
-      (
-        Icons.directions_car_outlined,
-        l10n.listingFitmentSection,
-        text(details.vehicleNames.join(', ')),
-      ),
-      (
-        Icons.image_outlined,
-        l10n.addPartImagesSection,
-        ExcludeSemantics(child: AiPhotoStrip(_request.photos)),
-      ),
+  Widget _vehiclesCard(AppLocalizations l10n) {
+    final suggested = _request.tickedVehicles;
+    final names = [
+      for (final vehicle in suggested) vehicle.name,
+      for (final fitment in _request.tickedFitments)
+        '${fitment.makeName} ${fitment.modelName}',
     ];
+    // A wrong vehicle means a return: says so when the AI isn't sure.
+    final unsure =
+        names.isEmpty || suggested.any((vehicle) => vehicle.confidence < 0.9);
+    final color = unsure ? _warning : AiColors.green;
 
-    return AiCard(
-      key: _detailsKey,
-      child: Column(
-        children: [
-          AiCardTitle(
-            icon: Icons.description_outlined,
-            text: _editing ? l10n.aiEditDetails : l10n.aiResultsDetails,
-          ),
-          const SizedBox(height: 6),
-          if (_editing)
-            Padding(
-              padding: const EdgeInsets.all(4),
-              child: AiDetailsEditor(
-                key: _editor,
-                details: details,
-                found: AiPartDetails.of(_request.result),
-                brandLogo: _request.brandLogo,
-                photos: _request.photos,
-                onEditPhotos: widget.onEditPhotos,
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onEditVehicles == null ? null : _openVehicles,
+        child: AiCard(
+          child: Row(
+            children: [
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.directions_car_outlined,
+                color: AiColors.violet,
+                size: 30,
               ),
-            )
-          else
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.all(color: AiColors.line),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Column(
-                children: [
-                  for (final (index, (icon, label, value)) in rows.indexed)
-                    MergeSemantics(
-                      child: Container(
-                        constraints: const BoxConstraints(minHeight: 40),
-                        padding: const EdgeInsets.fromLTRB(9, 4, 8, 4),
-                        decoration: index == 0
-                            ? null
-                            : const BoxDecoration(
-                                border: Border(
-                                  top: BorderSide(color: AiColors.line),
-                                ),
-                              ),
-                        child: Row(
-                          children: [
-                            Icon(icon, color: AiColors.violet, size: 23),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              flex: 160,
-                              child: Text(
-                                label,
-                                style: aiValueStyle.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(flex: 150, child: value),
-                          ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 5,
+                  children: [
+                    Text(
+                      l10n.reviewVehicles(names.length),
+                      style: aiHeadingStyle.copyWith(fontSize: 18, height: 1.2),
+                    ),
+                    if (names.isNotEmpty)
+                      Text(names.join(', '), style: aiValueStyle),
+                    if (unsure || suggested.isNotEmpty)
+                      AiPill(
+                        color: unsure
+                            ? const Color(0xFFFFF1D6)
+                            : AiColors.greenSoft,
+                        icon: Icon(
+                          unsure
+                              ? Icons.warning_amber_rounded
+                              : Icons.check_rounded,
+                          color: color,
+                          size: 17,
+                        ),
+                        child: Text(
+                          names.isEmpty
+                              ? l10n.listingRequiredFitment
+                              : unsure
+                              ? l10n.reviewVehiclesCheck
+                              : l10n.compatibilityHighMatch,
+                          style: aiValueStyle.copyWith(
+                            color: color,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-        ],
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AiColors.violet,
+                size: 28,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
+
+  // ---- the details
+
+  Widget _detailsCard(AppLocalizations l10n) => AiCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AiCardTitle(
+          icon: Icons.description_outlined,
+          text: l10n.aiResultsDetails,
+        ),
+        const SizedBox(height: 8),
+        AiPill(
+          color: AiColors.greenSoft,
+          icon: const Icon(Icons.auto_awesome, color: AiColors.green, size: 18),
+          child: Text(
+            l10n.aiEditGenerated,
+            style: aiValueStyle.copyWith(
+              color: AiColors.green,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.all(4),
+          child: AiDetailsEditor(
+            key: _editor,
+            details: _request.details,
+            found: _found,
+            brandLogo: _request.brandLogo,
+            photos: _request.photos,
+            onEditPhotos: widget.onEditPhotos,
+            onChanged: (details) =>
+                setState(() => _request = _request.withDetails(details)),
+            onPhotosChanged: (photos) => setState(() {
+              _selected = 0;
+              _request = _request.withDetails(_request.details, photos: photos);
+            }),
+          ),
+        ),
+      ],
+    ),
+  );
 }

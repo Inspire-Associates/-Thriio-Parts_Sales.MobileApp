@@ -69,6 +69,7 @@ class VehicleModelOption {
     required this.id,
     required this.makeId,
     required this.name,
+    this.generation,
     this.yearFrom,
     this.yearTo,
   });
@@ -78,6 +79,7 @@ class VehicleModelOption {
         id: json['id'] as String,
         makeId: json['makeId'] as String? ?? '',
         name: json['name'] as String,
+        generation: json['generation'] as String?,
         yearFrom: (json['yearFrom'] as num?)?.toInt(),
         yearTo: (json['yearTo'] as num?)?.toInt(),
       );
@@ -85,6 +87,9 @@ class VehicleModelOption {
   final String id;
   final String makeId;
   final String name;
+
+  /// "IV", "E90"; null when the name had only one generation.
+  final String? generation;
   final int? yearFrom;
   final int? yearTo;
 }

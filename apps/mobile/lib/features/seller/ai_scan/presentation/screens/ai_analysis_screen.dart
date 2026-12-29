@@ -8,7 +8,10 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../listings/domain/seller_listing.dart' show ListingCondition;
 import '../../domain/ai_identification.dart';
 import '../widgets/ai_analysis_art.dart';
+import '../widgets/ai_results_widgets.dart';
+import '../widgets/ai_step_bar.dart';
 import '../widgets/ai_top_bar.dart';
+import 'photo_upload_screen.dart' show PartPhoto;
 
 /// What the analysis does, in order.
 enum AiAnalysisStep { images, identify, quality, details, catalogue }
@@ -40,11 +43,8 @@ class AiAnalysisScreen extends StatelessWidget {
     required this.logo,
     required this.progress,
     this.image = const AssetImage('assets/images/ai_analysis/headlight.png'),
+    this.photos = const [],
     this.onBack,
-    this.onNotifications,
-    this.onCart,
-    this.cartCount = 0,
-    this.hasNotifications = false,
   });
 
   final Widget logo;
@@ -53,13 +53,11 @@ class AiAnalysisScreen extends StatelessWidget {
   /// The part inside the ring.
   final ImageProvider image;
 
-  final VoidCallback? onBack;
-  final VoidCallback? onNotifications;
-  final VoidCallback? onCart;
-  final int cartCount;
+  /// The seller's photos, the cover first.
+  final List<PartPhoto> photos;
 
-  /// The dot on the bell.
-  final bool hasNotifications;
+  /// Also behind "Cancel Analysis".
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -75,20 +73,22 @@ class AiAnalysisScreen extends StatelessWidget {
               _content(
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
-                  child: AiTopBar(
-                    logo: logo,
-                    onBack: onBack,
-                    onNotifications: onNotifications,
-                    onCart: onCart,
-                    cartCount: cartCount,
-                    hasNotifications: hasNotifications,
-                  ),
+                  child: AiTopBar(logo: logo, onBack: onBack),
                 ),
               ),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.only(bottom: 24),
                   children: [
+                    _content(
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
+                        child: AiStepBar(
+                          AiAddStep.analysis,
+                          progress: progress.value,
+                        ),
+                      ),
+                    ),
                     _content(
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
@@ -106,6 +106,10 @@ class AiAnalysisScreen extends StatelessWidget {
                             const SizedBox(height: 16),
                             _steps(l10n),
                             const SizedBox(height: 16),
+                            if (photos.isNotEmpty) ...[
+                              _photos(l10n),
+                              const SizedBox(height: 16),
+                            ],
                             _wait(l10n),
                           ],
                         ),
@@ -114,6 +118,30 @@ class AiAnalysisScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onBack != null)
+                _content(
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
+                    child: OutlinedButton(
+                      onPressed: onBack,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(
+                          color: AiColors.violet,
+                          width: 1.2,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                      ),
+                      child: Text(
+                        l10n.aiAnalysisCancel,
+                        style: aiHeadingStyle.copyWith(fontSize: 16),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -150,7 +178,7 @@ class AiAnalysisScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontFamily: AppTypography.headingFont,
                       color: AiColors.navy,
-                      fontSize: 25,
+                      fontSize: 28,
                       height: 1.25,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.4,
@@ -302,6 +330,58 @@ class AiAnalysisScreen extends StatelessWidget {
     );
   }
 
+  Widget _photos(AppLocalizations l10n) => AiCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        AiCardTitle(
+          icon: Icons.photo_library_outlined,
+          text: l10n.aiAnalysisPhotos(photos.length),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (index, photo) in photos.indexed)
+              SizedBox.square(
+                dimension: 76,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(9),
+                        child: ExcludeSemantics(child: AiPartPhoto(photo)),
+                      ),
+                    ),
+                    if (index == 0)
+                      Positioned(
+                        left: 4,
+                        right: 4,
+                        bottom: 4,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.bottomLeft,
+                          child: AiPill(
+                            child: Text(
+                              l10n.listingPhotoCover,
+                              style: aiValueStyle.copyWith(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
   Widget _wait(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
@@ -447,19 +527,15 @@ class SimulatedAiAnalysis extends StatefulWidget {
     super.key,
     required this.logo,
     required this.onDone,
+    this.photos = const [],
     this.onBack,
-    this.onNotifications,
-    this.onCart,
-    this.cartCount = 0,
     this.duration = const Duration(seconds: 8),
   });
 
   final Widget logo;
   final ValueChanged<AiIdentification> onDone;
+  final List<PartPhoto> photos;
   final VoidCallback? onBack;
-  final VoidCallback? onNotifications;
-  final VoidCallback? onCart;
-  final int cartCount;
   final Duration duration;
 
   /// The mock-up's step for each point of the progress.
@@ -485,13 +561,6 @@ class SimulatedAiAnalysis extends StatefulWidget {
         condition: ListingCondition.used,
         description: l10n.aiSampleDescription,
         categorySlug: 'headlights',
-        ocr: OcrReading(
-          oemNumber: '81170-02E60',
-          brand: 'Toyota',
-          brandLogo: 'assets/images/ai_analysis/toyota_logo.png',
-          partName: l10n.ocrSamplePartName,
-          labelAsset: 'assets/images/ai_analysis/label.png',
-        ),
         price: const PriceSuggestion(
           lowestCents: 7700,
           averageCents: 9400,
@@ -583,10 +652,8 @@ class _SimulatedAiAnalysisState extends State<SimulatedAiAnalysis>
             step: SimulatedAiAnalysis.stepAt(value),
             partName: value < 0.4 ? null : l10n.aiAnalysisSamplePart,
           ),
+          photos: widget.photos,
           onBack: widget.onBack,
-          onNotifications: widget.onNotifications,
-          onCart: widget.onCart,
-          cartCount: widget.cartCount,
         );
       },
     );

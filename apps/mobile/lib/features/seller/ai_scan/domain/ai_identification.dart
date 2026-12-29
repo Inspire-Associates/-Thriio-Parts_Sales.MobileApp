@@ -13,7 +13,6 @@ class AiIdentification {
     this.description = '',
     this.brandLogo,
     this.categorySlug,
-    this.ocr,
     this.compatibility,
     this.price,
   });
@@ -45,9 +44,6 @@ class AiIdentification {
 
   /// The category in the API's catalogue, to choose it in the listing.
   final String? categorySlug;
-
-  /// What was read from the part's label. Null when no photo shows one.
-  final OcrReading? ocr;
 
   /// The vehicles the part fits. Null when none were found.
   final VehicleCompatibility? compatibility;
@@ -129,29 +125,4 @@ class CompatibleVehicle {
   String get name => '$make $model';
 
   String get years => '$yearFrom – $yearTo';
-}
-
-/// The text read from the label of a part (OCR).
-class OcrReading {
-  const OcrReading({
-    required this.oemNumber,
-    required this.brand,
-    required this.partName,
-    this.brandLogo,
-    this.labelPhoto = 0,
-    this.labelAsset,
-  });
-
-  final String oemNumber;
-  final String brand;
-
-  /// Asset shown before the [brand], if there is one.
-  final String? brandLogo;
-  final String partName;
-
-  /// Which of the seller's photos shows the label.
-  final int labelPhoto;
-
-  /// A sample label shown instead of the seller's photo.
-  final String? labelAsset;
 }

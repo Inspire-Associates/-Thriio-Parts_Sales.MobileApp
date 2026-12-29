@@ -34,7 +34,20 @@ Map<String, dynamic> _apiPart() => {
     'nameFr': 'Alternateurs',
   },
   'vehicles': [
-    {'make': 'Toyota', 'model': 'Corolla', 'yearFrom': 2019, 'yearTo': null},
+    {
+      'make': 'Toyota',
+      'model': 'Corolla',
+      'generation': 'XI',
+      'yearFrom': 2013,
+      'yearTo': 2019,
+    },
+    {
+      'make': 'Toyota',
+      'model': 'Corolla',
+      'generation': 'XII',
+      'yearFrom': 2019,
+      'yearTo': null,
+    },
     {'make': 'Toyota', 'model': 'C-HR', 'yearFrom': 2016, 'yearTo': 2023},
   ],
   'seller': {'businessName': 'Démo Pièces Lyon', 'country': 'FR'},
@@ -105,7 +118,7 @@ void main() {
     expect(details.summary.oemNumber, '27060-0D120');
     expect(details.summary.sellerName, 'Démo Pièces Lyon');
     expect(details.summary.vehicle, 'Toyota Corolla, Toyota C-HR');
-    expect(details.fitments.first.yearTo, isNull);
+    expect(details.fitments[1].yearTo, isNull);
     expect(details.fitments.last.yearTo, 2023);
     expect(details.categoryNameFr, 'Alternateurs');
     expect(details.sellerCountry, 'FR');
@@ -145,7 +158,8 @@ void main() {
       find.textContaining(l10n.resultsDeliveryRange(2, 4), findRichText: true),
       findsOneWidget,
     );
-    expect(find.text('Toyota Corolla'), findsOneWidget);
+    expect(find.text('Toyota Corolla XI'), findsOneWidget);
+    expect(find.text('Toyota Corolla XII'), findsOneWidget);
     expect(find.text(l10n.partYearsFrom('2019')), findsOneWidget);
     expect(find.text(l10n.partYearsRange('2016', '2023')), findsOneWidget);
     // Remembered, so the cart can show it later.

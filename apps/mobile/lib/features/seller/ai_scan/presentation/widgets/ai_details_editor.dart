@@ -22,18 +22,22 @@ typedef EditPartPhotos = Future<List<PartPhoto>?> Function(
   List<PartPhoto> photos,
 );
 
-/// The detected details as fields, on the results screen itself. What the
-/// analysis can't know may stay empty here: the listing form asks for it.
+/// The detected details as fields, on the review itself; the vehicles have
+/// their own page. What the analysis can't know may stay empty here: the
+/// listing form asks for it.
 class AiDetailsEditor extends StatefulWidget {
   const AiDetailsEditor({
     super.key,
     required this.details,
     required this.found,
     required this.photos,
+    required this.onChanged,
+    required this.onPhotosChanged,
     this.brandLogo,
     this.onEditPhotos,
   });
 
+  /// What the fields start with, then follows them through [onChanged].
   final AiPartDetails details;
 
   /// What the AI found, to go back to.
@@ -43,6 +47,10 @@ class AiDetailsEditor extends StatefulWidget {
   final String? brandLogo;
   final List<PartPhoto> photos;
   final EditPartPhotos? onEditPhotos;
+
+  /// After every change, checked or not.
+  final ValueChanged<AiPartDetails> onChanged;
+  final ValueChanged<List<PartPhoto>> onPhotosChanged;
 
   @override
   State<AiDetailsEditor> createState() => AiDetailsEditorState();
@@ -70,50 +78,78 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
     name: _details.categoryName,
   );
   late var _condition = _details.condition;
-  late var _suggested = _details.suggestedVehicles;
-  late var _fitments = _details.fitments;
-  late var _photos = widget.photos;
+
+  /// Never cuts a longer text that is already there.
+  late final _descriptionMax = math.max(
+    _descriptionLength,
+    widget.details.description.length,
+  );
 
   AiPartDetails get _details => widget.details;
 
   String get _lang => Localizations.localeOf(context).languageCode;
 
+  /// Holds the changes back while several fields are set together.
+  var _setting = false;
+  var _listening = false;
+
+  List<TextEditingController> get _controllers => [
+    _name,
+    _brand,
+    _oem,
+    _quantity,
+    _description,
+    _storage,
+    _price,
+  ];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_listening) return;
+    _listening = true;
+    for (final controller in _controllers) {
+      controller.addListener(_changed);
+    }
+  }
+
   @override
   void dispose() {
-    for (final controller in [
-      _name,
-      _brand,
-      _oem,
-      _quantity,
-      _description,
-      _storage,
-      _price,
-    ]) {
+    for (final controller in _controllers) {
       controller.dispose();
     }
     super.dispose();
   }
 
-  /// Whether leaving now would lose something.
-  bool get changed =>
-      _name.text != _details.partName ||
-      _brand.text != _details.brand ||
-      _oem.text != _details.oemNumber ||
-      _quantity.text != '${_details.quantity}' ||
-      _description.text != _details.description ||
-      _storage.text != _details.storageLocation ||
-      parsePriceCents(_price.text) != _details.priceCents ||
-      _category.id != _details.categoryId ||
-      _category.slug != _details.categorySlug ||
-      _condition != _details.condition ||
-      _suggested != _details.suggestedVehicles ||
-      _fitments != _details.fitments ||
-      _photos != widget.photos;
+  void _changed() {
+    if (_setting) return;
+    final draft = _draft;
+    // Moving the cursor is no change.
+    if (!draft.sameAs(_details)) widget.onChanged(draft);
+  }
+
+  AiPartDetails get _draft => AiPartDetails(
+    partName: _name.text.trim(),
+    categoryName: _category.name,
+    categorySlug: _category.slug,
+    categoryId: _category.id,
+    brand: _brand.text.trim(),
+    oemNumber: _oem.text.trim(),
+    condition: _condition,
+    priceCents: parsePriceCents(_price.text),
+    quantity: int.tryParse(_quantity.text.trim()) ?? _details.quantity,
+    description: _description.text.trim(),
+    storageLocation: _storage.text.trim(),
+    suggestedVehicles: _details.suggestedVehicles,
+    fitments: _details.fitments,
+    packaging: _details.packaging,
+  );
 
   /// Back to what the AI found. The price, stock, storage location and
   /// photos are the seller's own and stay.
   void reset() {
     final found = widget.found;
+    _setting = true;
     setState(() {
       _name.text = found.partName;
       _brand.text = found.brand;
@@ -125,9 +161,9 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
         name: found.categoryName,
       );
       _condition = found.condition;
-      _suggested = found.suggestedVehicles;
-      _fitments = found.fitments;
     });
+    _setting = false;
+    _changed();
     // Clears the errors of what was replaced.
     _form.currentState!.validate();
   }
@@ -137,58 +173,41 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
     _quantity.text = '${(now + by).clamp(1, maxListingQuantity)}';
   }
 
-  /// What the fields hold, or null after showing what is wrong.
-  ({AiPartDetails details, List<PartPhoto> photos})? save() {
+  /// Whether a reset would replace something the seller changed.
+  bool get differsFromFound {
+    final found = widget.found;
+    return _details.partName != found.partName ||
+        _details.brand != found.brand ||
+        _details.oemNumber != found.oemNumber ||
+        _details.description != found.description ||
+        _details.categoryId != found.categoryId ||
+        _details.categorySlug != found.categorySlug ||
+        _details.condition != found.condition;
+  }
+
+  /// Whether every field is right; shows and scrolls to what is not.
+  bool validate() {
     final invalid = _form.currentState!.validateGranularly();
-    if (invalid.isNotEmpty) {
-      Scrollable.ensureVisible(
-        invalid.first.context,
-        duration: const Duration(milliseconds: 300),
-        alignment: 0.3,
-      );
-      return null;
-    }
-    return (
-      details: AiPartDetails(
-        partName: _name.text.trim(),
-        categoryName: _category.name,
-        categorySlug: _category.slug,
-        categoryId: _category.id,
-        brand: _brand.text.trim(),
-        oemNumber: _oem.text.trim(),
-        condition: _condition,
-        priceCents: parsePriceCents(_price.text),
-        quantity: int.parse(_quantity.text.trim()),
-        description: _description.text.trim(),
-        storageLocation: _storage.text.trim(),
-        suggestedVehicles: _suggested,
-        fitments: _fitments,
-      ),
-      photos: _photos,
+    if (invalid.isEmpty) return true;
+    Scrollable.ensureVisible(
+      invalid.first.context,
+      duration: const Duration(milliseconds: 300),
+      alignment: 0.3,
     );
+    return false;
   }
 
   Future<void> _pickCategory() async {
     final picked = await pickListingCategory(context, selectedId: _category.id);
     if (picked == null || !mounted) return;
-    setState(
-      () => _category = (
-        id: picked.id,
-        slug: picked.slug,
-        name: picked.name(_lang),
-      ),
-    );
-  }
-
-  Future<void> _pickVehicles() async {
-    final picked = await pickListingVehicles(context, selected: _fitments);
-    if (picked != null && mounted) setState(() => _fitments = picked);
+    _category = (id: picked.id, slug: picked.slug, name: picked.name(_lang));
+    _changed();
   }
 
   Future<void> _editPhotos() async {
-    final photos = await widget.onEditPhotos!(_photos);
+    final photos = await widget.onEditPhotos!(widget.photos);
     if (photos == null || photos.isEmpty || !mounted) return;
-    setState(() => _photos = photos);
+    widget.onPhotosChanged(photos);
   }
 
   @override
@@ -201,6 +220,8 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
 
     return Form(
       key: _form,
+      // An error goes as soon as its field is right.
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
@@ -223,9 +244,7 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
               controller: _brand,
               hint: l10n.listingBrandHint,
               capitalization: TextCapitalization.words,
-              // The logo goes when another brand is typed.
-              onChanged: (_) => setState(() {}),
-              prefix: logo != null && _brand.text == _details.brand
+              prefix: logo != null
                   ? Image.asset(logo, height: 20, excludeFromSemantics: true)
                   : null,
               validator: (value) => (value ?? '').trim().isEmpty
@@ -290,11 +309,7 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
               controller: _description,
               minLines: 3,
               maxLines: 8,
-              // Never cuts a longer text that is already there.
-              maxLength: math.max(
-                _descriptionLength,
-                _details.description.length,
-              ),
+              maxLength: _descriptionMax,
               textCapitalization: TextCapitalization.sentences,
               style: aiValueStyle.copyWith(height: 1.3),
               decoration: aiFieldDecoration(hint: l10n.listingDescriptionHint),
@@ -314,11 +329,6 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
                   ? null
                   : listingPriceError(l10n, value),
             ),
-          ),
-          AiFieldRow(
-            icon: Icons.directions_car_outlined,
-            label: l10n.listingFitmentSection,
-            child: _vehicles(l10n),
           ),
           AiFieldRow(
             icon: Icons.image_outlined,
@@ -361,99 +371,37 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
             child: Text(listingConditionLabel(l10n, condition)),
           ),
       ],
-      onChanged: (value) => setState(() => _condition = value),
+      onChanged: (value) {
+        _condition = value;
+        _changed();
+      },
     );
   }
 
-  Widget _quantityField(AppLocalizations l10n) {
-    Widget button(IconData icon, String tooltip, int by) => IconButton(
-      onPressed: () => _step(by),
-      tooltip: tooltip,
-      icon: Icon(icon, color: AiColors.violet, size: 22),
-      style: IconButton.styleFrom(
-        backgroundColor: AiColors.lavender,
-        minimumSize: const Size.square(44),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+  Widget _quantityField(AppLocalizations l10n) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 190),
+      child: SellerQuantityRow(
+        fieldKey: const ValueKey('ai-quantity'),
+        controller: _quantity,
+        onStep: _step,
+        size: 44,
+        gap: 4,
+        radius: 9,
+        style: aiValueStyle.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+        decoration: aiFieldDecoration(),
+        buttonColor: AiColors.lavender,
+        iconColor: AiColors.violet,
+        validator: (value) => listingQuantityError(l10n, value),
       ),
-    );
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 190),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
-          children: [
-            button(Icons.remove_rounded, l10n.cartDecrease, -1),
-            Expanded(
-              child: TextFormField(
-                key: const ValueKey('ai-quantity'),
-                controller: _quantity,
-                textAlign: TextAlign.center,
-                keyboardType: TextInputType.number,
-                style: aiValueStyle.copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-                decoration: aiFieldDecoration(),
-                validator: (value) => listingQuantityError(l10n, value),
-              ),
-            ),
-            button(Icons.add_rounded, l10n.cartIncrease, 1),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _vehicles(AppLocalizations l10n) {
-    Widget chip(String name, VoidCallback onDeleted) => InputChip(
-      label: Text(name),
-      backgroundColor: SellerColors.purpleSoft,
-      side: BorderSide.none,
-      labelStyle: const TextStyle(
-        color: SellerColors.title,
-        fontWeight: FontWeight.w600,
-      ),
-      onDeleted: () => setState(onDeleted),
-      deleteButtonTooltipMessage: l10n.listingFitmentRemove(name),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final vehicle in _suggested)
-              chip(
-                vehicle.name,
-                () => _suggested = [
-                  for (final other in _suggested)
-                    if (other != vehicle) other,
-                ],
-              ),
-            for (final fitment in _fitments)
-              chip(
-                fitment.label,
-                () => _fitments = [
-                  for (final other in _fitments)
-                    if (other != fitment) other,
-                ],
-              ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        _button(Icons.add_rounded, l10n.listingFitmentAdd, _pickVehicles),
-      ],
-    );
-  }
+    ),
+  );
 
   Widget _images(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AiPhotoStrip(_photos, size: 64),
+      AiPhotoStrip(widget.photos, size: 64),
       if (widget.onEditPhotos != null) ...[
         const SizedBox(height: 10),
         _button(Icons.add_a_photo_outlined, l10n.listingPhotoEdit, _editPhotos),

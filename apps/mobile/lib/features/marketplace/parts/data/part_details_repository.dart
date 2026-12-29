@@ -8,24 +8,29 @@ class PartFitment {
     required this.make,
     required this.model,
     required this.yearFrom,
+    this.generation,
     this.yearTo,
   });
 
   factory PartFitment.fromJson(Map<String, dynamic> json) => PartFitment(
     make: json['make'] as String,
     model: json['model'] as String,
+    generation: json['generation'] as String?,
     yearFrom: (json['yearFrom'] as num).toInt(),
     yearTo: (json['yearTo'] as num?)?.toInt(),
   );
 
   final String make;
   final String model;
+
+  /// "IV", "E90"; null when the name had only one generation.
+  final String? generation;
   final int yearFrom;
 
   /// Null: still made.
   final int? yearTo;
 
-  String get name => '$make $model';
+  String get name => [make, model, ?generation].join(' ');
 }
 
 /// Everything the part page shows.
@@ -57,7 +62,8 @@ class PartDetails {
       summary: PartSummary(
         id: json['id'] as String,
         name: json['title'] as String,
-        vehicle: vehicles.map((v) => v.name).join(', '),
+        // Several generations of one model: its name once.
+        vehicle: {for (final v in vehicles) '${v.make} ${v.model}'}.join(', '),
         condition: PartCondition.fromApi(json['condition']),
         priceInCents: (json['priceCents'] as num?)?.toInt() ?? 0,
         currencyCode: json['currency'] as String? ?? 'EUR',

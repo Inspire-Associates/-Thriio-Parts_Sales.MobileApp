@@ -7,6 +7,7 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../screens/photo_upload_screen.dart' show PartPhoto;
 import 'ai_analysis_art.dart';
+import 'ai_step_bar.dart';
 import 'photo_file_image.dart';
 
 /// Shared by the screens that show what the AI found.
@@ -35,30 +36,39 @@ class AiResultsFrame extends StatelessWidget {
   const AiResultsFrame({
     super.key,
     required this.topBar,
+    this.step,
     required this.icon,
     required this.title,
     required this.body,
     required this.cards,
-    required this.editLabel,
+    this.editLabel,
     required this.useLabel,
-    required this.onEdit,
+    this.onEdit,
     required this.onUse,
     this.art = const Image(
       image: AssetImage('assets/images/ai_analysis/robot.png'),
       width: 182,
     ),
     this.titleAboveArt = false,
+    this.artInset,
     this.editIcon = Icons.edit_outlined,
+    this.useIcon = Icons.check_rounded,
+    this.busy = false,
   });
 
   final Widget topBar;
+
+  /// Of adding a part; none on a page beside the steps.
+  final AiAddStep? step;
   final Widget icon;
   final String title;
   final String body;
   final List<Widget> cards;
-  final String editLabel;
+
+  /// Of the first button; without it there is only the second.
+  final String? editLabel;
   final String useLabel;
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
   final VoidCallback onUse;
 
   /// At the end of the header; the robot unless told otherwise.
@@ -67,8 +77,18 @@ class AiResultsFrame extends StatelessWidget {
   /// Low [art]: the title may use the full width above it.
   final bool titleAboveArt;
 
+  /// Room kept for a tall [art]: the text stays beside it, with the title on
+  /// one line.
+  final double? artInset;
+
   /// On the first button.
   final IconData editIcon;
+
+  /// On the second button.
+  final IconData useIcon;
+
+  /// Both buttons wait, the second with a spinner.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +114,11 @@ class AiResultsFrame extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (step case final step?)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
+                              child: AiStepBar(step),
+                            ),
                           _header(),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 9),
@@ -114,12 +139,21 @@ class AiResultsFrame extends StatelessWidget {
   }
 
   Widget _header() {
+    final heading = Text(
+      title,
+      style: aiHeadingStyle.copyWith(fontSize: 28, height: 1.15),
+    );
     // The picture stands on the card below, behind the end of the text.
     return Stack(
       children: [
         Positioned(right: 0, bottom: 0, child: ExcludeSemantics(child: art)),
         Padding(
-          padding: EdgeInsets.fromLTRB(14, 8, titleAboveArt ? 14 : 98, 20),
+          padding: EdgeInsets.fromLTRB(
+            14,
+            8,
+            artInset ?? (titleAboveArt ? 14 : 98),
+            artInset == null ? 20 : 26,
+          ),
           child: Row(
             children: [
               icon,
@@ -130,13 +164,9 @@ class AiResultsFrame extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(
-                        title,
-                        style: aiHeadingStyle.copyWith(
-                          fontSize: 23,
-                          height: 1.15,
-                        ),
-                      ),
+                      child: artInset == null
+                          ? heading
+                          : FittedBox(fit: BoxFit.scaleDown, child: heading),
                     ),
                     const SizedBox(height: 4),
                     Padding(
@@ -192,32 +222,39 @@ class AiResultsFrame extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 6, 9, 12),
       child: Row(
         children: [
-          Expanded(
-            flex: 168,
-            child: OutlinedButton(
-              onPressed: onEdit,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 52),
-                padding: padding,
-                backgroundColor: Colors.white,
-                side: const BorderSide(color: AiColors.violet, width: 1.2),
-                shape: shape,
+          if (editLabel case final editLabel?) ...[
+            Expanded(
+              flex: 168,
+              child: OutlinedButton(
+                onPressed: busy ? null : onEdit,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 52),
+                  padding: padding,
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: AiColors.violet, width: 1.2),
+                  shape: shape,
+                ),
+                child: label(editIcon, editLabel, AiColors.navy),
               ),
-              child: label(editIcon, editLabel, AiColors.navy),
             ),
-          ),
-          const SizedBox(width: 9),
+            const SizedBox(width: 9),
+          ],
           Expanded(
             flex: 197,
             child: FilledButton(
-              onPressed: onUse,
+              onPressed: busy ? null : onUse,
               style: FilledButton.styleFrom(
                 minimumSize: const Size(0, 52),
                 padding: padding,
                 backgroundColor: const Color(0xFF4A00EE),
                 shape: shape,
               ),
-              child: label(Icons.check_rounded, useLabel, Colors.white),
+              child: busy
+                  ? const SizedBox.square(
+                      dimension: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.4),
+                    )
+                  : label(useIcon, useLabel, Colors.white),
             ),
           ),
         ],
@@ -300,19 +337,16 @@ class AiPartSummary extends StatelessWidget {
     super.key,
     required this.title,
     required this.category,
-    this.confidence,
+    required this.confidence,
   });
 
   final String title;
   final String category;
-
-  /// Null while editing: the details are then the seller's to change.
-  final double? confidence;
+  final double confidence;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final confidence = this.confidence;
     final pillText = aiValueStyle.copyWith(
       fontSize: 13.5,
       fontWeight: FontWeight.w600,
@@ -323,13 +357,9 @@ class AiPartSummary extends StatelessWidget {
       children: [
         AiPill(
           color: AiColors.greenSoft,
-          icon: confidence == null
-              ? const Icon(Icons.auto_awesome, color: AiColors.green, size: 19)
-              : const AiCheck(),
+          icon: const AiCheck(),
           child: Text(
-            confidence == null
-                ? l10n.aiEditGenerated
-                : l10n.aiResultsIdentified,
+            l10n.aiResultsIdentified,
             style: pillText.copyWith(
               color: AiColors.green,
               fontSize: 14.5,
@@ -352,31 +382,29 @@ class AiPartSummary extends StatelessWidget {
           ),
           child: Text(category, style: pillText),
         ),
-        if (confidence != null) ...[
-          const SizedBox(height: 8),
-          AiPill(
-            icon: const Icon(
-              Icons.my_location_rounded,
-              color: AiColors.violet,
-              size: 19,
+        const SizedBox(height: 8),
+        AiPill(
+          icon: const Icon(
+            Icons.my_location_rounded,
+            color: AiColors.violet,
+            size: 19,
+          ),
+          child: Text.rich(
+            TextSpan(
+              text: '${l10n.aiResultsConfidence} ',
+              children: [
+                TextSpan(
+                  text: '${(confidence.clamp(0.0, 1.0) * 100).round()}%',
+                  style: const TextStyle(color: AiColors.green, fontSize: 15),
+                ),
+              ],
             ),
-            child: Text.rich(
-              TextSpan(
-                text: '${l10n.aiResultsConfidence} ',
-                children: [
-                  TextSpan(
-                    text: '${(confidence.clamp(0.0, 1.0) * 100).round()}%',
-                    style: const TextStyle(color: AiColors.green, fontSize: 15),
-                  ),
-                ],
-              ),
-              style: pillText.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.4,
-              ),
+            style: pillText.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.4,
             ),
           ),
-        ],
+        ),
       ],
     );
   }
@@ -508,6 +536,57 @@ class AiBrand extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// How much of the listing the AI filled in, so the seller sees that some of
+/// it is theirs to add.
+class AiFilledBanner extends StatelessWidget {
+  const AiFilledBanner({super.key, required this.filled, required this.total});
+
+  final int filled;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFDDD2FF), Colors.white],
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AiColors.violet, width: 1.3),
+      ),
+      child: Row(
+        spacing: 10,
+        children: [
+          const Icon(
+            Icons.auto_awesome_rounded,
+            color: AiColors.violet,
+            size: 26,
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  l10n.aiFilledTitle(filled, total),
+                  style: aiHeadingStyle.copyWith(fontSize: 16.5, height: 1.25),
+                ),
+                Text(
+                  l10n.aiFilledBody,
+                  style: aiValueStyle.copyWith(color: AiColors.text),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

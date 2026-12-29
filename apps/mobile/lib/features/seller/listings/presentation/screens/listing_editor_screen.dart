@@ -1,3 +1,5 @@
+import 'dart:convert' show jsonEncode;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,7 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/widgets/forms/field_pair.dart';
 import '../../../../common/auth/presentation/widgets/auth_ui.dart';
+import '../../../ai_scan/domain/part_packaging.dart';
 import '../../../dashboard/presentation/providers/seller_dashboard_providers.dart';
 import '../../../registration/presentation/widgets/seller_ui.dart';
 import '../../domain/listing_catalogue.dart';
@@ -83,6 +86,12 @@ class _EditorState extends ConsumerState<_Editor> {
   final _brand = TextEditingController();
   final _oem = TextEditingController();
   final _storage = TextEditingController();
+  final _length = TextEditingController();
+  final _width = TextEditingController();
+  final _height = TextEditingController();
+  final _weight = TextEditingController();
+  final _handlingNotes = TextEditingController();
+  Set<PackingOption> _packing = const {};
   String? _categoryId;
   ListingCondition? _condition;
   List<ListingFitment> _fitments = const [];
@@ -114,6 +123,11 @@ class _EditorState extends ConsumerState<_Editor> {
     _brand,
     _oem,
     _storage,
+    _length,
+    _width,
+    _height,
+    _weight,
+    _handlingNotes,
   ];
 
   @override
@@ -123,9 +137,35 @@ class _EditorState extends ConsumerState<_Editor> {
     if (!_priceEdited && _listing.priceCents != null) {
       _price.text = priceText(_listing.priceCents!, _lang);
     }
+    if (!_sizesFilled) _fillSizes(_listing.packaging);
   }
 
   var _priceEdited = false;
+  var _sizesFilled = false;
+
+  /// "56", "28,5": without zeros that say nothing.
+  void _fillSizes(PartPackaging packaging) {
+    _sizesFilled = true;
+    String text(double? value) {
+      if (value == null) return '';
+      final text = value.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
+      return _lang == 'fr' ? text.replaceAll('.', ',') : text;
+    }
+
+    _length.text = text(packaging.lengthCm);
+    _width.text = text(packaging.widthCm);
+    _height.text = text(packaging.heightCm);
+    _weight.text = text(packaging.weightKg);
+  }
+
+  PartPackaging get _packaging => PartPackaging(
+    lengthCm: parseMeasure(_length.text),
+    widthCm: parseMeasure(_width.text),
+    heightCm: parseMeasure(_height.text),
+    weightKg: parseMeasure(_weight.text),
+    options: _packing,
+    notes: _handlingNotes.text.trim(),
+  );
 
   String get _lang => Localizations.localeOf(context).languageCode;
 
@@ -150,6 +190,10 @@ class _EditorState extends ConsumerState<_Editor> {
     _categoryId = listing.categoryId;
     _condition = listing.condition;
     _fitments = listing.fitments;
+    _packing = listing.packaging.options;
+    _handlingNotes.text = listing.packaging.notes;
+    // The first time once the language is known, for the decimal mark.
+    if (_sizesFilled) _fillSizes(listing.packaging);
   }
 
   int? get _priceCents => parsePriceCents(_price.text);
@@ -167,6 +211,8 @@ class _EditorState extends ConsumerState<_Editor> {
     final fitmentIds = [for (final fitment in _fitments) fitment.modelId];
     final savedIds = [for (final fitment in listing.fitments) fitment.modelId];
 
+    final packaging = _packaging;
+
     return ListingChanges(
       title: title != listing.title && title.isNotEmpty ? title : null,
       description: description != listing.description ? description : null,
@@ -181,6 +227,11 @@ class _EditorState extends ConsumerState<_Editor> {
       oemNumber: oem != (listing.oemNumber ?? '') ? oem : null,
       storageLocation: storage != (listing.storageLocation ?? '')
           ? storage
+          : null,
+      packaging:
+          jsonEncode(packaging.toJson()) !=
+              jsonEncode(listing.packaging.toJson())
+          ? packaging
           : null,
       fitments: fitmentIds.join(',') != savedIds.join(',') ? _fitments : null,
     );
@@ -453,6 +504,8 @@ class _EditorState extends ConsumerState<_Editor> {
       },
       child: Form(
         key: _form,
+        // An error goes as soon as its field is right.
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         child: SellerScaffold(
           onBack: () async {
             if (await _confirmLeave() && mounted) _leave();
@@ -479,6 +532,7 @@ class _EditorState extends ConsumerState<_Editor> {
             _partCard(l10n, editable, missing),
             _vehiclesCard(l10n, editable, missing),
             _priceCard(l10n, editable),
+            _packagingCard(l10n, editable),
             if (_listing.isDraft) ...[
               const SizedBox(height: 4),
               SellerPrimaryButton(
@@ -600,34 +654,34 @@ class _EditorState extends ConsumerState<_Editor> {
           if (missing.contains(ListingField.condition))
             _ErrorText(l10n.listingRequiredCondition),
           const SizedBox(height: 14),
-          SellerFieldRow(
-            left: SellerTextField(
-              label: l10n.listingBrandLabel,
-              hint: l10n.listingBrandHint,
-              icon: Icons.local_offer_outlined,
-              controller: _brand,
-              required: true,
-              enabled: editable,
-              textCapitalization: TextCapitalization.words,
-              validator: (value) => _required(
-                (value ?? '').trim().isEmpty,
-                l10n.listingRequiredBrand,
-              ),
-            ),
-            right: SellerTextField(
-              label: l10n.listingOemLabel,
-              hint: l10n.listingOemHint,
-              icon: Icons.tag_rounded,
-              controller: _oem,
-              required: true,
-              enabled: editable,
-              textCapitalization: TextCapitalization.characters,
-              validator: (value) => _required(
-                (value ?? '').trim().isEmpty,
-                l10n.listingRequiredOem,
-              ),
+          SellerTextField(
+            label: l10n.listingBrandLabel,
+            hint: l10n.listingBrandHint,
+            icon: Icons.local_offer_outlined,
+            controller: _brand,
+            required: true,
+            enabled: editable,
+            textCapitalization: TextCapitalization.words,
+            validator: (value) => _required(
+              (value ?? '').trim().isEmpty,
+              l10n.listingRequiredBrand,
             ),
           ),
+          const SizedBox(height: 14),
+          SellerTextField(
+            label: l10n.listingOemLabel,
+            hint: l10n.listingOemHint,
+            icon: Icons.tag_rounded,
+            controller: _oem,
+            required: true,
+            enabled: editable,
+            textCapitalization: TextCapitalization.characters,
+            validator: (value) => _required(
+              (value ?? '').trim().isEmpty,
+              l10n.listingRequiredOem,
+            ),
+          ),
+          const SizedBox(height: 14),
           SellerFieldLabel(l10n.listingDescriptionLabel, required: true),
           TextFormField(
             controller: _description,
@@ -730,6 +784,116 @@ class _EditorState extends ConsumerState<_Editor> {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  /// All of it is optional, as when the part was added.
+  Widget _packagingCard(AppLocalizations l10n, bool editable) {
+    Widget field(
+      String label,
+      String unit,
+      IconData icon,
+      TextEditingController controller,
+      double max,
+    ) => SellerTextField(
+      label: '$label ($unit)',
+      hint: '0',
+      icon: icon,
+      controller: controller,
+      enabled: editable,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      validator: (value) {
+        final text = (value ?? '').trim();
+        if (text.isEmpty) return null;
+        final number = parseMeasure(text);
+        if (number == null) return l10n.packagingInvalid;
+        return number > max ? l10n.packagingTooLarge : null;
+      },
+    );
+    Widget size(
+      String label,
+      IconData icon,
+      TextEditingController controller,
+    ) => field(label, l10n.packagingCm, icon, controller, maxPackageSideCm);
+
+    return SellerCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SellerSectionHeader(
+            icon: Icons.inventory_2_outlined,
+            title: l10n.packagingTitle,
+            subtitle: l10n.packagingBody,
+          ),
+          FieldPair(
+            left: size(l10n.packagingLength, Icons.straighten_rounded, _length),
+            right: size(l10n.packagingWidth, Icons.swap_horiz_rounded, _width),
+          ),
+          const SizedBox(height: 14),
+          FieldPair(
+            left: size(l10n.packagingHeight, Icons.height_rounded, _height),
+            right: field(
+              l10n.packagingWeight,
+              l10n.packagingKg,
+              Icons.scale_outlined,
+              _weight,
+              maxPackageWeightKg,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SellerFieldLabel(l10n.packagingHandling),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (option, label) in [
+                (PackingOption.standard, l10n.packagingStandard),
+                (PackingOption.fragile, l10n.packagingFragile),
+                (PackingOption.water, l10n.packagingWater),
+              ])
+                FilterChip(
+                  label: Text(label),
+                  selected: _packing.contains(option),
+                  onSelected: editable
+                      ? (selected) => setState(
+                          () => _packing = selected
+                              ? {..._packing, option}
+                              : _packing.difference({option}),
+                        )
+                      : null,
+                  selectedColor: SellerColors.purpleSoft,
+                  checkmarkColor: SellerColors.purple,
+                  side: BorderSide(
+                    color: _packing.contains(option)
+                        ? SellerColors.purple
+                        : SellerColors.fieldBorder,
+                  ),
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: _packing.contains(option)
+                        ? SellerColors.purple
+                        : SellerColors.title,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SellerFieldLabel(l10n.packagingNotes),
+          TextFormField(
+            controller: _handlingNotes,
+            enabled: editable,
+            minLines: 2,
+            maxLines: 5,
+            maxLength: maxPackagingNotes,
+            textCapitalization: TextCapitalization.sentences,
+            style: const TextStyle(fontSize: 15, color: SellerColors.title),
+            decoration: sellerInputDecoration(
+              icon: Icons.notes_rounded,
+              hint: l10n.packagingNotesHint,
+            ),
+          ),
         ],
       ),
     );

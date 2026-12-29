@@ -387,6 +387,8 @@ class _SellerBusinessDetailsScreenState
         ),
         Form(
           key: _formKey,
+          // An error goes as soon as its field is right.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: AutofillGroup(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

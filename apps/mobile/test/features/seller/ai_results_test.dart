@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/screens/ai_analysis_screen.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/screens/ai_results_screen.dart';
-import 'package:thriio/features/seller/ai_scan/presentation/screens/ocr_results_screen.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/screens/price_recommendation_screen.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/screens/photo_upload_screen.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/screens/vehicle_compatibility_screen.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/widgets/ai_top_bar.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/widgets/price_range_bar.dart';
+import 'package:thriio/features/seller/listings/domain/seller_listing.dart';
 import 'package:thriio/l10n/app_localizations.dart';
 
 void main() {
@@ -21,9 +21,6 @@ void main() {
       for (final (scale, page) in [
         for (final page in [
           'results',
-          'results editing',
-          'OCR',
-          'OCR editing',
           'vehicles',
           'vehicles editing',
           'price',
@@ -63,7 +60,11 @@ void main() {
                     return PriceRecommendationScreen(
                       topBar: const AiTopBar(logo: logo),
                       request: AiResultsRequest(photos: photos, result: result),
-                      onDone: (_) {},
+                      check: ListingCheck(
+                        unmatched: result.compatibility!.vehicles,
+                        missing: ListingField.values.toSet(),
+                      ),
+                      onContinue: (_) {},
                     );
                   }
                   if (page.startsWith('vehicles')) {
@@ -71,13 +72,6 @@ void main() {
                       topBar: const AiTopBar(logo: logo),
                       request: AiResultsRequest(photos: photos, result: result),
                       onDone: (_) {},
-                    );
-                  }
-                  if (page.startsWith('OCR')) {
-                    return OcrResultsScreen(
-                      logo: logo,
-                      request: AiResultsRequest(photos: photos, result: result),
-                      onUse: (_) {},
                     );
                   }
                   return AiResultsScreen(
@@ -89,9 +83,24 @@ void main() {
               ),
             ),
           );
+          if (page == 'results') {
+            expect(find.byType(TextFormField), findsWidgets);
+          }
           if (page.endsWith('editing')) {
+            await tester.ensureVisible(find.byIcon(Icons.edit_outlined));
             await tester.tap(find.byIcon(Icons.edit_outlined));
             await tester.pumpAndSettle();
+            if (page == 'price editing') {
+              // The longest price, then the error.
+              final field = find.byType(TextFormField);
+              await tester.enterText(field, '999999.99');
+              await tester.pumpAndSettle();
+              expect(tester.takeException(), isNull);
+              await tester.enterText(field, '');
+              await tester.pump();
+              await tester.tap(find.byType(FilledButton));
+              await tester.pumpAndSettle();
+            }
             if (page != 'vehicles editing') {
               expect(find.byType(TextFormField).hitTestable(), findsWidgets);
             }
@@ -107,7 +116,7 @@ void main() {
     }
   }
 
-  testWidgets('dragging along the price range changes the price', (
+  testWidgets('the price is changed where it stands, or along its range', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 1400);
@@ -127,7 +136,8 @@ void main() {
                 AppLocalizations.of(context),
               ),
             ),
-            onDone: (request) => used = request.details.priceCents,
+            check: const ListingCheck(),
+            onContinue: (request) => used = request.details.priceCents,
           ),
         ),
       ),
@@ -148,17 +158,9 @@ void main() {
     }
 
     expect(shown('€96'), findsOneWidget);
-    expect(find.text('Use Suggested Price'), findsOneWidget);
+    expect(find.text('Continue with €96'), findsOneWidget);
 
-    // Locked until the seller asks for a price of their own.
-    await tester.dragFrom(at(19 / 33), const Offset(-150, 0));
-    await tester.tapAt(at(0));
-    await tester.pump();
-    expect(shown('€96'), findsOneWidget);
-
-    await tester.tap(find.text('Set My Own Price'));
-    await tester.pumpAndSettle();
-    expect(find.text('96.00').hitTestable(), findsWidgets);
+    expect(find.byType(OutlinedButton), findsNothing);
     final finger = await tester.startGesture(at(19 / 33));
     await finger.moveTo(at(0.4));
     await finger.moveTo(at(10 / 33));
@@ -172,25 +174,36 @@ void main() {
     await tester.pump();
     expect(shown('€100'), findsOneWidget);
     expect(find.text('(Your price)'), findsOneWidget);
-    await tester.tap(find.text('Use My Price'));
+    expect(find.text('100'), findsOneWidget);
+    expect(find.text('Best Price'), findsNothing);
+    await tester.tap(find.text('Continue with €100'));
     expect(used, 10000);
 
     // The field and the marker follow each other.
     await tester.enterText(find.byType(TextFormField), '85.50');
     await tester.pump();
     expect(shown('€85.50'), findsOneWidget);
+    expect(find.text('Continue with €85.50'), findsOneWidget);
     await tester.tapAt(at(1));
     await tester.pump();
-    expect(find.text('110.00'), findsOneWidget);
+    expect(find.text('110'), findsOneWidget);
 
-    // Cancel: the suggested price again, and locked.
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(shown('€96'), findsOneWidget);
-    await tester.tapAt(at(1));
+    // Without a price it stops here, and says so.
+    used = null;
+    await tester.enterText(find.byType(TextFormField), '');
     await tester.pump();
-    expect(shown('€96'), findsOneWidget);
+    expect(find.text('Enter a price, e.g. 49.90'), findsNothing);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a price, e.g. 49.90'), findsOneWidget);
+    expect(used, isNull);
+    await tester.enterText(find.byType(TextFormField), '9');
+    await tester.pump();
+    expect(find.text('Enter a price, e.g. 49.90'), findsNothing);
+
     await tester.tap(find.text('Use Suggested Price'));
+    await tester.pump();
+    await tester.tap(find.text('Continue with €96'));
     expect(used, 9600);
   });
 }

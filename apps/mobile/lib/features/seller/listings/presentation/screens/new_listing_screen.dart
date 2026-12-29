@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 
+import '../../../ai_scan/presentation/add_part_tab.dart';
 import '../../../ai_scan/presentation/screens/photo_upload_screen.dart'
     show PartPhoto;
 
@@ -16,12 +17,16 @@ import '../../../dashboard/presentation/providers/seller_dashboard_providers.dar
 import '../../../registration/presentation/widgets/seller_ui.dart';
 import '../../../ai_scan/domain/ai_identification.dart';
 import '../../../ai_scan/domain/ai_part_details.dart';
+import '../../../ai_scan/domain/part_packaging.dart';
+import '../../../ai_scan/presentation/widgets/packaging_fields.dart';
 import '../../domain/listing_catalogue.dart';
 import '../../domain/seller_listing.dart';
+import '../listing_submission.dart';
 import '../providers/seller_listings_providers.dart';
 import '../widgets/listing_pickers.dart';
 import '../widgets/listing_widgets.dart';
 import 'listing_editor_screen.dart';
+import 'listing_preview_screen.dart';
 import 'part_photo_review_screen.dart' show PhotoReviewRequest;
 
 /// What the AI flow already knows about the part.
@@ -30,31 +35,44 @@ class NewListingPrefill {
     required this.photos,
     required this.details,
     this.vehicles = const [],
+    this.showMissing = false,
   });
 
   final List<XFile> photos;
   final AiPartDetails details;
 
-  /// The compatible vehicles the seller ticked.
+  /// The compatible vehicles the seller ticked, still to be found in the
+  /// catalogue.
   final List<CompatibleVehicle> vehicles;
+
+  /// Opened because something is missing: marks it at once.
+  final bool showMissing;
 }
 
-/// "Add new part": the whole listing on one page. The button creates the
-/// draft, sends the photos and publishes it. When publishing is refused
+/// "Manual Part Entry": the whole listing on one page. "Preview Listing"
+/// shows it as it will be, and publishes it from there; "Save as Draft" only
+/// needs a name. When publishing is refused
 /// (seller not verified yet, say) the draft is kept and opened instead.
 ///
 /// Opened from Listings it is empty, and the photos only get the quality
-/// check. After the AI analysis it starts with a [prefill].
+/// check. From the AI flow it starts with a [prefill], and hands the id of the
+/// new listing back to it.
 class NewListingScreen extends ConsumerStatefulWidget {
-  const NewListingScreen({super.key, this.prefill});
+  const NewListingScreen({super.key, this.prefill, this.onListed});
 
   final NewListingPrefill? prefill;
+
+  /// Set when this is a tab of the Add part page, which has the top bar and
+  /// handles leaving. Gets the id of the new listing to show, or null when it
+  /// was saved for later.
+  final ValueChanged<String?>? onListed;
 
   @override
   ConsumerState<NewListingScreen> createState() => _NewListingScreenState();
 }
 
-class _NewListingScreenState extends ConsumerState<NewListingScreen> {
+class _NewListingScreenState extends ConsumerState<NewListingScreen>
+    implements AddPartTab {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _brand = TextEditingController();
@@ -64,6 +82,8 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
   final _description = TextEditingController();
   final _storage = TextEditingController();
   final _pricingKey = GlobalKey();
+  final _vehiclesKey = GlobalKey();
+  final _photosKey = GlobalKey();
 
   String? _categoryId;
   ListingCondition? _condition;
@@ -73,7 +93,13 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
   List<CompatibleVehicle> _unmatched = const [];
   final List<PickedListingPhoto> _photos = [];
 
+  /// Null until the seller touches it: nothing is said about the parcel.
+  PartPackaging? _packaging;
+
   var _busy = false;
+
+  /// Saving a draft: what is still empty is no error.
+  var _drafting = false;
 
   /// After a first try: photos and vehicles show what is missing.
   var _tried = false;
@@ -121,7 +147,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
       setState(() => _categoryId = found.id);
     }, fireImmediately: true);
 
-    unawaited(_fillPhotos(prefill.photos));
+    unawaited(_fillPhotos(prefill));
     unawaited(_fillVehicles(prefill.vehicles));
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -129,58 +155,59 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
       // Not before: how a price is written depends on the language.
       if (details.priceCents case final cents?) {
         _price.text = priceText(cents, _lang);
-      }
-      // The first thing the analysis can't know.
-      final target = _pricingKey.currentContext;
-      if (target != null) {
-        Scrollable.ensureVisible(
-          target,
-          duration: const Duration(milliseconds: 400),
-          alignment: 0.3,
-        );
+      } else if (_pricingKey.currentContext case final target?) {
+        // The first thing the analysis can't know.
+        _reveal(target);
       }
     });
   }
 
-  Future<void> _fillPhotos(List<XFile> files) async {
-    final photos = await _pickedFrom(files.take(maxListingPhotos), const {});
-    if (mounted) setState(() => _photos.addAll(photos));
+  Future<void> _fillPhotos(NewListingPrefill prefill) async {
+    final photos = await readListingPhotos(
+      prefill.photos.take(maxListingPhotos),
+    );
+    if (!mounted) return;
+    setState(() {
+      _photos.addAll(photos);
+      _tried = prefill.showMissing;
+    });
+    if (!prefill.showMissing) return;
+    // Until the categories are there, the chosen one looks missing too.
+    try {
+      await ref.read(listingCategoriesProvider.future);
+    } catch (_) {
+      // Shown on the form itself.
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) _showInvalid();
   }
 
-  /// The analysis names vehicles; the listing needs the catalogue's own. The
-  /// ones without a match are shown for the seller to add.
+  /// Marks what is missing and scrolls to the first of it.
+  void _showInvalid() {
+    final invalid = _form.currentState?.validateGranularly() ?? const {};
+    final target = _photos.isEmpty && !_drafting
+        ? _photosKey.currentContext
+        : invalid.isNotEmpty
+        ? invalid.first.context
+        : _fitments.isEmpty && !_drafting
+        ? _vehiclesKey.currentContext
+        : null;
+    if (target != null) _reveal(target);
+  }
+
+  void _reveal(BuildContext target) => Scrollable.ensureVisible(
+    target,
+    duration: const Duration(milliseconds: 400),
+    alignment: 0.3,
+  );
+
+  /// The vehicles without a match are shown for the seller to add.
   Future<void> _fillVehicles(List<CompatibleVehicle> vehicles) async {
     if (vehicles.isEmpty) return;
-    final found = <ListingFitment>[];
-    final unmatched = <CompatibleVehicle>[];
-    try {
-      final catalogue = ref.read(listingCatalogueRepositoryProvider);
-      final makes = await catalogue.makes();
-      final models = <String, List<VehicleModelOption>>{};
-      for (final vehicle in vehicles) {
-        final make = makes
-            .where((m) => m.name.toLowerCase() == vehicle.make.toLowerCase())
-            .firstOrNull;
-        final model = make == null
-            ? null
-            : closestModel(
-                models[make.id] ??= await catalogue.models(make.id),
-                name: vehicle.model,
-                yearFrom: vehicle.yearFrom,
-                yearTo: vehicle.yearTo,
-              );
-        if (make == null || model == null) {
-          unmatched.add(vehicle);
-        } else {
-          found.add(ListingFitment.of(make, model));
-        }
-      }
-    } on ListingFailure {
-      found.clear();
-      unmatched
-        ..clear()
-        ..addAll(vehicles);
-    }
+    final (:found, :unmatched) = await matchVehicles(
+      ref.read(listingCatalogueRepositoryProvider),
+      vehicles,
+    );
     if (!mounted) return;
     setState(() {
       _fitments = {..._fitments, ...found}.toList();
@@ -208,6 +235,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
           _categoryId != null ||
           _condition != null ||
           _fitments.isNotEmpty ||
+          _packaging != null ||
           _photos.isNotEmpty);
 
   void _show(String message) {
@@ -216,8 +244,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
 
   // ---- photos
 
-  /// Photos go through the capture screen, then the Photo Upload screen:
-  /// its Next Step checks them and shows any that need an update. Only the
+  /// Photos are added on the Photo Upload screen: its Next Step checks them and shows any that need an update. Only the
   /// photos it hands back are added to the part.
   Future<void> _addPhotos() async {
     final l10n = AppLocalizations.of(context);
@@ -228,23 +255,13 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
     final names = {
       for (var i = 0; i < current.length; i++) current[i]: _photos[i].filename,
     };
-    final taken = await context.push<List<XFile>>(
-      AppRoutes.sellerCapturePhotos,
-      extra: current,
-    );
-    if (taken == null || !mounted) return;
-
-    final files = taken.take(maxListingPhotos).toList();
-    for (final file in files) {
-      names.putIfAbsent(file, () => file.name);
-    }
     final reviewed = await context.push<List<PartPhoto>>(
       AppRoutes.sellerPhotoUpload,
-      extra: PhotoReviewRequest.captured(files),
+      extra: PhotoReviewRequest.captured(current),
     );
     if (reviewed == null || !mounted) return;
 
-    final kept = await _pickedFrom([
+    final kept = await readListingPhotos([
       for (final photo in reviewed.take(maxListingPhotos)) photo.file!,
     ], names);
     if (!mounted) return;
@@ -264,78 +281,56 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
     });
   }
 
-  /// The files as the listing sends them. [names] keeps the filenames of the
-  /// photos that came from the listing; a file over the API limit is left out.
-  Future<List<PickedListingPhoto>> _pickedFrom(
-    Iterable<XFile> files,
-    Map<XFile, String> names,
-  ) async {
-    final picked = <PickedListingPhoto>[];
-    for (final file in files) {
-      final bytes = await file.readAsBytes();
-      if (bytes.length > maxListingPhotoBytes) continue;
-      picked.add(
-        PickedListingPhoto(
-          bytes: bytes,
-          filename: names[file] ?? (file.name.isEmpty ? 'part.jpg' : file.name),
-        ),
-      );
-    }
-    return picked;
-  }
-
   // ---- sending
 
-  Future<void> _submit() async {
+  /// On to the preview or, with [draft], keeps the part for later.
+  Future<void> _submit({bool draft = false}) async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
-    setState(() => _tried = true);
+    setState(() {
+      _drafting = draft;
+      _tried = !draft;
+    });
     final fieldsOk = _form.currentState?.validate() ?? false;
-    if (!fieldsOk || _photos.isEmpty || _fitments.isEmpty) {
+    if (draft && !fieldsOk) {
+      _show(l10n.addPartDraftInvalid);
+      _showInvalid();
+      return;
+    }
+    if (!draft && (!fieldsOk || _photos.isEmpty || _fitments.isEmpty)) {
       _show(l10n.listingErrorIncomplete);
+      _showInvalid();
       return;
     }
 
+    final part = NewListing(
+      title: _name.text,
+      description: _description.text,
+      categoryId: _categoryId,
+      priceCents: parsePriceCents(_price.text),
+      condition: _condition,
+      brand: _brand.text,
+      oemNumber: _oem.text,
+      quantity: int.parse(_quantity.text.trim()),
+      storageLocation: _storage.text,
+      fitments: _fitments,
+      photos: [..._photos],
+      packaging: _packaging ?? widget.prefill?.details.packaging,
+    );
+    if (!draft) return _preview(part);
+
     setState(() => _busy = true);
-    final repository = ref.read(sellerListingsRepositoryProvider);
-    SellerListing listing;
+    final ListingFailure? problem;
     try {
-      listing = await repository.create(_name.text.trim());
+      (listing: _, :problem) = await submitNewListing(
+        ref.read(sellerListingsRepositoryProvider),
+        part,
+        publish: false,
+      );
     } on ListingFailure catch (failure) {
       _show(listingFailureMessage(l10n, failure));
       if (mounted) setState(() => _busy = false);
       return;
-    }
-
-    // The draft exists now: whatever happens next, it is kept.
-    ListingFailure? problem;
-    try {
-      final brand = _brand.text.trim();
-      final oem = _oem.text.trim();
-      listing = await repository.update(
-        listing.id,
-        ListingChanges(
-          description: _description.text.trim(),
-          categoryId: _categoryId,
-          priceCents: parsePriceCents(_price.text),
-          condition: _condition,
-          brand: brand,
-          oemNumber: oem,
-          quantity: int.parse(_quantity.text.trim()),
-          storageLocation: _storage.text.trim(),
-          fitments: _fitments,
-        ),
-      );
-      for (final photo in _photos) {
-        listing = await repository.addPhoto(
-          listing.id,
-          photo.bytes,
-          filename: photo.filename,
-        );
-      }
-      listing = await repository.publish(listing.id);
-    } on ListingFailure catch (failure) {
-      problem = failure;
     }
 
     ref.invalidate(sellerListingsProvider);
@@ -347,14 +342,40 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
     });
     _show(
       problem == null
-          ? l10n.listingPublished
+          ? l10n.packagingSaved
           : l10n.addPartSavedAsDraft(listingFailureMessage(l10n, problem)),
     );
+    if (widget.onListed case final onListed?) return onListed(null);
+    _leave();
+  }
+
+  /// The preview publishes it. Going back, or "Edit Listing", returns here
+  /// with everything still filled in.
+  Future<void> _preview(NewListing part) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final answer = await context.push<ListingPreviewAnswer>(
+      AppRoutes.sellerListingPreview,
+      extra: ListingPreviewRequest(part: part),
+    );
+    final id = answer?.listingId;
+    if (id == null || !mounted) return;
+    setState(() => _done = true);
+    if (widget.onListed case final onListed?) return onListed(id);
+    if (widget.prefill != null) return context.pop(id);
     // Back from the listing goes to where "Add part" was tapped.
-    context.pushReplacement(AppRoutes.sellerListing(listing.id));
+    context.pushReplacement(AppRoutes.sellerListing(id));
   }
 
   // ---- leaving
+
+  @override
+  bool get busy => _busy;
+
+  @override
+  bool get unsaved => _dirty;
+
+  @override
+  bool stepBack() => false;
 
   Future<bool> _confirmLeave() async {
     if (!_dirty) return true;
@@ -390,41 +411,126 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final embedded = widget.onListed != null;
+    final byHand = widget.prefill == null;
 
     return PopScope(
       canPop: !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
+        if (embedded) return;
         if (!didPop && await _confirmLeave() && mounted) _leave();
       },
       child: Form(
         key: _form,
+        // An error goes as soon as its field is right.
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         child: SellerScaffold(
+          embedded: embedded,
           onBack: () async {
             if (await _confirmLeave() && mounted) _leave();
           },
-          bottomBar: SellerPrimaryButton(
-            text: l10n.addPartSubmit,
-            leadingIcon: Icons.cloud_upload_outlined,
-            isLoading: _busy,
-            onPressed: _submit,
-          ),
+          bottomBar: _buttons(l10n),
           children: [
             SellerPageHeader(
               icon: Icons.inventory_2_outlined,
-              title: l10n.addPartTitle,
-              subtitle: l10n.addPartBody,
+              title: byHand ? l10n.addPartManualTitle : l10n.addPartTitle,
+              subtitle: byHand ? l10n.addPartManualBody : l10n.addPartBody,
               image: SellerAssets.addPartHero,
             ),
+            _photosCard(l10n),
             _infoCard(l10n),
+            _vehiclesCard(l10n),
             _pricingCard(l10n),
             _detailsCard(l10n),
-            _vehiclesCard(l10n),
-            _photosCard(l10n),
+            // The AI flow has a step of its own for it.
+            if (byHand) _packagingSection(l10n),
           ],
         ),
       ),
     );
   }
+
+  Widget _buttons(AppLocalizations l10n) {
+    final publish = SellerPrimaryButton(
+      text: l10n.previewOpen,
+      leadingIcon: Icons.visibility_outlined,
+      isLoading: _busy,
+      singleLine: widget.prefill == null,
+      onPressed: _submit,
+    );
+    // The AI flow has its own draft button, before this form.
+    if (widget.prefill != null) return publish;
+    return Row(
+      spacing: 10,
+      children: [
+        Expanded(
+          flex: 9,
+          child: OutlinedButton(
+            onPressed: _busy ? null : () => _submit(draft: true),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 58),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              backgroundColor: SellerColors.card,
+              foregroundColor: SellerColors.purple,
+              side: const BorderSide(color: SellerColors.purple, width: 1.4),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                spacing: 8,
+                children: [
+                  const Icon(Icons.bookmark_border_rounded, size: 22),
+                  Text(
+                    l10n.addPartSaveDraft,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Expanded(flex: 11, child: publish),
+      ],
+    );
+  }
+
+  /// A draft may leave the field empty; what is in it must still be right.
+  FormFieldValidator<String> _unlessDraft(FormFieldValidator<String> check) =>
+      (value) =>
+          _drafting && (value ?? '').trim().isEmpty ? null : check(value);
+
+  void _step(int by) {
+    final now = int.tryParse(_quantity.text.trim()) ?? 1;
+    _quantity.text = '${(now + by).clamp(1, maxListingQuantity)}';
+  }
+
+  Widget _quantityField(AppLocalizations l10n) => Column(
+    key: const ValueKey('listing-quantity'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SellerFieldLabel(l10n.listingQuantityLabel, required: true),
+      SellerQuantityRow(
+        controller: _quantity,
+        onStep: _step,
+        enabled: !_busy,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: SellerColors.title,
+        ),
+        decoration: sellerInputDecoration(icon: Icons.inventory_2_outlined),
+        buttonColor: SellerColors.purpleSoft,
+        iconColor: SellerColors.purple,
+        validator: (value) => listingQuantityError(l10n, value),
+      ),
+    ],
+  );
 
   Widget _infoCard(AppLocalizations l10n) {
     final categories = ref.watch(listingCategoriesProvider);
@@ -469,8 +575,9 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                 for (final item in group.children) item.id,
             },
             enabled: !_busy,
-            validator: (value) =>
-                value == null ? l10n.listingRequiredCategory : null,
+            validator: (value) => value == null && !_drafting
+                ? l10n.listingRequiredCategory
+                : null,
             onChanged: (id) => setState(() => _categoryId = id),
           ),
           const SizedBox(height: 14),
@@ -483,31 +590,35 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                 label: Text(l10n.listingCatalogueFailed),
               ),
             ),
-          SellerFieldRow(
-            left: SellerTextField(
-              label: l10n.listingBrandLabel,
-              hint: l10n.listingBrandHint,
-              icon: Icons.local_offer_outlined,
-              controller: _brand,
-              required: true,
-              enabled: !_busy,
-              textCapitalization: TextCapitalization.words,
-              validator: (value) => (value ?? '').trim().isEmpty
+          SellerTextField(
+            label: l10n.listingBrandLabel,
+            hint: l10n.listingBrandHint,
+            icon: Icons.local_offer_outlined,
+            controller: _brand,
+            required: true,
+            enabled: !_busy,
+            textCapitalization: TextCapitalization.words,
+            validator: _unlessDraft(
+              (value) => (value ?? '').trim().isEmpty
                   ? l10n.listingRequiredBrand
                   : null,
             ),
-            right: SellerTextField(
-              label: l10n.listingOemLabel,
-              hint: l10n.listingOemHint,
-              icon: Icons.tag_rounded,
-              controller: _oem,
-              required: true,
-              enabled: !_busy,
-              textCapitalization: TextCapitalization.characters,
-              validator: (value) =>
+          ),
+          const SizedBox(height: 14),
+          SellerTextField(
+            label: l10n.listingOemLabel,
+            hint: l10n.listingOemHint,
+            icon: Icons.tag_rounded,
+            controller: _oem,
+            required: true,
+            enabled: !_busy,
+            textCapitalization: TextCapitalization.characters,
+            validator: _unlessDraft(
+              (value) =>
                   (value ?? '').trim().isEmpty ? l10n.listingRequiredOem : null,
             ),
           ),
+          const SizedBox(height: 14),
           _Choice<ListingCondition>(
             label: l10n.listingConditionLabel,
             icon: Icons.auto_awesome_outlined,
@@ -519,9 +630,26 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
             ],
             required: true,
             enabled: !_busy,
-            validator: (value) =>
-                value == null ? l10n.listingRequiredCondition : null,
+            validator: (value) => value == null && !_drafting
+                ? l10n.listingRequiredCondition
+                : null,
             onChanged: (value) => setState(() => _condition = value),
+          ),
+          const SizedBox(height: 14),
+          _quantityField(l10n),
+          const SizedBox(height: 14),
+          // Optional: for a big stock, the place the seller finds it.
+          SellerTextField(
+            label: l10n.aiResultsStorage,
+            hint: l10n.listingStorageHint,
+            icon: Icons.warehouse_outlined,
+            controller: _storage,
+            enabled: !_busy,
+            textCapitalization: TextCapitalization.sentences,
+            validator: (value) =>
+                (value ?? '').trim().length > maxListingStorageLength
+                ? l10n.listingStorageTooLong(maxListingStorageLength)
+                : null,
           ),
         ],
       ),
@@ -530,6 +658,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
 
   Widget _vehiclesCard(AppLocalizations l10n) {
     return SellerCard(
+      key: _vehiclesKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -614,30 +743,15 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
             icon: Icons.sell_outlined,
             title: l10n.addPartPricingSection,
           ),
-          FieldPair(
-            left: SellerTextField(
-              label: l10n.listingPriceLabel,
-              hint: priceText(4990, _lang),
-              icon: Icons.euro_rounded,
-              controller: _price,
-              required: true,
-              enabled: !_busy,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              validator: (value) => listingPriceError(l10n, value),
-            ),
-            right: SellerTextField(
-              key: const ValueKey('listing-quantity'),
-              label: l10n.listingQuantityLabel,
-              hint: '1',
-              icon: Icons.inventory_2_outlined,
-              controller: _quantity,
-              required: true,
-              enabled: !_busy,
-              keyboardType: TextInputType.number,
-              validator: (value) => listingQuantityError(l10n, value),
-            ),
+          SellerTextField(
+            label: l10n.listingPriceLabel,
+            hint: priceText(4990, _lang),
+            icon: Icons.euro_rounded,
+            controller: _price,
+            required: true,
+            enabled: !_busy,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            validator: _unlessDraft((value) => listingPriceError(l10n, value)),
           ),
         ],
       ),
@@ -667,28 +781,38 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
               hint: l10n.listingDescriptionHint,
             ),
             validator: (value) =>
-                (value ?? '').trim().length < minListingDescriptionLength
+                !_drafting &&
+                    (value ?? '').trim().length < minListingDescriptionLength
                 ? l10n.listingTooShort(minListingDescriptionLength)
-                : null,
-          ),
-          const SizedBox(height: 14),
-          // Optional: for a big stock, the place the seller finds it.
-          SellerTextField(
-            label: l10n.listingStorageLabel,
-            hint: l10n.listingStorageHint,
-            icon: Icons.warehouse_outlined,
-            controller: _storage,
-            enabled: !_busy,
-            textCapitalization: TextCapitalization.sentences,
-            validator: (value) =>
-                (value ?? '').trim().length > maxListingStorageLength
-                ? l10n.listingStorageTooLong(maxListingStorageLength)
                 : null,
           ),
         ],
       ),
     );
   }
+
+  /// The same cards as the AI flow's packaging step.
+  Widget _packagingSection(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(6, 12, 6, 4),
+        child: SellerSectionHeader(
+          icon: Icons.inventory_2_outlined,
+          title: '${l10n.packagingTitle} ${l10n.packagingOptional}',
+          subtitle: l10n.packagingBody,
+        ),
+      ),
+      IgnorePointer(
+        ignoring: _busy,
+        child: PackagingFields(
+          roomy: true,
+          initial: const PartPackaging(options: {}),
+          onChanged: (packaging) => setState(() => _packaging = packaging),
+        ),
+      ),
+    ],
+  );
 
   static const double _tile = 96;
 
@@ -700,6 +824,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
         : l10n.listingPhotoEdit;
 
     return SellerCard(
+      key: _photosKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

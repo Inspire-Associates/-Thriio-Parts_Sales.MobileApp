@@ -64,6 +64,8 @@ flutter:
     - assets/images/part_capture/
     - assets/images/photo_upload/
     - assets/images/ai_analysis/
+    - assets/images/packaging/
+    - assets/images/listing_preview/
     - assets/images/welcome/
     - assets/images/home/banners/
     - assets/images/categories/

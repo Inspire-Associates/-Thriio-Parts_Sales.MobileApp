@@ -148,8 +148,16 @@ class FakeListingCatalogueRepository implements ListingCatalogueRepository {
       id: 'model-clio',
       makeId: 'make-renault',
       name: 'Clio',
+      generation: 'IV',
       yearFrom: 2012,
-      yearTo: 2019,
+      yearTo: 2020,
+    ),
+    VehicleModelOption(
+      id: 'model-clio-5',
+      makeId: 'make-renault',
+      name: 'Clio',
+      generation: 'V',
+      yearFrom: 2018,
     ),
     VehicleModelOption(
       id: 'model-megane',

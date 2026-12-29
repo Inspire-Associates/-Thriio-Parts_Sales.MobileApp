@@ -373,7 +373,12 @@ class _VerificationFormState extends ConsumerState<_VerificationForm> {
           current: 1,
         ),
         _summary(l10n),
-        Form(key: _formKey, child: _taxDetails(l10n)),
+        Form(
+          key: _formKey,
+          // An error goes as soon as its field is right.
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+          child: _taxDetails(l10n),
+        ),
         _documents(l10n),
         _confirmation(l10n),
         const SizedBox(height: 4),

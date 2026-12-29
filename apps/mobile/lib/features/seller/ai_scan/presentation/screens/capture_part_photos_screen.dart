@@ -23,11 +23,13 @@ class CapturePartPhotosScreen extends StatefulWidget {
   });
   final Widget logo;
 
-  /// Called with the photos in order, when the seller taps Continue.
-  final Future<void> Function(List<XFile>) onContinue;
+  /// Called when the seller taps Continue. The first five places are the
+  /// guided angles, null when no photo was taken; the rest are extras.
+  final Future<void> Function(List<XFile?>) onContinue;
 
-  /// Photos already taken (for example, the photos of a listing being edited).
-  final List<XFile> initialPhotos;
+  /// Photos already taken (for example, the photos of a listing being edited),
+  /// placed like the ones [onContinue] gets.
+  final List<XFile?> initialPhotos;
 
   /// Most photos the screen returns.
   final int maxPhotos;
@@ -265,8 +267,8 @@ class _CapturePartPhotosScreenState extends State<CapturePartPhotosScreen>
     if (busy || demo || count == 0) return;
     setState(() => busy = true);
     try {
-      final photos = [for (final shot in shots) ?shot];
-      await widget.onContinue(List.unmodifiable(photos));
+      final last = shots.lastIndexWhere((shot) => shot != null);
+      await widget.onContinue(List.unmodifiable(shots.take(last + 1)));
     } catch (_) {
       message(
         tr(

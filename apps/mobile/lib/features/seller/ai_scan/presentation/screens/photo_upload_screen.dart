@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../add_part_tab.dart';
+import '../widgets/ai_step_bar.dart';
 import '../widgets/photo_file_image.dart';
 
 const _navy = Color(0xff022457);
@@ -52,7 +54,38 @@ class PartPhoto {
   final PhotoAngle angle;
   final XFile? file;
   final String? demoAsset;
+
+  PartPhoto withAngle(PhotoAngle angle) =>
+      PartPhoto(id: id, angle: angle, file: file, demoAsset: demoAsset);
 }
+
+/// The guided angles.
+final _guided = [
+  for (final angle in PhotoAngle.values)
+    if (angle != PhotoAngle.extra) angle,
+];
+
+/// The photos in their boxes: one per guided angle, null when it is empty,
+/// then the extras.
+List<PartPhoto?> photoSlots(List<PartPhoto> photos) {
+  final slots = List<PartPhoto?>.filled(_guided.length, null, growable: true);
+  for (final photo in photos) {
+    final box = photo.angle.index;
+    if (box < _guided.length && slots[box] == null) {
+      slots[box] = photo;
+    } else {
+      slots.add(photo);
+    }
+  }
+  return slots;
+}
+
+/// The photos of [slots] in order, each with the angle of its box.
+List<PartPhoto> _photosIn(List<PartPhoto?> slots) => [
+  for (final (i, photo) in slots.indexed)
+    if (photo != null)
+      photo.withAngle(i < _guided.length ? _guided[i] : PhotoAngle.extra),
+];
 
 /// The check's answer for one photo. Empty [issues] means it passed.
 class PhotoQualityResult {
@@ -83,13 +116,12 @@ class PhotoUploadScreen extends StatefulWidget {
     this.initialPrimaryId,
     this.onCheckQuality,
     this.onContinue,
-    this.onNotifications,
-    this.onCart,
-    this.cartCount = 0,
     this.preview = false,
     this.previewQuality = false,
     this.maxPhotos = 5,
     this.initialResults,
+    this.confirmLeave = false,
+    this.embedded = false,
   });
 
   final Widget logo;
@@ -97,9 +129,6 @@ class PhotoUploadScreen extends StatefulWidget {
   final String? initialPrimaryId;
   final QualityChecker? onCheckQuality;
   final PhotoContinuation? onContinue;
-  final VoidCallback? onNotifications;
-  final VoidCallback? onCart;
-  final int cartCount;
 
   /// Demo photos, never sent anywhere.
   final bool preview;
@@ -113,18 +142,36 @@ class PhotoUploadScreen extends StatefulWidget {
   /// The check's answers, when the review opens after a check.
   final Map<String, List<PhotoIssue>>? initialResults;
 
+  /// Going back loses the photos: ask first.
+  final bool confirmLeave;
+
+  /// A tab of the Add part page, which has the top bar and handles leaving.
+  final bool embedded;
+
   @override
   State<PhotoUploadScreen> createState() => _PhotoUploadScreenState();
 }
 
-class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
+class _PhotoUploadScreenState extends State<PhotoUploadScreen>
+    implements AddPartTab {
   final _picker = ImagePicker();
+
+  /// In the order of their boxes.
   late List<PartPhoto> _photos;
-  String? _primary;
+
+  /// The primary photo the seller chose.
+  String? _chosen;
+
+  /// The first photo, until the seller chooses another.
+  String? get _primary =>
+      _photos.any((p) => p.id == _chosen) ? _chosen : _photos.firstOrNull?.id;
 
   /// Set once a check has run: the quality view shows these results.
   Map<String, List<PhotoIssue>>? _results;
   bool _busy = false;
+
+  /// The quality check is running.
+  bool _checking = false;
   int _serial = 0;
 
   bool get _fr => Localizations.localeOf(context).languageCode == 'fr';
@@ -133,13 +180,14 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
   @override
   void initState() {
     super.initState();
-    _photos = List.of(widget.initialPhotos.take(widget.maxPhotos));
+    _photos = _photosIn(
+      photoSlots(widget.initialPhotos.take(widget.maxPhotos).toList()),
+    );
+    _chosen = widget.initialPrimaryId;
     _results = widget.initialResults;
     if (widget.preview && _photos.isEmpty) {
       _photos = [
-        for (final angle in PhotoAngle.values.where(
-          (a) => a != PhotoAngle.extra,
-        ))
+        for (final angle in _guided)
           PartPhoto(
             id: 'demo-${angle.name}',
             angle: angle,
@@ -165,9 +213,6 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
         'quality-3': const [],
       };
     }
-    _primary = _photos.any((p) => p.id == widget.initialPrimaryId)
-        ? widget.initialPrimaryId
-        : (_photos.isEmpty ? null : _photos.first.id);
     if (!widget.preview && defaultTargetPlatform == TargetPlatform.android) {
       _recoverLostPhotos();
     }
@@ -195,16 +240,16 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
 
   String _newId() => '${DateTime.now().microsecondsSinceEpoch}-${_serial++}';
 
-  /// Adds a photo to the first angle not yet used.
-  void _addPhoto(XFile file) {
+  /// Puts a photo in the box of [angle], or in the first empty box.
+  void _addPhoto(XFile file, [PhotoAngle? angle]) {
     final used = {for (final p in _photos) p.angle};
-    final angle = PhotoAngle.values.firstWhere(
-      (a) => a != PhotoAngle.extra && !used.contains(a),
-      orElse: () => PhotoAngle.extra,
+    final box =
+        angle ??
+        _guided.where((a) => !used.contains(a)).firstOrNull ??
+        PhotoAngle.extra;
+    _photos = _photosIn(
+      photoSlots([..._photos, PartPhoto(id: _newId(), angle: box, file: file)]),
     );
-    final photo = PartPhoto(id: _newId(), angle: angle, file: file);
-    _photos.add(photo);
-    _primary ??= photo.id;
   }
 
   void _message(String text) {
@@ -270,7 +315,13 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
     }
   }
 
-  Future<void> _pick({bool camera = false, int? replace}) async {
+  /// In place of photo [replace], or for the box of [angle]. The gallery can
+  /// give several: the others go to the next empty boxes.
+  Future<void> _pick({
+    bool camera = false,
+    int? replace,
+    PhotoAngle? angle,
+  }) async {
     if (_busy || (replace == null && _photos.length >= widget.maxPhotos)) {
       return;
     }
@@ -293,12 +344,13 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
         );
       }
       final room = replace == null ? widget.maxPhotos - _photos.length : 1;
-      for (final file in files.take(room)) {
+      for (final (i, file) in files.take(room).indexed) {
         await _validate(file);
         if (!mounted) return;
         setState(() {
           if (replace == null) {
-            _addPhoto(file);
+            // Other photos all stay out of the guided boxes.
+            _addPhoto(file, i == 0 || angle == PhotoAngle.extra ? angle : null);
           } else {
             // Keeps the id, angle and primary; the old check result is stale.
             final old = _photos[replace];
@@ -337,16 +389,17 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
     setState(() {
       final removed = _photos.removeAt(index);
       _results?.remove(removed.id);
-      if (_primary == removed.id) {
-        _primary = _photos.isEmpty ? null : _photos.first.id;
-      }
     });
   }
 
-  void _move(int from, int to) {
+  /// Swaps two boxes; one of them may be empty.
+  void _swap(int from, int to) {
     setState(() {
-      final photo = _photos.removeAt(from);
-      _photos.insert(to, photo);
+      final slots = photoSlots(_photos);
+      final photo = slots[from];
+      slots[from] = slots[to];
+      slots[to] = photo;
+      _photos = _photosIn(slots);
     });
   }
 
@@ -372,6 +425,8 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
     setState(() => _busy = true);
     try {
       await next(List<PartPhoto>.unmodifiable(_photos), _primary!);
+      // Back from the next steps: the photos, not the old check.
+      if (widget.embedded && mounted) setState(() => _results = null);
     } catch (_) {
       _message(
         tr(
@@ -406,7 +461,7 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
       );
       return;
     }
-    setState(() => _busy = true);
+    setState(() => _busy = _checking = true);
     try {
       for (final photo in _photos) {
         final file = photo.file;
@@ -424,9 +479,13 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
         throw StateError('Incomplete quality response');
       }
       if (!mounted) return;
-      setState(() => _results = {for (final r in results) r.photoId: r.issues});
       if (results.every((r) => r.issues.isEmpty)) {
+        // Straight on: the quality view would only flash by.
         await next(snapshot, _primary!);
+      } else {
+        setState(
+          () => _results = {for (final r in results) r.photoId: r.issues},
+        );
       }
     } catch (_) {
       _message(
@@ -436,7 +495,7 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
         ),
       );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _busy = _checking = false);
     }
   }
 
@@ -503,15 +562,20 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
     child: child,
   );
 
-  Widget _title(IconData icon, String text, {Color color = _purple}) => Row(
+  Widget _title(
+    IconData icon,
+    String text, {
+    Color color = _purple,
+    double fontSize = 18,
+  }) => Row(
     children: [
-      Icon(icon, color: color, size: 26),
+      Icon(icon, color: color, size: fontSize + 8),
       const SizedBox(width: 9),
       Expanded(
         child: Text(
           text,
-          style: const TextStyle(
-            fontSize: 18,
+          style: TextStyle(
+            fontSize: fontSize,
             fontWeight: FontWeight.w800,
             color: _navy,
           ),
@@ -519,77 +583,6 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
       ),
     ],
   );
-
-  Widget _stepper() {
-    final labels = [
-      tr('Part Info', 'Pièce'),
-      tr('Photo Upload', 'Photos'),
-      tr('Review', 'Vérifier'),
-      tr('List Part', 'Publier'),
-    ];
-    return _card(
-      Row(
-        children: [
-          for (var i = 0; i < labels.length; i++)
-            Expanded(
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          height: 2,
-                          color: i == 0
-                              ? Colors.transparent
-                              : (i == 1 ? _purple : Colors.black12),
-                        ),
-                      ),
-                      CircleAvatar(
-                        radius: 15,
-                        backgroundColor: i == 0
-                            ? _teal
-                            : (i == 1 ? _purple : _lavender),
-                        child: i == 0
-                            ? const Icon(
-                                Icons.check,
-                                color: Colors.white,
-                                size: 17,
-                              )
-                            : Text(
-                                '${i + 1}',
-                                style: TextStyle(
-                                  color: i == 1 ? Colors.white : _navy,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                      ),
-                      Expanded(
-                        child: Container(
-                          height: 2,
-                          color: i == labels.length - 1
-                              ? Colors.transparent
-                              : (i == 0 ? _purple : Colors.black12),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    labels[i],
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: _navy,
-                      fontWeight: i == 1 ? FontWeight.w800 : FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 
   Widget _header(bool quality) => Row(
     children: [
@@ -604,10 +597,13 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
               quality
                   ? tr('Image Quality Check', 'Contrôle des photos')
                   : tr('Photo Upload', 'Ajout de photos'),
+              fontSize: 26,
             ),
             const SizedBox(height: 8),
             Text(
-              quality
+              _checking
+                  ? tr('Checking your photos…', 'Contrôle de vos photos…')
+                  : quality
                   ? tr(
                       'We checked your photos. Update the highlighted ones before continuing.',
                       'Vos photos ont été contrôlées. Corrigez celles signalées.',
@@ -623,93 +619,88 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
       ),
       if (!quality)
         SizedBox(
-          width: MediaQuery.sizeOf(context).width > 600 ? 210 : 115,
+          width: MediaQuery.sizeOf(context).width > 600 ? 260 : 150,
           child: Image.asset('${_assets}photo_upload_hero.png'),
-        )
-      else ...[
-        const SizedBox(width: 12),
-        _stepProgress(step: 2, of: 4),
-      ],
+        ),
     ],
   );
 
-  /// "Step 2 of 4" with a bar: where the seller is in Add part.
-  Widget _stepProgress({required int step, required int of}) => Container(
-    width: 120,
-    padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      boxShadow: [
-        BoxShadow(
-          color: _navy.withValues(alpha: 0.08),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-      ],
+  /// A box without a photo.
+  Widget _emptyBox({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onPressed,
+  }) => OutlinedButton(
+    onPressed: _busy ? null : onPressed,
+    style: OutlinedButton.styleFrom(
+      backgroundColor: _lavender,
+      foregroundColor: _purple,
+      side: const BorderSide(color: _purple, width: 1.4),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+      // The default side padding squeezes the text into several lines.
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
     ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            tr('Step $step of $of', 'Étape $step sur $of'),
+    // One line each: shrinks to fit a narrow box instead of wrapping.
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(
+        children: [
+          Icon(icon, size: 30),
+          Text(
+            title,
             maxLines: 1,
-            style: const TextStyle(color: _navy, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w800),
           ),
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: step / of,
-            minHeight: 6,
-            color: _purple,
-            backgroundColor: _lavender,
-          ),
-        ),
-      ],
+          Text(subtitle, maxLines: 1, style: const TextStyle(fontSize: 12)),
+        ],
+      ),
     ),
   );
 
-  Widget _addTile() {
-    final remaining = widget.maxPhotos - _photos.length;
-    return OutlinedButton(
-      onPressed: _busy ? null : () => _pick(),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: _lavender,
-        foregroundColor: _purple,
-        side: const BorderSide(color: _purple, width: 1.4),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-        // The default side padding squeezes the text into several lines.
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-      ),
+  /// The box after the guided ones, for photos of anything else.
+  Widget _otherTile() => _emptyBox(
+    icon: Icons.add_photo_alternate_outlined,
+    title: tr('Other Photos', 'Autres photos'),
+    subtitle:
+        '(${widget.maxPhotos - _photos.length} ${tr('remaining', 'restantes')})',
+    onPressed: () => _addTo(PhotoAngle.extra),
+  );
+
+  Widget _angleTile(PhotoAngle angle) => _emptyBox(
+    icon: Icons.add_photo_alternate_outlined,
+    title: _angleName(angle),
+    subtitle: tr('Add photo', 'Ajouter'),
+    onPressed: () => _addTo(angle),
+  );
+
+  /// Camera or gallery, for the box of [angle] or as an extra photo.
+  Future<void> _addTo(PhotoAngle angle) => showModalBottomSheet<void>(
+    context: context,
+    builder: (sheetContext) => SafeArea(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.add, size: 30),
-          // One line each: shrinks to fit a narrow tile instead of wrapping.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              tr('Add More', 'Ajouter'),
-              maxLines: 1,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
+          ListTile(
+            leading: const Icon(Icons.photo_camera_outlined),
+            title: Text(tr('Take a photo', 'Prendre la photo')),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              _pick(camera: true, angle: angle);
+            },
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              '($remaining ${tr('remaining', 'restantes')})',
-              maxLines: 1,
-              style: const TextStyle(fontSize: 12),
-            ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: Text(tr('Choose from gallery', 'Choisir dans la galerie')),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              _pick(angle: angle);
+            },
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
 
   Widget _tile(int index, bool quality) {
     final photo = _photos[index];
@@ -739,7 +730,10 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _image(photo),
+          GestureDetector(
+            onTap: _busy ? null : () => _options(index),
+            child: _image(photo),
+          ),
           Positioned(
             top: 2,
             right: 2,
@@ -806,6 +800,8 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
 
   Future<void> _options(int index) async {
     final photo = _photos[index];
+    final slots = photoSlots(_photos);
+    final box = slots.indexOf(photo);
     await showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
@@ -817,7 +813,7 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
               title: Text(tr('Set as primary', 'Définir comme principale')),
               onTap: () {
                 Navigator.pop(sheetContext);
-                setState(() => _primary = photo.id);
+                setState(() => _chosen = photo.id);
               },
             ),
             ListTile(
@@ -838,22 +834,22 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
                 _pick(replace: index);
               },
             ),
-            if (index > 0)
+            if (box > 0)
               ListTile(
                 leading: const Icon(Icons.arrow_back),
                 title: Text(tr('Move earlier', 'Déplacer avant')),
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  _move(index, index - 1);
+                  _swap(box, box - 1);
                 },
               ),
-            if (index < _photos.length - 1)
+            if (box < slots.length - 1)
               ListTile(
                 leading: const Icon(Icons.arrow_forward),
                 title: Text(tr('Move later', 'Déplacer après')),
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  _move(index, index + 1);
+                  _swap(box, box + 1);
                 },
               ),
           ],
@@ -864,7 +860,10 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
 
   Widget _grid(bool quality) => LayoutBuilder(
     builder: (context, constraints) {
-      final columns = (quality || constraints.maxWidth < 340) ? 2 : 3;
+      final columns = (quality || constraints.maxWidth < 300) ? 2 : 3;
+      // The quality view only shows photos. The upload shows every guided
+      // box, empty or not, the other photos, then a box to add one.
+      final slots = quality ? <PartPhoto?>[..._photos] : photoSlots(_photos);
       final canAdd = !quality && _photos.length < widget.maxPhotos;
       return GridView.builder(
         shrinkWrap: true,
@@ -875,9 +874,14 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
           mainAxisSpacing: 8,
           childAspectRatio: quality ? 1.5 : 1.0,
         ),
-        itemCount: _photos.length + (canAdd ? 1 : 0),
-        itemBuilder: (context, i) =>
-            i < _photos.length ? _tile(i, quality) : _addTile(),
+        itemCount: slots.length + (canAdd ? 1 : 0),
+        itemBuilder: (context, i) {
+          if (i == slots.length) return _otherTile();
+          final photo = slots[i];
+          return photo == null
+              ? _angleTile(_guided[i])
+              : _tile(_photos.indexOf(photo), quality);
+        },
       );
     },
   );
@@ -885,7 +889,6 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
   Widget _photosCard(bool quality) {
     final good = _photos.where((p) => _results?[p.id]?.isEmpty ?? false).length;
     final needUpdate = _photos.length - good;
-    final full = _photos.length >= widget.maxPhotos;
     return _card(
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -907,28 +910,6 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
                 ),
               ),
             ),
-          if (!quality) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _busy || full ? null : () => _pick(camera: true),
-                    icon: const Icon(Icons.photo_camera_outlined),
-                    label: Text(tr('Take Photo', 'Prendre une photo')),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _busy || full ? null : () => _pick(),
-                    icon: const Icon(Icons.photo_library_outlined),
-                    label: Text(tr('Gallery', 'Galerie')),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-          ],
           _grid(quality),
         ],
       ),
@@ -1051,6 +1032,47 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
     color: _lavender,
   );
 
+  /// From the check to the photos; from the photos, asks before losing them.
+  @override
+  bool get busy => _busy;
+
+  @override
+  bool get unsaved => widget.confirmLeave && _photos.isNotEmpty;
+
+  @override
+  bool stepBack() {
+    if (_results == null) return false;
+    setState(() => _results = null);
+    return true;
+  }
+
+  Future<void> _back() async {
+    if (_busy || stepBack()) return;
+    // Read now: the dialog still fades out after this screen is gone.
+    final title = tr('Leave without saving?', 'Quitter sans enregistrer ?');
+    final body = tr('Your photos will be lost.', 'Vos photos seront perdues.');
+    final stayLabel = tr('Stay', 'Rester');
+    final leaveLabel = tr('Leave', 'Quitter');
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(stayLabel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(leaveLabel),
+          ),
+        ],
+      ),
+    );
+    if ((leave ?? false) && mounted) Navigator.pop(context);
+  }
+
   Widget _bottomBar(bool quality) => SafeArea(
     child: Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
@@ -1119,60 +1141,56 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen> {
   Widget build(BuildContext context) {
     final quality = _results != null;
     final hasIssues = quality && _results!.values.any((i) => i.isNotEmpty);
-    return Scaffold(
-      backgroundColor: _bg,
-      appBar: AppBar(
-        backgroundColor: _bg,
-        foregroundColor: _navy,
-        centerTitle: true,
-        title: widget.logo,
-        actions: [
-          IconButton(
-            tooltip: tr('Notifications', 'Notifications'),
-            onPressed: widget.onNotifications,
-            icon: const Icon(Icons.notifications_none),
-          ),
-          IconButton(
-            tooltip: tr('Cart', 'Panier'),
-            onPressed: widget.onCart,
-            icon: Badge(
-              isLabelVisible: widget.cartCount > 0,
-              label: Text('${widget.cartCount}'),
-              child: const Icon(Icons.shopping_cart_outlined),
-            ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 850),
-            child: ListView(
-              padding: const EdgeInsets.all(12),
-              children: [
-                _header(quality),
-                const SizedBox(height: 14),
-                _stepper(),
-                if (widget.preview)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      tr('DEMO — no real upload', 'DÉMO — aucun envoi réel'),
-                      style: const TextStyle(
-                        color: _purple,
-                        fontWeight: FontWeight.w700,
+    return PopScope(
+      canPop: !quality && !_busy && !unsaved,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !widget.embedded) _back();
+      },
+      child: Scaffold(
+        // The Add part page has its own background.
+        backgroundColor: widget.embedded ? Colors.transparent : _bg,
+        appBar: widget.embedded
+            ? null
+            : AppBar(
+                backgroundColor: _bg,
+                foregroundColor: _navy,
+                centerTitle: true,
+                title: widget.logo,
+              ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 850),
+              child: ListView(
+                padding: const EdgeInsets.all(12),
+                children: [
+                  if (widget.embedded) ...[
+                    const AiStepBar(AiAddStep.photos),
+                    const SizedBox(height: 14),
+                  ],
+                  _header(quality),
+                  const SizedBox(height: 14),
+                  if (widget.preview)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        tr('DEMO — no real upload', 'DÉMO — aucun envoi réel'),
+                        style: const TextStyle(
+                          color: _purple,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                _photosCard(quality),
-                if (hasIssues) _issuesCard(),
-                _tipsCard(),
-              ],
+                  _photosCard(quality),
+                  if (hasIssues) _issuesCard(),
+                  _tipsCard(),
+                ],
+              ),
             ),
           ),
         ),
+        bottomNavigationBar: _bottomBar(quality),
       ),
-      bottomNavigationBar: _bottomBar(quality),
     );
   }
 }

@@ -2500,6 +2500,52 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get aiStepPhotos => 'Photos';
+
+  @override
+  String get aiStepAnalysis => 'Analyse';
+
+  @override
+  String get aiStepReview => 'Vérifier';
+
+  @override
+  String get aiStepPackaging => 'Emballage';
+
+  @override
+  String get aiStepPublish => 'Publier';
+
+  @override
+  String aiStepLabel(int number, int total, String name) {
+    return 'Étape $number sur $total : $name';
+  }
+
+  @override
+  String get aiAnalysisCancel => 'Annuler l’analyse';
+
+  @override
+  String aiAnalysisPhotos(int count) {
+    return 'Vos photos ($count)';
+  }
+
+  @override
+  String aiFilledTitle(int filled, int total) {
+    return '$filled informations sur $total remplies par l’IA';
+  }
+
+  @override
+  String get aiFilledBody => 'Touchez un champ ci-dessous pour le modifier.';
+
+  @override
+  String get aiResetTitle => 'Revenir aux informations de l’IA ?';
+
+  @override
+  String get aiResetBody =>
+      'Vos modifications du nom, de la marque, de la référence OEM, de la catégorie, de l’état et de la description seront remplacées. Le prix, la quantité, l’emplacement, les photos et les véhicules sont conservés.';
+
+  @override
+  String get aiResetConfirm => 'Rétablir';
+
+  @override
   String get aiAnalysisTitle => 'Analyse IA en cours';
 
   @override
@@ -2549,11 +2595,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiAnalysisSamplePart => 'Phare';
 
   @override
-  String get aiResultsTitle => 'Résultats de l’analyse IA';
+  String get aiResultsTitle => 'Vérifier la pièce';
 
   @override
   String get aiResultsBody =>
-      'Notre IA a analysé vos photos et identifié les informations de la pièce.';
+      'Vérifiez ce que notre IA a trouvé et les véhicules compatibles.';
 
   @override
   String get aiResultsIdentified => 'Pièce identifiée';
@@ -2570,12 +2616,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiResultsDetails => 'Informations détectées';
 
   @override
-  String get aiResultsPartName => 'Nom de la pièce';
-
-  @override
-  String get aiResultsBrand => 'Marque';
-
-  @override
   String get aiResultsOem => 'Référence OEM';
 
   @override
@@ -2584,9 +2624,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get aiResultsEditBody =>
       'Vérifiez les informations détectées et corrigez-les si besoin avant de publier la pièce.';
-
-  @override
-  String get aiResultsEdit => 'Modifier';
 
   @override
   String get aiResultsUse => 'Utiliser ces infos';
@@ -2598,9 +2635,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiResultsStorage => 'Emplacement de stockage';
 
   @override
-  String get aiResultsMissing => 'À compléter';
-
-  @override
   String get aiSampleCategory => 'Phares';
 
   @override
@@ -2608,17 +2642,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Bloc optique gauche pour Toyota, d’occasion et en bon état. Référence OEM 81170-02E60.';
 
   @override
-  String get aiEditTitle => 'Modifier la pièce';
-
-  @override
-  String get aiEditBody =>
-      'Vérifiez et corrigez les informations générées par l’IA avant de publier la pièce.';
-
-  @override
   String get aiEditGenerated => 'Généré par l’IA (modifiable)';
-
-  @override
-  String get aiEditDetails => 'Informations sur la pièce';
 
   @override
   String get aiEditReset => 'Rétablir l’IA';
@@ -2632,32 +2656,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiSamplePartName => 'Phare (gauche)';
-
-  @override
-  String get ocrResultsTitle => 'Résultats OCR';
-
-  @override
-  String get ocrResultsBody =>
-      'Nous avons extrait les références et les informations clés de l’étiquette sur votre photo.';
-
-  @override
-  String get ocrResultsLabelPhoto => 'Photo de l’étiquette';
-
-  @override
-  String get ocrResultsInformation => 'Informations extraites';
-
-  @override
-  String get ocrResultsOem => 'Référence OEM';
-
-  @override
-  String get ocrResultsNote =>
-      'L’OCR (reconnaissance optique de caractères) lit le texte de votre photo et en extrait automatiquement les références et les informations.';
-
-  @override
-  String get ocrResultsEdit => 'Modifier';
-
-  @override
-  String get ocrSamplePartName => 'Bloc optique (gauche)';
 
   @override
   String get compatibilityTitle => 'Véhicules compatibles';
@@ -2691,7 +2689,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get compatibilityEdit => 'Modifier';
 
   @override
-  String get compatibilityContinue => 'Continuer l’annonce';
+  String get compatibilityContinue => 'Valider les véhicules';
 
   @override
   String get compatibilityEditTitle => 'Modifier les véhicules';
@@ -2716,11 +2714,105 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get priceTitle => 'Prix conseillé par l’IA';
+  String get packagingTitle => 'Infos d’emballage';
 
   @override
-  String get priceBody =>
-      'Notre IA analyse les annonces, l’état de la pièce et la demande pour vous conseiller le meilleur prix.';
+  String get packagingBody =>
+      'Indiquez les dimensions, le poids et la manutention pour une livraison sûre.';
+
+  @override
+  String get packagingDimensions => 'Dimensions du colis';
+
+  @override
+  String get packagingDimensionsBody =>
+      'Dimensions extérieures (après emballage).';
+
+  @override
+  String get packagingDimensionsInfo =>
+      'Mesurez l’extérieur du carton fermé, à ses points les plus longs, larges et hauts.';
+
+  @override
+  String get packagingCm => 'cm';
+
+  @override
+  String get packagingInch => 'pouces';
+
+  @override
+  String get packagingKg => 'kg';
+
+  @override
+  String get packagingLength => 'Longueur';
+
+  @override
+  String get packagingWidth => 'Largeur';
+
+  @override
+  String get packagingHeight => 'Hauteur';
+
+  @override
+  String get packagingWeightTitle => 'Poids du colis';
+
+  @override
+  String get packagingWeightBody => 'Poids total, pièce et emballage compris.';
+
+  @override
+  String get packagingWeight => 'Poids';
+
+  @override
+  String get packagingInvalid => 'Entrez un nombre supérieur à 0';
+
+  @override
+  String get packagingTooLarge => 'Trop grand';
+
+  @override
+  String get packagingHandling => 'Manutention et emballage';
+
+  @override
+  String get packagingHandlingBody =>
+      'Choisissez les options d’emballage et de manutention.';
+
+  @override
+  String get packagingStandard => 'Emballage standard';
+
+  @override
+  String get packagingStandardBody => 'Carton + papier bulle';
+
+  @override
+  String get packagingFragile => 'Article fragile';
+
+  @override
+  String get packagingFragileBody => 'Protection renforcée';
+
+  @override
+  String get packagingWater => 'Protection contre l’eau';
+
+  @override
+  String get packagingWaterBody => 'Résiste à l’humidité';
+
+  @override
+  String get packagingNotes => 'Consignes de manutention';
+
+  @override
+  String get packagingOptional => '(facultatif)';
+
+  @override
+  String get packagingNotesHint =>
+      'Ex. : emballé avec du papier bulle dans un carton solide. À manipuler avec soin.';
+
+  @override
+  String get packagingSaveLater => 'Enregistrer pour plus tard';
+
+  @override
+  String get packagingContinue => 'Continuer';
+
+  @override
+  String get packagingSaved => 'Enregistrée en brouillon dans vos annonces';
+
+  @override
+  String get priceTitle => 'Fixez votre prix';
+
+  @override
+  String get priceBody => 'Gardez le prix conseillé ou tapez le vôtre.';
 
   @override
   String priceCondition(String condition) {
@@ -2778,10 +2870,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get priceDragHint => 'Faites glisser le repère pour changer le prix.';
 
   @override
-  String get priceLockedHint =>
-      'Touchez « Fixer mon prix » pour changer le prix.';
-
-  @override
   String get priceTipTitle => 'Conseil';
 
   @override
@@ -2790,16 +2878,116 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get priceSetOwn => 'Fixer mon prix';
-
-  @override
   String get priceUseSuggested => 'Utiliser ce prix';
 
   @override
   String get priceOwn => 'Votre prix (€)';
 
   @override
-  String get priceUseOwn => 'Utiliser mon prix';
+  String reviewVehicles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Compatible avec $count véhicules',
+      one: 'Compatible avec 1 véhicule',
+      zero: 'Aucun véhicule',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewVehiclesCheck => 'Vérifiez ces véhicules';
+
+  @override
+  String priceContinue(String price) {
+    return 'Continuer avec $price';
+  }
+
+  @override
+  String get previewTitle => 'Aperçu de l’annonce';
+
+  @override
+  String get previewBody => 'Vérifiez votre annonce avant de la publier.';
+
+  @override
+  String get previewOpen => 'Voir l’aperçu';
+
+  @override
+  String get previewEdit => 'Modifier';
+
+  @override
+  String get previewDetails => 'Détails de l’annonce';
+
+  @override
+  String get previewPartNumber => 'Référence';
+
+  @override
+  String get previewQuantity => 'Quantité';
+
+  @override
+  String get previewVehicles => 'Véhicules compatibles';
+
+  @override
+  String previewShowAll(int count) {
+    return 'Tout afficher ($count)';
+  }
+
+  @override
+  String get previewPackaging => 'Emballage et envoi';
+
+  @override
+  String get previewNoPackaging => 'Non renseigné (facultatif)';
+
+  @override
+  String get previewExpand => 'Agrandir la photo';
+
+  @override
+  String previewPhoto(int number, int count) {
+    return 'Photo $number sur $count';
+  }
+
+  @override
+  String get publishAddMissing => 'Compléter l’annonce';
+
+  @override
+  String get publishVehicles => 'Véhicules';
+
+  @override
+  String get publishPhotos => 'Photos';
+
+  @override
+  String publishMissing(String fields) {
+    return 'À compléter : $fields.';
+  }
+
+  @override
+  String publishUnmatched(String vehicles) {
+    return 'Pas encore dans notre catalogue, donc non inclus : $vehicles.';
+  }
+
+  @override
+  String get addPartAiTab => 'Mode IA';
+
+  @override
+  String get addPartManualTab => 'Manuel';
+
+  @override
+  String get addPartDiscardBody =>
+      'Les photos et les informations ajoutées seront perdues.';
+
+  @override
+  String get addPartManualTitle => 'Saisie manuelle';
+
+  @override
+  String get addPartManualBody =>
+      'Créez une annonce en saisissant vous-même les informations de la pièce, sans IA.';
+
+  @override
+  String get addPartSaveDraft => 'Brouillon';
+
+  @override
+  String get addPartDraftInvalid =>
+      'Ajoutez un nom de pièce et corrigez les champs signalés pour enregistrer le brouillon.';
 
   @override
   String get addPartTitle => 'Ajouter une pièce';
@@ -2818,7 +3006,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addPartChoose => 'Choisir';
 
   @override
-  String get addPartPricingSection => 'Prix et stock';
+  String get addPartPricingSection => 'Prix';
 
   @override
   String get addPartDetailsSection => 'Détails du produit';
@@ -2832,7 +3020,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get addPartSubmit => 'Publier sur Thriio';
+  String get addPartSubmit => 'Publier';
 
   @override
   String addPartSavedAsDraft(String reason) {
@@ -3144,6 +3332,13 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get listingVehiclesSearchModels => 'Modèle, génération ou année';
+
+  @override
+  String get listingVehiclesNoMatch =>
+      'Aucun modèle ne correspond à votre recherche.';
 
   @override
   String get listingVehiclesNone =>

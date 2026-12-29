@@ -21,6 +21,38 @@ String _folded(String text) {
   return buffer.toString();
 }
 
+/// Whether [model] is what a seller types on the models page: its name, its
+/// generation ("clio iv" or "clio 4"), a year it was made in, or several.
+bool _modelMatches(VehicleModelOption model, String query) {
+  String plain(String text) =>
+      _folded(text).replaceAll(RegExp('[^a-z0-9]'), '');
+  const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
+
+  final name = plain(model.name);
+  final generation = plain(model.generation ?? '');
+  final number = roman.indexOf(generation) + 1;
+
+  bool matches(String word) {
+    if (name.contains(word)) return true;
+    if (generation.isNotEmpty) {
+      // "i" is not "iv": a numeral is typed whole, a code from its start.
+      if (number > 0 ? generation == word : generation.startsWith(word)) {
+        return true;
+      }
+      if (number > 0 && '$number' == word) return true;
+    }
+    final year = word.length == 4 ? int.tryParse(word) : null;
+    final from = model.yearFrom;
+    return year != null &&
+        from != null &&
+        year >= from &&
+        year <= (model.yearTo ?? year);
+  }
+
+  return name.contains(plain(query)) ||
+      query.split(RegExp(r'\s+')).map(plain).every(matches);
+}
+
 /// Opens the category list; the chosen one, or null when backed out.
 Future<CatalogueCategory?> pickListingCategory(
   BuildContext context, {
@@ -321,20 +353,52 @@ class _VehiclePickerPageState extends ConsumerState<_VehiclePickerPage> {
         if (all.isEmpty) {
           return Center(child: Text(l10n.listingVehiclesNone));
         }
-        return ListView(
+        final query = _query.trim();
+        final shown = [
+          for (final model in all)
+            if (_modelMatches(model, query)) model,
+        ];
+        return Column(
           children: [
-            for (final model in all)
-              CheckboxListTile(
-                value: _selected.any((fitment) => fitment.modelId == model.id),
-                onChanged: (_) => _toggle(make, model),
-                activeColor: SellerColors.purple,
-                title: Text(model.name),
-                subtitle: switch ((model.yearFrom, model.yearTo)) {
-                  (final int from, final int to) => Text('$from–$to'),
-                  (final int from, null) => Text('$from–'),
-                  _ => null,
-                },
-              ),
+            _SearchField(
+              key: ValueKey('models-${make.id}'),
+              hint: l10n.listingVehiclesSearchModels,
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            Expanded(
+              child: shown.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          l10n.listingVehiclesNoMatch,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    )
+                  : ListView(
+                      children: [
+                        for (final model in shown)
+                          CheckboxListTile(
+                            value: _selected.any(
+                              (fitment) => fitment.modelId == model.id,
+                            ),
+                            onChanged: (_) => _toggle(make, model),
+                            activeColor: SellerColors.purple,
+                            title: Text(
+                              [model.name, ?model.generation].join(' '),
+                            ),
+                            subtitle: switch ((model.yearFrom, model.yearTo)) {
+                              (final int from, final int to) => Text(
+                                '$from–$to',
+                              ),
+                              (final int from, null) => Text('$from–'),
+                              _ => null,
+                            },
+                          ),
+                      ],
+                    ),
+            ),
           ],
         );
       },

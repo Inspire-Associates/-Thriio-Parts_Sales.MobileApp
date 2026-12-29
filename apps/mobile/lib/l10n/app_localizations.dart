@@ -4466,6 +4466,84 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 thing to finish} other{{count} things to finish}}'**
   String sellerListingsToFinish(int count);
 
+  /// No description provided for @aiStepPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get aiStepPhotos;
+
+  /// No description provided for @aiStepAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis'**
+  String get aiStepAnalysis;
+
+  /// No description provided for @aiStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get aiStepReview;
+
+  /// No description provided for @aiStepPackaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaging'**
+  String get aiStepPackaging;
+
+  /// No description provided for @aiStepPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get aiStepPublish;
+
+  /// No description provided for @aiStepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number} of {total}: {name}'**
+  String aiStepLabel(int number, int total, String name);
+
+  /// No description provided for @aiAnalysisCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Analysis'**
+  String get aiAnalysisCancel;
+
+  /// No description provided for @aiAnalysisPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos ({count})'**
+  String aiAnalysisPhotos(int count);
+
+  /// No description provided for @aiFilledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{filled} of {total} details filled in by AI'**
+  String aiFilledTitle(int filled, int total);
+
+  /// No description provided for @aiFilledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any field below to change it.'**
+  String get aiFilledBody;
+
+  /// No description provided for @aiResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to the AI details?'**
+  String get aiResetTitle;
+
+  /// No description provided for @aiResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces your changes to the name, brand, OEM number, category, condition and description. Your price, quantity, storage location, photos and vehicles stay.'**
+  String get aiResetBody;
+
+  /// No description provided for @aiResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get aiResetConfirm;
+
   /// No description provided for @aiAnalysisTitle.
   ///
   /// In en, this message translates to:
@@ -4559,13 +4637,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiResultsTitle.
   ///
   /// In en, this message translates to:
-  /// **'AI Identification Results'**
+  /// **'Review Part'**
   String get aiResultsTitle;
 
   /// No description provided for @aiResultsBody.
   ///
   /// In en, this message translates to:
-  /// **'Our AI has analyzed your images and identified the part details.'**
+  /// **'Check what our AI found, and the vehicles this part fits.'**
   String get aiResultsBody;
 
   /// No description provided for @aiResultsIdentified.
@@ -4592,18 +4670,6 @@ abstract class AppLocalizations {
   /// **'Detected Details'**
   String get aiResultsDetails;
 
-  /// No description provided for @aiResultsPartName.
-  ///
-  /// In en, this message translates to:
-  /// **'Part name'**
-  String get aiResultsPartName;
-
-  /// No description provided for @aiResultsBrand.
-  ///
-  /// In en, this message translates to:
-  /// **'Brand'**
-  String get aiResultsBrand;
-
   /// No description provided for @aiResultsOem.
   ///
   /// In en, this message translates to:
@@ -4621,12 +4687,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please review the detected details and make changes if needed before listing the part.'**
   String get aiResultsEditBody;
-
-  /// No description provided for @aiResultsEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Details'**
-  String get aiResultsEdit;
 
   /// No description provided for @aiResultsUse.
   ///
@@ -4646,12 +4706,6 @@ abstract class AppLocalizations {
   /// **'Storage location'**
   String get aiResultsStorage;
 
-  /// No description provided for @aiResultsMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Not added yet'**
-  String get aiResultsMissing;
-
   /// No description provided for @aiSampleCategory.
   ///
   /// In en, this message translates to:
@@ -4664,29 +4718,11 @@ abstract class AppLocalizations {
   /// **'Left headlight assembly for Toyota, in good used condition. OEM number 81170-02E60.'**
   String get aiSampleDescription;
 
-  /// No description provided for @aiEditTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Part Information'**
-  String get aiEditTitle;
-
-  /// No description provided for @aiEditBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Review and correct the AI-generated details before listing your part.'**
-  String get aiEditBody;
-
   /// No description provided for @aiEditGenerated.
   ///
   /// In en, this message translates to:
   /// **'AI Generated (Editable)'**
   String get aiEditGenerated;
-
-  /// No description provided for @aiEditDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Part Details'**
-  String get aiEditDetails;
 
   /// No description provided for @aiEditReset.
   ///
@@ -4711,54 +4747,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Headlight (Left)'**
   String get aiSamplePartName;
-
-  /// No description provided for @ocrResultsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'OCR Results'**
-  String get ocrResultsTitle;
-
-  /// No description provided for @ocrResultsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'We’ve extracted the part numbers and key details from the label in your photo.'**
-  String get ocrResultsBody;
-
-  /// No description provided for @ocrResultsLabelPhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Photo of the label'**
-  String get ocrResultsLabelPhoto;
-
-  /// No description provided for @ocrResultsInformation.
-  ///
-  /// In en, this message translates to:
-  /// **'Extracted Information'**
-  String get ocrResultsInformation;
-
-  /// No description provided for @ocrResultsOem.
-  ///
-  /// In en, this message translates to:
-  /// **'OEM / Part Number'**
-  String get ocrResultsOem;
-
-  /// No description provided for @ocrResultsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'OCR (Optical Character Recognition) reads the text from your image and automatically extracts the part numbers and details.'**
-  String get ocrResultsNote;
-
-  /// No description provided for @ocrResultsEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Manually'**
-  String get ocrResultsEdit;
-
-  /// No description provided for @ocrSamplePartName.
-  ///
-  /// In en, this message translates to:
-  /// **'Headlamp Assembly (Left)'**
-  String get ocrSamplePartName;
 
   /// No description provided for @compatibilityTitle.
   ///
@@ -4817,7 +4805,7 @@ abstract class AppLocalizations {
   /// No description provided for @compatibilityContinue.
   ///
   /// In en, this message translates to:
-  /// **'Continue Listing'**
+  /// **'Confirm Vehicles'**
   String get compatibilityContinue;
 
   /// No description provided for @compatibilityEditTitle.
@@ -4856,16 +4844,196 @@ abstract class AppLocalizations {
   /// **'We couldn’t add these automatically: {vehicles}. Please add the vehicles yourself.'**
   String addPartVehiclesUnmatched(String vehicles);
 
+  /// No description provided for @packagingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaging Information'**
+  String get packagingTitle;
+
+  /// No description provided for @packagingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the package size, weight and handling details for safe shipping and delivery.'**
+  String get packagingBody;
+
+  /// No description provided for @packagingDimensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Package Dimensions'**
+  String get packagingDimensions;
+
+  /// No description provided for @packagingDimensionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the outer package size (after packing).'**
+  String get packagingDimensionsBody;
+
+  /// No description provided for @packagingDimensionsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure the outside of the closed box, at its longest, widest and highest points.'**
+  String get packagingDimensionsInfo;
+
+  /// No description provided for @packagingCm.
+  ///
+  /// In en, this message translates to:
+  /// **'cm'**
+  String get packagingCm;
+
+  /// No description provided for @packagingInch.
+  ///
+  /// In en, this message translates to:
+  /// **'inch'**
+  String get packagingInch;
+
+  /// No description provided for @packagingKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get packagingKg;
+
+  /// No description provided for @packagingLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get packagingLength;
+
+  /// No description provided for @packagingWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get packagingWidth;
+
+  /// No description provided for @packagingHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get packagingHeight;
+
+  /// No description provided for @packagingWeightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Package Weight'**
+  String get packagingWeightTitle;
+
+  /// No description provided for @packagingWeightBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Total weight including the part and packaging.'**
+  String get packagingWeightBody;
+
+  /// No description provided for @packagingWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get packagingWeight;
+
+  /// No description provided for @packagingInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number above 0'**
+  String get packagingInvalid;
+
+  /// No description provided for @packagingTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large'**
+  String get packagingTooLarge;
+
+  /// No description provided for @packagingHandling.
+  ///
+  /// In en, this message translates to:
+  /// **'Handling & Packing'**
+  String get packagingHandling;
+
+  /// No description provided for @packagingHandlingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the packing and handling options.'**
+  String get packagingHandlingBody;
+
+  /// No description provided for @packagingStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Packing'**
+  String get packagingStandard;
+
+  /// No description provided for @packagingStandardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Box + Bubble Wrap'**
+  String get packagingStandardBody;
+
+  /// No description provided for @packagingFragile.
+  ///
+  /// In en, this message translates to:
+  /// **'Fragile Item'**
+  String get packagingFragile;
+
+  /// No description provided for @packagingFragileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Protection'**
+  String get packagingFragileBody;
+
+  /// No description provided for @packagingWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Protection'**
+  String get packagingWater;
+
+  /// No description provided for @packagingWaterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Moisture Resistant'**
+  String get packagingWaterBody;
+
+  /// No description provided for @packagingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Handling Notes'**
+  String get packagingNotes;
+
+  /// No description provided for @packagingOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'(Optional)'**
+  String get packagingOptional;
+
+  /// No description provided for @packagingNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Packed with bubble wrap and a sturdy box. Handle with care.'**
+  String get packagingNotesHint;
+
+  /// No description provided for @packagingSaveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Continue Later'**
+  String get packagingSaveLater;
+
+  /// No description provided for @packagingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Publish'**
+  String get packagingContinue;
+
+  /// No description provided for @packagingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as a draft in your listings'**
+  String get packagingSaved;
+
   /// No description provided for @priceTitle.
   ///
   /// In en, this message translates to:
-  /// **'AI Price Recommendation'**
+  /// **'Set Your Price'**
   String get priceTitle;
 
   /// No description provided for @priceBody.
   ///
   /// In en, this message translates to:
-  /// **'Our AI analyzes market listings, part condition and demand to suggest the best price.'**
+  /// **'Keep the suggested price or type your own.'**
   String get priceBody;
 
   /// No description provided for @priceCondition.
@@ -4964,12 +5132,6 @@ abstract class AppLocalizations {
   /// **'Drag the marker to change the price.'**
   String get priceDragHint;
 
-  /// No description provided for @priceLockedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap “Set My Own Price” to change the price.'**
-  String get priceLockedHint;
-
   /// No description provided for @priceTipTitle.
   ///
   /// In en, this message translates to:
@@ -4981,12 +5143,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pricing at {price} gives you a higher chance of faster sales with a good return.'**
   String priceTip(String price);
-
-  /// No description provided for @priceSetOwn.
-  ///
-  /// In en, this message translates to:
-  /// **'Set My Own Price'**
-  String get priceSetOwn;
 
   /// No description provided for @priceUseSuggested.
   ///
@@ -5000,11 +5156,173 @@ abstract class AppLocalizations {
   /// **'Your price (€)'**
   String get priceOwn;
 
-  /// No description provided for @priceUseOwn.
+  /// No description provided for @reviewVehicles.
   ///
   /// In en, this message translates to:
-  /// **'Use My Price'**
-  String get priceUseOwn;
+  /// **'{count, plural, =0{No vehicles yet} =1{Fits 1 vehicle} other{Fits {count} vehicles}}'**
+  String reviewVehicles(int count);
+
+  /// No description provided for @reviewVehiclesCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check these vehicles'**
+  String get reviewVehiclesCheck;
+
+  /// No description provided for @priceContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with {price}'**
+  String priceContinue(String price);
+
+  /// No description provided for @previewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing Preview'**
+  String get previewTitle;
+
+  /// No description provided for @previewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your part listing before publishing it to the marketplace.'**
+  String get previewBody;
+
+  /// No description provided for @previewOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview Listing'**
+  String get previewOpen;
+
+  /// No description provided for @previewEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Listing'**
+  String get previewEdit;
+
+  /// No description provided for @previewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing Details'**
+  String get previewDetails;
+
+  /// No description provided for @previewPartNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Part Number'**
+  String get previewPartNumber;
+
+  /// No description provided for @previewQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get previewQuantity;
+
+  /// No description provided for @previewVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Compatibility'**
+  String get previewVehicles;
+
+  /// No description provided for @previewShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String previewShowAll(int count);
+
+  /// No description provided for @previewPackaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaging & Shipping'**
+  String get previewPackaging;
+
+  /// No description provided for @previewNoPackaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added (optional)'**
+  String get previewNoPackaging;
+
+  /// No description provided for @previewExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge photo'**
+  String get previewExpand;
+
+  /// No description provided for @previewPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number} of {count}'**
+  String previewPhoto(int number, int count);
+
+  /// No description provided for @publishAddMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Missing Details'**
+  String get publishAddMissing;
+
+  /// No description provided for @publishVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get publishVehicles;
+
+  /// No description provided for @publishPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get publishPhotos;
+
+  /// No description provided for @publishMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed: {fields}.'**
+  String publishMissing(String fields);
+
+  /// No description provided for @publishUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in our catalogue yet, so not included: {vehicles}.'**
+  String publishUnmatched(String vehicles);
+
+  /// No description provided for @addPartAiTab.
+  ///
+  /// In en, this message translates to:
+  /// **'AI mode'**
+  String get addPartAiTab;
+
+  /// No description provided for @addPartManualTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get addPartManualTab;
+
+  /// No description provided for @addPartDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The photos and details you added will be lost.'**
+  String get addPartDiscardBody;
+
+  /// No description provided for @addPartManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Part Entry'**
+  String get addPartManualTitle;
+
+  /// No description provided for @addPartManualBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new listing by entering the part details yourself, without AI.'**
+  String get addPartManualBody;
+
+  /// No description provided for @addPartSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Draft'**
+  String get addPartSaveDraft;
+
+  /// No description provided for @addPartDraftInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a part name and correct the highlighted fields to save the draft.'**
+  String get addPartDraftInvalid;
 
   /// No description provided for @addPartTitle.
   ///
@@ -5039,7 +5357,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPartPricingSection.
   ///
   /// In en, this message translates to:
-  /// **'Pricing & stock'**
+  /// **'Pricing'**
   String get addPartPricingSection;
 
   /// No description provided for @addPartDetailsSection.
@@ -5063,7 +5381,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPartSubmit.
   ///
   /// In en, this message translates to:
-  /// **'List part on Thriio'**
+  /// **'Publish Listing'**
   String get addPartSubmit;
 
   /// No description provided for @addPartSavedAsDraft.
@@ -5315,7 +5633,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingFitmentSection.
   ///
   /// In en, this message translates to:
-  /// **'Fits these vehicles'**
+  /// **'Vehicle compatibility'**
   String get listingFitmentSection;
 
   /// No description provided for @listingFitmentHint.
@@ -5605,6 +5923,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 model chosen} other{{count} models chosen}}'**
   String listingVehiclesSelected(int count);
+
+  /// No description provided for @listingVehiclesSearchModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a model, generation or year'**
+  String get listingVehiclesSearchModels;
+
+  /// No description provided for @listingVehiclesNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No model matches your search.'**
+  String get listingVehiclesNoMatch;
 
   /// No description provided for @listingVehiclesNone.
   ///

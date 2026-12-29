@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../dashboard/presentation/widgets/dashboard_widgets.dart'
@@ -7,36 +8,51 @@ import '../../../listings/presentation/screens/listing_editor_screen.dart'
     show listingPriceError, parsePriceCents, priceText;
 import '../../../listings/presentation/widgets/listing_widgets.dart'
     show listingConditionLabel;
-import '../../../registration/presentation/widgets/seller_ui.dart'
-    show SellerTextField;
+import '../../../listings/domain/seller_listing.dart' show ListingField;
 import '../../domain/ai_identification.dart';
 import '../widgets/ai_analysis_art.dart';
 import '../widgets/ai_results_widgets.dart';
+import '../widgets/ai_step_bar.dart';
 import '../widgets/ai_top_bar.dart';
 import '../widgets/price_range_bar.dart';
 import 'ai_results_screen.dart' show AiResultsRequest;
 
-/// "AI Price Recommendation": what similar parts sell for and the price the
-/// AI suggests. "Set My Own Price" opens a field on this screen and unlocks
-/// the price range: another price is typed, or dragged along it.
+/// Whether the part can go on sale as it is.
+class ListingCheck {
+  const ListingCheck({this.unmatched = const [], this.missing = const {}});
+
+  /// Ticked, but not in the catalogue: the listing goes out without them.
+  final List<CompatibleVehicle> unmatched;
+
+  /// Needed before it can be published.
+  final Set<ListingField> missing;
+}
+
+/// "Set Your Price": what similar parts sell for, and the price the AI
+/// suggests. It can be typed over where it stands, or dragged along the price
+/// range; the button goes on to the preview with it.
 class PriceRecommendationScreen extends StatefulWidget {
   const PriceRecommendationScreen({
     super.key,
     required this.topBar,
     required this.request,
-    required this.onDone,
+    required this.onContinue,
+    this.check,
     this.onBack,
   });
 
-  /// Its back button is replaced by one that leaves the field first.
+  /// Its back button is replaced by one that keeps the price.
   final AiTopBar topBar;
 
   /// Its result has a price.
   final AiResultsRequest request;
 
-  /// With the chosen price in its details.
-  final ValueChanged<AiResultsRequest> onDone;
-  final VoidCallback? onBack;
+  /// Both with the chosen price in the details.
+  final ValueChanged<AiResultsRequest> onContinue;
+  final ValueChanged<AiResultsRequest>? onBack;
+
+  /// Null while it runs; going on waits for it.
+  final ListingCheck? check;
 
   @override
   State<PriceRecommendationScreen> createState() =>
@@ -44,14 +60,19 @@ class PriceRecommendationScreen extends StatefulWidget {
 }
 
 class _PriceRecommendationScreenState extends State<PriceRecommendationScreen> {
-  final _form = GlobalKey<FormState>();
   final _priceKey = GlobalKey();
-  final _fieldKey = GlobalKey();
-  final _own = TextEditingController();
-  var _editing = false;
+  final _text = TextEditingController();
+  final _focus = FocusNode();
 
-  /// Dragged or typed while editing; null for the suggested price.
-  int? _chosen;
+  /// The price to publish with: the seller's, or the suggested one. Null while
+  /// the field holds none.
+  late int? _cents = _firstCents;
+
+  /// "Continue" was tapped without a price.
+  var _showError = false;
+
+  int get _firstCents =>
+      widget.request.details.priceCents ?? _price.suggestedCents;
 
   PriceSuggestion get _price => widget.request.result.price!;
 
@@ -62,63 +83,77 @@ class _PriceRecommendationScreenState extends State<PriceRecommendationScreen> {
       formatMoney(cents, _lang, decimals: cents % 100 == 0 ? 0 : 2);
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_text.text.isEmpty && _cents != null) _write(_cents!);
+  }
+
+  @override
   void dispose() {
-    _own.dispose();
+    _focus.dispose();
+    _text.dispose();
     super.dispose();
   }
 
-  void _setEditing(bool editing) {
-    FocusManager.instance.primaryFocus?.unfocus();
+  void _write(int cents) => _text.text = cents % 100 == 0
+      ? '${cents ~/ 100}'
+      : priceText(cents, _lang);
+
+  /// From the price range, or back to the suggestion.
+  void _choose(int cents) {
+    _focus.unfocus();
     setState(() {
-      _editing = editing;
-      // The seller may have entered one with the other details.
-      _chosen = editing ? widget.request.details.priceCents : null;
-      _own.text = priceText(_chosen ?? _price.suggestedCents, _lang);
+      _cents = cents;
+      _showError = false;
+      _write(cents);
     });
-    // The field and the price range together. No keyboard yet: it would cover
-    // the range.
-    showAiCard(editing ? _fieldKey : _priceKey, always: editing);
   }
 
-  void _drag(int cents) => setState(() {
-    _chosen = cents == _price.suggestedCents ? null : cents;
-    _own.text = priceText(cents, _lang);
-  });
-
-  /// The marker follows the field, as far as it holds a price.
+  /// The rest of the page follows the field, as far as it holds a price.
   void _typed(String text) => setState(() {
-    final cents = parsePriceCents(text);
-    _chosen = cents == _price.suggestedCents ? null : cents;
+    final valid = listingPriceError(AppLocalizations.of(context), text) == null;
+    _cents = valid ? parsePriceCents(text) : null;
+    if (valid) _showError = false;
   });
 
-  void _use(int cents) => widget.onDone(
-    widget.request.withDetails(
-      widget.request.details.copyWith(priceCents: cents),
-    ),
+  AiResultsRequest _answer(int cents) => widget.request.withDetails(
+    widget.request.details.copyWith(priceCents: cents),
   );
 
-  void _useOwn() {
-    if (_form.currentState!.validate()) _use(parsePriceCents(_own.text)!);
+  void _continue() {
+    final cents = _cents;
+    if (cents == null) {
+      setState(() => _showError = true);
+      _focus.requestFocus();
+      return showAiCard(_priceKey, always: true);
+    }
+    _focus.unfocus();
+    widget.onContinue(_answer(cents));
+  }
+
+  /// A price of the seller's own goes along; the suggested one isn't theirs
+  /// until they go on with it.
+  void _back() {
+    final cents = _cents;
+    widget.onBack?.call(
+      cents == null || cents == _firstCents ? widget.request : _answer(cents),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bar = widget.topBar;
+    final missing = widget.check?.missing.isNotEmpty ?? false;
     return PopScope(
-      canPop: !_editing,
+      // The phone's own back must not lose the seller's price either.
+      canPop: _cents == null || _cents == _firstCents,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _setEditing(false);
+        if (!didPop) _back();
       },
       child: AiResultsFrame(
-        topBar: AiTopBar(
-          logo: bar.logo,
-          onBack: _editing ? () => _setEditing(false) : widget.onBack,
-          onNotifications: bar.onNotifications,
-          onCart: bar.onCart,
-          cartCount: bar.cartCount,
-          hasNotifications: bar.hasNotifications,
-        ),
+        topBar: AiTopBar(logo: bar.logo, onBack: _back),
+        step: AiAddStep.publish,
         icon: const Icon(Icons.sell_outlined, color: AiColors.violet, size: 44),
         title: l10n.priceTitle,
         body: l10n.priceBody,
@@ -127,16 +162,20 @@ class _PriceRecommendationScreenState extends State<PriceRecommendationScreen> {
           _market(l10n),
           _suggested(l10n),
           _range(l10n),
+          ..._notes(l10n),
           AiNote(
             title: l10n.priceTipTitle,
             body: l10n.priceTip(_money(_price.suggestedCents)),
           ),
         ],
-        editIcon: _editing ? Icons.close_rounded : Icons.edit_outlined,
-        editLabel: _editing ? l10n.sellerCancel : l10n.priceSetOwn,
-        useLabel: _editing ? l10n.priceUseOwn : l10n.priceUseSuggested,
-        onEdit: () => _setEditing(!_editing),
-        onUse: _editing ? _useOwn : () => _use(_price.suggestedCents),
+        useIcon: missing ? Icons.edit_note_rounded : Icons.check_rounded,
+        useLabel: missing
+            ? l10n.publishAddMissing
+            : _cents == null
+            ? l10n.loginContinue
+            : l10n.priceContinue(_money(_cents!)),
+        busy: widget.check == null,
+        onUse: _continue,
       ),
     );
   }
@@ -271,14 +310,17 @@ class _PriceRecommendationScreenState extends State<PriceRecommendationScreen> {
 
   Widget _suggested(AppLocalizations l10n) {
     final condition = widget.request.details.condition;
+    final suggested = _cents == _price.suggestedCents;
     return AiCard(
       key: _priceKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AiCardTitle(
-            icon: Icons.workspace_premium_outlined,
-            text: l10n.priceSuggested,
+            icon: suggested
+                ? Icons.workspace_premium_outlined
+                : Icons.sell_outlined,
+            text: suggested ? l10n.priceSuggested : l10n.priceYours,
             color: AiColors.violet,
             trailing: Tooltip(
               message: l10n.priceSuggestedInfo,
@@ -302,41 +344,56 @@ class _PriceRecommendationScreenState extends State<PriceRecommendationScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AiColors.lavender,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Text(
-                  _money(_price.suggestedCents),
-                  style: aiHeadingStyle.copyWith(
-                    fontSize: 28,
-                    color: const Color(0xFF2E00B8),
-                  ),
-                ),
-              ),
-              AiPill(
-                color: AiColors.greenSoft,
-                icon: const Icon(
-                  Icons.speed_rounded,
-                  color: AiColors.green,
-                  size: 20,
-                ),
-                child: Text(
-                  l10n.priceBest,
-                  style: aiValueStyle.copyWith(
+              _field(l10n),
+              if (suggested)
+                AiPill(
+                  color: AiColors.greenSoft,
+                  icon: const Icon(
+                    Icons.speed_rounded,
                     color: AiColors.green,
-                    fontWeight: FontWeight.w700,
+                    size: 20,
+                  ),
+                  child: Text(
+                    l10n.priceBest,
+                    style: aiValueStyle.copyWith(
+                      color: AiColors.green,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
-          const SizedBox(height: 8),
+          if (_showError) ...[
+            const SizedBox(height: 6),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                listingPriceError(l10n, _text.text) ?? '',
+                style: aiValueStyle.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
+          if (!suggested)
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                Text(
+                  '${l10n.priceSuggested}: ${_money(_price.suggestedCents)}',
+                  style: aiValueStyle.copyWith(fontWeight: FontWeight.w700),
+                ),
+                TextButton(
+                  onPressed: () => _choose(_price.suggestedCents),
+                  child: Text(l10n.priceUseSuggested),
+                ),
+              ],
+            )
+          else
+            const SizedBox(height: 8),
           Text(
             condition == null
                 ? l10n.priceEstimate(_price.similarListings)
@@ -350,29 +407,137 @@ class _PriceRecommendationScreenState extends State<PriceRecommendationScreen> {
               height: 1.3,
             ),
           ),
-          if (_editing) ...[
-            SizedBox(key: _fieldKey, height: 14),
-            Form(
-              key: _form,
-              child: SellerTextField(
-                label: l10n.priceOwn,
-                hint: priceText(_price.suggestedCents, _lang),
-                icon: Icons.euro_rounded,
-                controller: _own,
-                onChanged: _typed,
-                required: true,
-                textInputAction: TextInputAction.done,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                validator: (value) => listingPriceError(l10n, value),
-              ),
-            ),
-          ],
         ],
       ),
     );
   }
+
+  /// The price itself, typed over where it stands.
+  Widget _field(AppLocalizations l10n) {
+    final style = aiHeadingStyle.copyWith(
+      fontSize: 28,
+      color: const Color(0xFF2E00B8),
+    );
+    final euro = ExcludeSemantics(child: Text('€', style: style));
+    final before = !_money(0).endsWith('€');
+    return ListenableBuilder(
+      listenable: _focus,
+      builder: (context, child) => Container(
+        padding: const EdgeInsets.fromLTRB(18, 3, 6, 3),
+        decoration: BoxDecoration(
+          color: AiColors.lavender,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: _showError
+                ? Theme.of(context).colorScheme.error
+                : AiColors.violet,
+            width: _focus.hasFocus ? 2 : 1.2,
+          ),
+        ),
+        child: child,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (before) euro,
+          Flexible(
+            child: IntrinsicWidth(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 36),
+                child: Semantics(
+                  label: l10n.priceOwn,
+                  child: TextFormField(
+                    controller: _text,
+                    focusNode: _focus,
+                    onChanged: _typed,
+                    onTapOutside: (_) => _focus.unfocus(),
+                    style: style,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+                      LengthLimitingTextInputFormatter(10),
+                    ],
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      filled: false,
+                      contentPadding: EdgeInsets.symmetric(vertical: 4),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (!before) ...[const SizedBox(width: 6), euro],
+          // The field beside it says what it is.
+          ExcludeSemantics(
+            child: IconButton(
+              onPressed: _focus.requestFocus,
+              icon: const Icon(
+                Icons.edit_outlined,
+                color: AiColors.violet,
+                size: 20,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---- what to know before publishing
+
+  /// Only when there is something to say.
+  List<Widget> _notes(AppLocalizations l10n) {
+    final missing = widget.check?.missing ?? const {};
+    final unmatched = widget.check?.unmatched ?? const [];
+    return [
+      for (final note in [
+        if (missing.isNotEmpty)
+          l10n.publishMissing(
+            [for (final field in missing) _fieldName(l10n, field)].join(', '),
+          ),
+        if (unmatched.isNotEmpty)
+          l10n.publishUnmatched(
+            [for (final vehicle in unmatched) vehicle.name].join(', '),
+          ),
+      ])
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF1D6),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            note,
+            style: aiValueStyle.copyWith(
+              color: const Color(0xFF7A4800),
+              fontSize: 14,
+              height: 1.3,
+            ),
+          ),
+        ),
+    ];
+  }
+
+  String _fieldName(AppLocalizations l10n, ListingField field) =>
+      switch (field) {
+        ListingField.title => l10n.addPartNameLabel,
+        ListingField.description => l10n.listingDescriptionLabel,
+        ListingField.category => l10n.listingCategoryLabel,
+        ListingField.price => l10n.aiResultsPrice,
+        ListingField.condition => l10n.listingConditionLabel,
+        ListingField.brand => l10n.listingBrandLabel,
+        ListingField.oemNumber => l10n.aiResultsOem,
+        ListingField.fitment => l10n.publishVehicles,
+        ListingField.photos => l10n.publishPhotos,
+      };
 
   Widget _range(AppLocalizations l10n) => AiCard(
     child: Column(
@@ -381,9 +546,9 @@ class _PriceRecommendationScreenState extends State<PriceRecommendationScreen> {
         const SizedBox(height: 8),
         PriceRangeBar(
           price: _price,
-          cents: _chosen ?? _price.suggestedCents,
+          cents: _cents ?? _price.suggestedCents,
           money: _money,
-          onChanged: _editing ? _drag : null,
+          onChanged: _choose,
         ),
       ],
     ),

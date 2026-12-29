@@ -69,6 +69,8 @@ class AppRoutes {
   static const String sellerAccount = '/seller/account';
 
   // Opened on top of the seller tabs.
+  /// The "+": AI mode and Manual, as tabs.
+  static const String sellerAddPart = '/seller/add-part';
   static const String sellerNewListing = '/seller/listings/new';
 
   /// Photographing a part (camera or gallery). Returns the photos to the caller.
@@ -76,10 +78,11 @@ class AppRoutes {
   static const String sellerPhotoUpload = '/seller/photo-upload';
   static const String sellerAiAnalysis = '/seller/ai-analysis';
   static const String sellerAiResults = '/seller/ai-results';
-  static const String sellerOcrResults = '/seller/ocr-results';
   static const String sellerCompatibility = '/seller/vehicle-compatibility';
+  static const String sellerPackaging = '/seller/packaging';
   static const String sellerPriceRecommendation =
       '/seller/price-recommendation';
+  static const String sellerListingPreview = '/seller/listing-preview';
 
   /// One of the seller's listings: edit a draft, or see where it stands.
   static const String sellerListingPattern = '/seller/listings/:id';

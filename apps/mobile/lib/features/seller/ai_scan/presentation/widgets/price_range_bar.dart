@@ -5,16 +5,15 @@ import '../../domain/ai_identification.dart';
 import 'ai_analysis_art.dart';
 import 'ai_results_widgets.dart';
 
-/// From the lowest to the highest price. With [onChanged] the marker is
-/// dragged, or the bar tapped, to choose another one; a dot stays on the
-/// recommended price.
+/// From the lowest to the highest price. The marker is dragged, or the bar
+/// tapped, to choose another one; a dot stays on the recommended price.
 class PriceRangeBar extends StatelessWidget {
   const PriceRangeBar({
     super.key,
     required this.price,
     required this.cents,
     required this.money,
-    this.onChanged,
+    required this.onChanged,
   });
 
   final PriceSuggestion price;
@@ -25,20 +24,18 @@ class PriceRangeBar extends StatelessWidget {
   /// Writes a price.
   final String Function(int cents) money;
 
-  /// Null while the price can't be changed.
-  final ValueChanged<int>? onChanged;
+  final ValueChanged<int> onChanged;
 
   /// Room for the marker at both ends of the bar.
   static const _inset = 16.0;
 
   void _choose(int cents) {
-    if (cents != this.cents) onChanged?.call(cents);
+    if (cents != this.cents) onChanged(cents);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locked = onChanged == null;
     final position = price.positionOf(cents);
     final higher = (cents + price.stepCents).clamp(
       price.lowestCents,
@@ -76,23 +73,18 @@ class PriceRangeBar extends StatelessWidget {
               slider: true,
               label: l10n.priceRange,
               value: money(cents),
-              readOnly: locked,
-              increasedValue: locked ? null : money(higher),
-              decreasedValue: locked ? null : money(lower),
-              onIncrease: locked ? null : () => _choose(higher),
-              onDecrease: locked ? null : () => _choose(lower),
+              increasedValue: money(higher),
+              decreasedValue: money(lower),
+              onIncrease: () => _choose(higher),
+              onDecrease: () => _choose(lower),
               excludeSemantics: true,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTapUp: locked
-                    ? null
-                    : (details) => moveTo(details.localPosition),
-                onHorizontalDragStart: locked
-                    ? null
-                    : (details) => moveTo(details.localPosition),
-                onHorizontalDragUpdate: locked
-                    ? null
-                    : (details) => moveTo(details.localPosition),
+                onTapUp: (details) => moveTo(details.localPosition),
+                onHorizontalDragStart: (details) =>
+                    moveTo(details.localPosition),
+                onHorizontalDragUpdate: (details) =>
+                    moveTo(details.localPosition),
                 child: Column(
                   children: [
                     // Never past the card's edges; the arrow below stays on the marker.
@@ -150,7 +142,7 @@ class PriceRangeBar extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          locked ? l10n.priceLockedHint : l10n.priceDragHint,
+          l10n.priceDragHint,
           textAlign: TextAlign.center,
           style: aiValueStyle.copyWith(color: AiColors.waiting, fontSize: 13),
         ),

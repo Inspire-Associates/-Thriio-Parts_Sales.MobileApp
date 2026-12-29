@@ -2480,6 +2480,52 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get aiStepPhotos => 'Photos';
+
+  @override
+  String get aiStepAnalysis => 'Analysis';
+
+  @override
+  String get aiStepReview => 'Review';
+
+  @override
+  String get aiStepPackaging => 'Packaging';
+
+  @override
+  String get aiStepPublish => 'Publish';
+
+  @override
+  String aiStepLabel(int number, int total, String name) {
+    return 'Step $number of $total: $name';
+  }
+
+  @override
+  String get aiAnalysisCancel => 'Cancel Analysis';
+
+  @override
+  String aiAnalysisPhotos(int count) {
+    return 'Your photos ($count)';
+  }
+
+  @override
+  String aiFilledTitle(int filled, int total) {
+    return '$filled of $total details filled in by AI';
+  }
+
+  @override
+  String get aiFilledBody => 'Tap any field below to change it.';
+
+  @override
+  String get aiResetTitle => 'Go back to the AI details?';
+
+  @override
+  String get aiResetBody =>
+      'This replaces your changes to the name, brand, OEM number, category, condition and description. Your price, quantity, storage location, photos and vehicles stay.';
+
+  @override
+  String get aiResetConfirm => 'Reset';
+
+  @override
   String get aiAnalysisTitle => 'AI Analysis in Progress';
 
   @override
@@ -2529,11 +2575,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAnalysisSamplePart => 'Headlight';
 
   @override
-  String get aiResultsTitle => 'AI Identification Results';
+  String get aiResultsTitle => 'Review Part';
 
   @override
   String get aiResultsBody =>
-      'Our AI has analyzed your images and identified the part details.';
+      'Check what our AI found, and the vehicles this part fits.';
 
   @override
   String get aiResultsIdentified => 'Part Identified';
@@ -2550,12 +2596,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiResultsDetails => 'Detected Details';
 
   @override
-  String get aiResultsPartName => 'Part name';
-
-  @override
-  String get aiResultsBrand => 'Brand';
-
-  @override
   String get aiResultsOem => 'OEM number';
 
   @override
@@ -2564,9 +2604,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiResultsEditBody =>
       'Please review the detected details and make changes if needed before listing the part.';
-
-  @override
-  String get aiResultsEdit => 'Edit Details';
 
   @override
   String get aiResultsUse => 'Use These Details';
@@ -2578,9 +2615,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiResultsStorage => 'Storage location';
 
   @override
-  String get aiResultsMissing => 'Not added yet';
-
-  @override
   String get aiSampleCategory => 'Headlights';
 
   @override
@@ -2588,17 +2622,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Left headlight assembly for Toyota, in good used condition. OEM number 81170-02E60.';
 
   @override
-  String get aiEditTitle => 'Edit Part Information';
-
-  @override
-  String get aiEditBody =>
-      'Review and correct the AI-generated details before listing your part.';
-
-  @override
   String get aiEditGenerated => 'AI Generated (Editable)';
-
-  @override
-  String get aiEditDetails => 'Part Details';
 
   @override
   String get aiEditReset => 'Reset to AI Details';
@@ -2611,32 +2635,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiSamplePartName => 'Headlight (Left)';
-
-  @override
-  String get ocrResultsTitle => 'OCR Results';
-
-  @override
-  String get ocrResultsBody =>
-      'We’ve extracted the part numbers and key details from the label in your photo.';
-
-  @override
-  String get ocrResultsLabelPhoto => 'Photo of the label';
-
-  @override
-  String get ocrResultsInformation => 'Extracted Information';
-
-  @override
-  String get ocrResultsOem => 'OEM / Part Number';
-
-  @override
-  String get ocrResultsNote =>
-      'OCR (Optical Character Recognition) reads the text from your image and automatically extracts the part numbers and details.';
-
-  @override
-  String get ocrResultsEdit => 'Edit Manually';
-
-  @override
-  String get ocrSamplePartName => 'Headlamp Assembly (Left)';
 
   @override
   String get compatibilityTitle => 'Vehicle Compatibility';
@@ -2670,7 +2668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compatibilityEdit => 'Edit Compatibility';
 
   @override
-  String get compatibilityContinue => 'Continue Listing';
+  String get compatibilityContinue => 'Confirm Vehicles';
 
   @override
   String get compatibilityEditTitle => 'Edit Compatibility';
@@ -2695,11 +2693,106 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get priceTitle => 'AI Price Recommendation';
+  String get packagingTitle => 'Packaging Information';
 
   @override
-  String get priceBody =>
-      'Our AI analyzes market listings, part condition and demand to suggest the best price.';
+  String get packagingBody =>
+      'Add the package size, weight and handling details for safe shipping and delivery.';
+
+  @override
+  String get packagingDimensions => 'Package Dimensions';
+
+  @override
+  String get packagingDimensionsBody =>
+      'Enter the outer package size (after packing).';
+
+  @override
+  String get packagingDimensionsInfo =>
+      'Measure the outside of the closed box, at its longest, widest and highest points.';
+
+  @override
+  String get packagingCm => 'cm';
+
+  @override
+  String get packagingInch => 'inch';
+
+  @override
+  String get packagingKg => 'kg';
+
+  @override
+  String get packagingLength => 'Length';
+
+  @override
+  String get packagingWidth => 'Width';
+
+  @override
+  String get packagingHeight => 'Height';
+
+  @override
+  String get packagingWeightTitle => 'Package Weight';
+
+  @override
+  String get packagingWeightBody =>
+      'Total weight including the part and packaging.';
+
+  @override
+  String get packagingWeight => 'Weight';
+
+  @override
+  String get packagingInvalid => 'Enter a number above 0';
+
+  @override
+  String get packagingTooLarge => 'Too large';
+
+  @override
+  String get packagingHandling => 'Handling & Packing';
+
+  @override
+  String get packagingHandlingBody =>
+      'Select the packing and handling options.';
+
+  @override
+  String get packagingStandard => 'Standard Packing';
+
+  @override
+  String get packagingStandardBody => 'Box + Bubble Wrap';
+
+  @override
+  String get packagingFragile => 'Fragile Item';
+
+  @override
+  String get packagingFragileBody => 'Extra Protection';
+
+  @override
+  String get packagingWater => 'Water Protection';
+
+  @override
+  String get packagingWaterBody => 'Moisture Resistant';
+
+  @override
+  String get packagingNotes => 'Handling Notes';
+
+  @override
+  String get packagingOptional => '(Optional)';
+
+  @override
+  String get packagingNotesHint =>
+      'e.g. Packed with bubble wrap and a sturdy box. Handle with care.';
+
+  @override
+  String get packagingSaveLater => 'Save & Continue Later';
+
+  @override
+  String get packagingContinue => 'Continue to Publish';
+
+  @override
+  String get packagingSaved => 'Saved as a draft in your listings';
+
+  @override
+  String get priceTitle => 'Set Your Price';
+
+  @override
+  String get priceBody => 'Keep the suggested price or type your own.';
 
   @override
   String priceCondition(String condition) {
@@ -2757,9 +2850,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get priceDragHint => 'Drag the marker to change the price.';
 
   @override
-  String get priceLockedHint => 'Tap “Set My Own Price” to change the price.';
-
-  @override
   String get priceTipTitle => 'Tip';
 
   @override
@@ -2768,16 +2858,117 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get priceSetOwn => 'Set My Own Price';
-
-  @override
   String get priceUseSuggested => 'Use Suggested Price';
 
   @override
   String get priceOwn => 'Your price (€)';
 
   @override
-  String get priceUseOwn => 'Use My Price';
+  String reviewVehicles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fits $count vehicles',
+      one: 'Fits 1 vehicle',
+      zero: 'No vehicles yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewVehiclesCheck => 'Please check these vehicles';
+
+  @override
+  String priceContinue(String price) {
+    return 'Continue with $price';
+  }
+
+  @override
+  String get previewTitle => 'Listing Preview';
+
+  @override
+  String get previewBody =>
+      'Review your part listing before publishing it to the marketplace.';
+
+  @override
+  String get previewOpen => 'Preview Listing';
+
+  @override
+  String get previewEdit => 'Edit Listing';
+
+  @override
+  String get previewDetails => 'Listing Details';
+
+  @override
+  String get previewPartNumber => 'Part Number';
+
+  @override
+  String get previewQuantity => 'Quantity';
+
+  @override
+  String get previewVehicles => 'Vehicle Compatibility';
+
+  @override
+  String previewShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get previewPackaging => 'Packaging & Shipping';
+
+  @override
+  String get previewNoPackaging => 'Not added (optional)';
+
+  @override
+  String get previewExpand => 'Enlarge photo';
+
+  @override
+  String previewPhoto(int number, int count) {
+    return 'Photo $number of $count';
+  }
+
+  @override
+  String get publishAddMissing => 'Add Missing Details';
+
+  @override
+  String get publishVehicles => 'Vehicles';
+
+  @override
+  String get publishPhotos => 'Photos';
+
+  @override
+  String publishMissing(String fields) {
+    return 'Still needed: $fields.';
+  }
+
+  @override
+  String publishUnmatched(String vehicles) {
+    return 'Not in our catalogue yet, so not included: $vehicles.';
+  }
+
+  @override
+  String get addPartAiTab => 'AI mode';
+
+  @override
+  String get addPartManualTab => 'Manual';
+
+  @override
+  String get addPartDiscardBody =>
+      'The photos and details you added will be lost.';
+
+  @override
+  String get addPartManualTitle => 'Manual Part Entry';
+
+  @override
+  String get addPartManualBody =>
+      'Create a new listing by entering the part details yourself, without AI.';
+
+  @override
+  String get addPartSaveDraft => 'Save as Draft';
+
+  @override
+  String get addPartDraftInvalid =>
+      'Add a part name and correct the highlighted fields to save the draft.';
 
   @override
   String get addPartTitle => 'Add new part';
@@ -2796,7 +2987,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addPartChoose => 'Choose';
 
   @override
-  String get addPartPricingSection => 'Pricing & stock';
+  String get addPartPricingSection => 'Pricing';
 
   @override
   String get addPartDetailsSection => 'Product details';
@@ -2810,7 +3001,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get addPartSubmit => 'List part on Thriio';
+  String get addPartSubmit => 'Publish Listing';
 
   @override
   String addPartSavedAsDraft(String reason) {
@@ -2949,7 +3140,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get listingFitmentSection => 'Fits these vehicles';
+  String get listingFitmentSection => 'Vehicle compatibility';
 
   @override
   String get listingFitmentHint =>
@@ -3119,6 +3310,13 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get listingVehiclesSearchModels =>
+      'Search a model, generation or year';
+
+  @override
+  String get listingVehiclesNoMatch => 'No model matches your search.';
 
   @override
   String get listingVehiclesNone => 'No models for this make yet.';

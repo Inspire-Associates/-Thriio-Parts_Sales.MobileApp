@@ -555,13 +555,20 @@ String authFailureMessage(
   };
 }
 
-void showAuthSnackBar(BuildContext context, String message) {
+/// [above] is the height of buttons at the bottom of the page that must stay
+/// free.
+void showAuthSnackBar(
+  BuildContext context,
+  String message, {
+  double above = 0,
+}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
+        margin: above == 0 ? null : EdgeInsets.fromLTRB(15, 5, 15, above + 6),
         backgroundColor: AppColors.primary,
       ),
     );

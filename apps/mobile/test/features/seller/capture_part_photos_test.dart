@@ -18,7 +18,7 @@ void main() {
   testWidgets('shows the photos it was given and returns them all', (
     tester,
   ) async {
-    List<XFile>? returned;
+    List<XFile?>? returned;
     await tester.pumpWidget(
       MaterialApp(
         home: CapturePartPhotosScreen(
@@ -39,8 +39,28 @@ void main() {
     expect(returned, hasLength(2));
   });
 
+  testWidgets('a photo keeps its angle when an angle is skipped', (
+    tester,
+  ) async {
+    List<XFile?>? returned;
+    final side = _photo('side.png');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CapturePartPhotosScreen(
+          logo: const SizedBox(width: 110),
+          initialPhotos: [null, null, side, null, null],
+          onContinue: (photos) async => returned = photos,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Continue (1/10)'));
+    await tester.pump();
+    expect(returned, [null, null, side]);
+  });
+
   testWidgets('goes past the five angles up to the maximum', (tester) async {
-    List<XFile>? returned;
+    List<XFile?>? returned;
     await tester.pumpWidget(
       MaterialApp(
         home: CapturePartPhotosScreen(

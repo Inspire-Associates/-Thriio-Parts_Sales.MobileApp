@@ -3,6 +3,9 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+// ignore: depend_on_referenced_packages
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart'
+    show ImagePickerPlatform, MultiImagePickerOptions;
 import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,18 +22,26 @@ import 'package:thriio/features/common/auth/domain/repositories/auth_repository.
 import 'package:thriio/features/common/auth/presentation/providers/auth_repository_provider.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/screens/ai_analysis_screen.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/screens/ai_results_screen.dart';
-import 'package:thriio/features/seller/ai_scan/presentation/screens/ocr_results_screen.dart';
-import 'package:thriio/features/seller/ai_scan/presentation/screens/price_recommendation_screen.dart';
+import 'package:thriio/features/seller/ai_scan/presentation/screens/photo_upload_screen.dart'
+    show PartPhoto;
 import 'package:thriio/features/seller/ai_scan/presentation/screens/vehicle_compatibility_screen.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/widgets/ai_top_bar.dart';
 import 'package:thriio/features/seller/listings/presentation/ai_add_part_flow.dart';
 import 'package:thriio/features/seller/dashboard/data/seller_dashboard_repository.dart';
 import 'package:thriio/features/seller/dashboard/presentation/providers/seller_dashboard_providers.dart';
 import 'package:thriio/features/seller/listings/data/listing_catalogue_repository.dart';
+import 'package:thriio/features/seller/ai_scan/domain/part_packaging.dart';
+import 'package:thriio/features/seller/ai_scan/presentation/widgets/packaging_fields.dart';
+import 'package:thriio/features/seller/registration/presentation/widgets/seller_ui.dart'
+    show SellerScaffold, SellerTextField;
 import 'package:thriio/features/seller/listings/data/seller_listings_repository.dart';
 import 'package:thriio/features/seller/listings/domain/listing_catalogue.dart';
 import 'package:thriio/features/seller/listings/domain/seller_listing.dart';
 import 'package:thriio/features/seller/listings/presentation/providers/seller_listings_providers.dart';
+import 'package:thriio/features/seller/listings/presentation/screens/add_part_screen.dart';
+import 'package:thriio/features/seller/listings/presentation/screens/ai_packaging_screen.dart';
+import 'package:thriio/features/seller/listings/presentation/screens/listing_preview_screen.dart';
+import 'package:thriio/features/seller/listings/presentation/screens/ai_publish_screen.dart';
 import 'package:thriio/features/seller/listings/presentation/screens/listing_editor_screen.dart';
 import 'package:thriio/features/seller/listings/presentation/screens/new_listing_screen.dart';
 import 'package:thriio/features/seller/listings/presentation/screens/part_photo_review_screen.dart';
@@ -101,28 +112,9 @@ Widget _app({
         builder: (_, state) =>
             NewListingScreen(prefill: state.extra as NewListingPrefill?),
       ),
-      // The part photo screen needs a camera: here it hands back one photo.
       GoRoute(
-        path: AppRoutes.sellerCapturePhotos,
-        builder: (context, state) => Scaffold(
-          body: Center(
-            child: ElevatedButton(
-              // Keeps the photos it was given and adds one more.
-              onPressed: () => context.pop([
-                ...(state.extra as List<XFile>?) ?? const <XFile>[],
-                XFile.fromData(
-                  Uint8List.fromList(
-                    base64Decode(
-                      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-                    ),
-                  ),
-                  name: 'part.jpg',
-                ),
-              ]),
-              child: const Text('Use these photos'),
-            ),
-          ),
-        ),
+        path: AppRoutes.sellerAddPart,
+        builder: (_, _) => const AddPartScreen(logo: SizedBox(width: 110)),
       ),
       GoRoute(
         path: AppRoutes.sellerPhotoUpload,
@@ -130,20 +122,23 @@ Widget _app({
           logo: const SizedBox(width: 110),
           initialPhotos: (state.extra as PhotoReviewRequest).photos,
           initialResults: (state.extra as PhotoReviewRequest).results,
+          initialPrimaryId: (state.extra as PhotoReviewRequest).primaryId,
+          confirmLeave: (state.extra as PhotoReviewRequest).confirmLeave,
         ),
       ),
       GoRoute(
         path: '/tabs',
         builder: (context, _) => Scaffold(
           body: TextButton(
-            onPressed: () => startAiAddPart(context),
+            onPressed: () => startAddPart(context),
             child: const Text('Plus'),
           ),
         ),
       ),
       GoRoute(
         path: AppRoutes.sellerAiAnalysis,
-        builder: (context, _) => SimulatedAiAnalysis(
+        builder: (context, state) => SimulatedAiAnalysis(
+          photos: state.extra! as List<PartPhoto>,
           logo: const SizedBox(),
           onBack: () => context.pop(),
           onDone: (found) => context.pop(found),
@@ -158,18 +153,10 @@ Widget _app({
             request: request,
             onBack: () => context.pop(),
             onEditPhotos: (photos) => editPartPhotos(context, photos),
-            onUse: (request) => context.pop(request),
-          );
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.sellerOcrResults,
-        builder: (context, state) {
-          final request = state.extra! as AiResultsRequest;
-          return OcrResultsScreen(
-            logo: const SizedBox(),
-            request: request,
-            onBack: (request) => context.pop(AiResultsBack(request)),
+            onEditVehicles: (request) => context.push<AiResultsRequest>(
+              AppRoutes.sellerCompatibility,
+              extra: request,
+            ),
             onUse: (request) => context.pop(request),
           );
         },
@@ -181,18 +168,34 @@ Widget _app({
           return VehicleCompatibilityScreen(
             topBar: const AiTopBar(logo: SizedBox()),
             request: request,
-            onBack: (request) => context.pop(AiResultsBack(request)),
+            onBack: (request) => context.pop(request),
             onDone: (request) => context.pop(request),
           );
         },
       ),
       GoRoute(
-        path: AppRoutes.sellerPriceRecommendation,
-        builder: (context, state) => PriceRecommendationScreen(
+        path: AppRoutes.sellerPackaging,
+        builder: (context, state) => AiPackagingScreen(
           topBar: const AiTopBar(logo: SizedBox()),
           request: state.extra! as AiResultsRequest,
-          onBack: () => context.pop(),
-          onDone: (request) => context.pop(request),
+          onAnswer: (answer) => context.pop(answer),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerPriceRecommendation,
+        builder: (context, state) => AiPublishScreen(
+          topBar: const AiTopBar(logo: SizedBox()),
+          request: state.extra! as AiResultsRequest,
+          onBack: (request) => context.pop(request),
+          onAnswer: (answer) => context.pop(answer),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerListingPreview,
+        builder: (context, state) => ListingPreviewScreen(
+          topBar: const AiTopBar(logo: SizedBox()),
+          request: state.extra! as ListingPreviewRequest,
+          onAnswer: (answer) => context.pop(answer),
         ),
       ),
       GoRoute(
@@ -261,6 +264,34 @@ FakeSellerListingsRepository _repo({
   delay: Duration.zero,
   verified: verified,
 );
+
+/// The phone's gallery, with one photo.
+class _Gallery extends ImagePickerPlatform {
+  @override
+  Future<List<XFile>> getMultiImageWithOptions({
+    MultiImagePickerOptions options = const MultiImagePickerOptions(),
+  }) async => [
+    XFile.fromData(
+      Uint8List.fromList(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+        ),
+      ),
+      name: 'part.jpg',
+    ),
+  ];
+}
+
+/// Every photo is blurry.
+class _BlurryRepository extends FakeSellerListingsRepository {
+  _BlurryRepository() : super(listings: [], delay: Duration.zero);
+
+  @override
+  Future<List<List<String>>> checkPhotoQuality(List<PhotoFile> photos) async =>
+      [
+        for (final _ in photos) const ['blurry'],
+      ];
+}
 
 /// The stock field, which starts at 1.
 Finder _stock() => find.descendant(
@@ -683,15 +714,88 @@ void main() {
 
       expect(find.text('No listings yet'), findsOneWidget);
       await _tap(tester, find.text('Add a part'));
-      expect(find.text('Add new part'), findsOneWidget);
+      expect(find.text('Manual Part Entry'), findsOneWidget);
     });
   });
 
   group('Add new part', () {
+    Future<void> frames(WidgetTester tester, int count) async {
+      for (var i = 0; i < count; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    /// Lets real work (decoding a photo) finish, then the pages move.
+    Future<void> work(WidgetTester tester) async {
+      // In turns: each photo needs both.
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      await frames(tester, 8);
+    }
+
+    /// Opens the box on the photo page and picks a photo for it.
+    Future<void> addPhoto(WidgetTester tester, String box) async {
+      final before = ImagePickerPlatform.instance;
+      ImagePickerPlatform.instance = _Gallery();
+      addTearDown(() => ImagePickerPlatform.instance = before);
+      await _tap(tester, find.text(box));
+      await tester.tap(find.text('Choose from gallery'));
+      await work(tester);
+    }
+
     Future<void> choose(WidgetTester tester, String option) async {
       await _tap(tester, find.text('Choose').first);
       await _tap(tester, find.text(option).last);
     }
+
+    testWidgets('on a phone: every empty field is found, then clears', (
+      tester,
+    ) async {
+      // Real phone height: the first fields are far above the last ones.
+      _setSize(tester, const Size(390, 844));
+      final listings = _repo(listings: []);
+      await tester.pumpWidget(
+        _app(listings: listings, initialLocation: AppRoutes.sellerNewListing),
+      );
+      await tester.pumpAndSettle();
+      Finder error(String text) => find.text(text, skipOffstage: false);
+
+      final scroll = find
+          .descendant(
+            of: find.byType(SellerScaffold),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.drag(scroll, const Offset(0, -4000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Preview Listing'));
+      await tester.pumpAndSettle();
+      expect(error('Enter the brand'), findsOneWidget);
+      expect(error('Choose the condition'), findsOneWidget);
+      expect(error('Enter a price, e.g. 49.90'), findsOneWidget);
+
+      // Filled in: its message goes, the others stay.
+      final brand = _field('e.g. Valeo, Bosch');
+      await tester.ensureVisible(brand);
+      await tester.pumpAndSettle();
+      await tester.enterText(brand, 'V');
+      await tester.pumpAndSettle();
+      expect(error('Enter the brand'), findsNothing);
+      expect(error('Enter the OEM / part number'), findsOneWidget);
+      // The category's comes first.
+      await _tap(tester, find.text('Choose').last);
+      await _tap(tester, find.text('Used').last);
+      expect(error('Choose the condition'), findsNothing);
+      expect(error('Choose a category'), findsOneWidget);
+      await tester.enterText(_field('49.90'), '12');
+      await tester.pumpAndSettle();
+      expect(error('Enter a price, e.g. 49.90'), findsNothing);
+      expect(await listings.list(), isEmpty);
+    });
 
     testWidgets('the whole part on one page, then on sale', (tester) async {
       _setSize(tester);
@@ -705,7 +809,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Add new part'), findsOneWidget);
+      expect(find.text('Manual Part Entry'), findsOneWidget);
       expect(find.text('Part information'), findsOneWidget);
 
       // The stock starts at one; none is not a stock.
@@ -713,7 +817,7 @@ void main() {
       await tester.enterText(_stock(), '0');
 
       // Sending it empty points at everything and creates nothing.
-      await _tap(tester, find.text('List part on Thriio'));
+      await _tap(tester, find.text('Preview Listing'));
       expect(
         find.text('Complete the highlighted fields to publish.'),
         findsOneWidget,
@@ -758,7 +862,7 @@ void main() {
       expect(find.text('Peugeot 208 (2012–2019)'), findsOneWidget);
 
       await _tap(tester, find.text('Add photos'));
-      await _tap(tester, find.text('Use these photos'));
+      await addPhoto(tester, 'Main');
       await tester.runAsync(() async {
         await tester.tap(find.text('Next Step'));
         await Future<void>.delayed(const Duration(milliseconds: 400));
@@ -766,7 +870,19 @@ void main() {
       await tester.pump();
       expect(find.text('Cover'), findsOneWidget);
 
-      await _tap(tester, find.text('List part on Thriio'));
+      await _tap(tester, find.text('Preview Listing'));
+      expect(find.text('Listing Preview'), findsOneWidget);
+      expect(find.text('Peugeot 208 (2012–2019)'), findsOneWidget);
+      expect(find.text('€129.90'), findsNWidgets(2));
+      expect(find.text('Not added (optional)'), findsOneWidget);
+      expect(await listings.list(), isEmpty);
+
+      // To change something: the form, as it was.
+      await _tap(tester, find.text('Edit Listing'));
+      expect(find.text('Manual Part Entry'), findsOneWidget);
+      expect(find.text('129,90'), findsOneWidget);
+      await _tap(tester, find.text('Preview Listing'));
+      await _tap(tester, find.text('Publish Listing'));
 
       expect(find.text('Your part is on sale'), findsOneWidget);
       expect(find.text('Take off sale to edit'), findsOneWidget);
@@ -783,7 +899,175 @@ void main() {
       expect(saved.photos, hasLength(1));
     });
 
-    testWidgets('with the AI: photos, analysis, results, filled form', (
+    /// From the "+" to the review, or to the analysis only.
+    Future<void> scan(WidgetTester tester, {bool wait = true}) async {
+      await _tap(tester, find.text('Plus'));
+      // Straight to the boxes, without the camera page.
+      expect(find.text('Photo Upload'), findsOneWidget);
+      expect(find.text('Add photo'), findsNWidgets(5));
+      await addPhoto(tester, 'Main');
+      await tester.tap(find.text('Next Step'));
+      await work(tester);
+      expect(find.text('AI Analysis in Progress'), findsOneWidget);
+      expect(find.text('Your photos (1)'), findsOneWidget);
+      if (!wait) return;
+      await frames(tester, 90);
+      expect(find.text('Review Part'), findsOneWidget);
+    }
+
+    Future<void> fillParcel(WidgetTester tester) async {
+      final fields = find.byType(TextFormField);
+      for (final (i, text) in ['56', '28', '25', '4.8'].indexed) {
+        await tester.enterText(fields.at(i), text);
+      }
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> toPrice(WidgetTester tester) async {
+      await _tap(tester, find.text('Use These Details'));
+      expect(find.text('Packaging Information'), findsOneWidget);
+      // Kept once filled in.
+      if (find.text('56.0 cm').evaluate().isEmpty) await fillParcel(tester);
+      await tester.tap(find.text('Continue to Publish'));
+      await frames(tester, 8);
+      await work(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Set Your Price'), findsOneWidget);
+    }
+
+    testWidgets('with the AI: photos, analysis, review, price, on sale', (
+      tester,
+    ) async {
+      _setSize(tester);
+      final listings = _repo(listings: []);
+      await tester.pumpWidget(
+        _app(listings: listings, initialLocation: '/tabs'),
+      );
+      await tester.pumpAndSettle();
+
+      // Good photos go from there to the analysis.
+      await scan(tester, wait: false);
+
+      // Cancelled: the photos stay on screen, to be changed.
+      await tester.tap(find.text('Cancel Analysis'));
+      await frames(tester, 8);
+      await work(tester);
+      expect(find.text('AI Analysis in Progress'), findsNothing);
+      expect(find.text('Photo Upload'), findsOneWidget);
+      await tester.tap(find.text('Next Step'));
+      await work(tester);
+      await frames(tester, 90);
+      expect(find.text('Review Part'), findsOneWidget);
+      expect(find.text('81170-02E60'), findsOneWidget);
+      expect(find.textContaining('OCR'), findsNothing);
+
+      // The vehicles are a card; a tap opens them, and the count follows.
+      await _tap(tester, find.text('Fits 4 vehicles'));
+      expect(find.text('Compatible Vehicles (4)'), findsOneWidget);
+      await _tap(tester, find.text('Toyota Axio'));
+      expect(find.text('Compatible Vehicles (3)'), findsOneWidget);
+      await _tap(tester, find.text('Confirm Vehicles'));
+      expect(find.text('Fits 3 vehicles'), findsOneWidget);
+
+      // Back from the price: the packaging, then the review, as they were.
+      await toPrice(tester);
+      await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
+      expect(find.text('56.0 cm'), findsOneWidget);
+      expect(find.text('4.80 kg'), findsOneWidget);
+      await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
+      expect(find.text('Fits 3 vehicles'), findsOneWidget);
+      // The suggested price isn't the seller's until they publish.
+      expect(find.text('€96'), findsNothing);
+      await toPrice(tester);
+
+      // The catalogue has the Yaris, not the Vitz nor a Corolla of those
+      // years; the Axio was unticked.
+      expect(find.text('Condition: Used'), findsOneWidget);
+      expect(
+        find.textContaining('not included: Toyota Vitz, Toyota Corolla.'),
+        findsOneWidget,
+      );
+
+      await _tap(tester, find.text('Continue with €96'));
+      expect(find.text('Listing Preview'), findsOneWidget);
+      await _tap(tester, find.text('Publish Listing'));
+      expect(find.text('Your part is on sale'), findsOneWidget);
+      expect(find.text('Take off sale to edit'), findsOneWidget);
+      expect(find.text('Add new part'), findsNothing);
+      final saved = (await listings.list()).single;
+      expect(saved.status, ListingStatus.published);
+      expect(saved.title, 'Headlight (Left)');
+      expect(saved.brand, 'Toyota');
+      expect(saved.oemNumber, '81170-02E60');
+      expect(saved.categoryId, 'cat-headlights');
+      expect(saved.condition, ListingCondition.used);
+      expect(saved.priceCents, 9600);
+      expect(saved.fitments.single.modelId, 'model-yaris');
+      expect(saved.packaging.lengthCm, 56);
+      expect(saved.packaging.weightKg, 4.8);
+      expect(saved.photos, hasLength(1));
+
+      // Back from the listing: where the "+" was tapped.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Plus'), findsOneWidget);
+    });
+
+    testWidgets('with the AI: saved at the packaging, for later', (
+      tester,
+    ) async {
+      _setSize(tester);
+      final listings = _repo(listings: []);
+      await tester.pumpWidget(
+        _app(listings: listings, initialLocation: '/tabs'),
+      );
+      await tester.pumpAndSettle();
+      await scan(tester);
+      await _tap(tester, find.text('Use These Details'));
+
+      // Nothing has to be filled in to save.
+      await tester.tap(find.text('Save & Continue Later'));
+      await frames(tester, 8);
+      await work(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Saved as a draft in your listings'), findsOneWidget);
+      expect(find.text('Plus'), findsOneWidget);
+      final saved = (await listings.list()).single;
+      expect(saved.status, ListingStatus.draft);
+      expect(saved.title, 'Headlight (Left)');
+      expect(saved.priceCents, isNull);
+      expect(saved.photos, hasLength(1));
+    });
+
+    testWidgets('with the AI: leaving the photos asks first', (tester) async {
+      _setSize(tester);
+      await tester.pumpWidget(
+        _app(
+          listings: _repo(listings: []),
+          initialLocation: '/tabs',
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Plus'));
+      // Nothing to lose yet.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Plus'), findsOneWidget);
+
+      await _tap(tester, find.text('Plus'));
+      await addPhoto(tester, 'Side');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Keep editing'));
+      expect(find.text('Photo Upload'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Leave'));
+      expect(find.text('Plus'), findsOneWidget);
+    });
+
+    testWidgets('"+": both tabs keep what was put in, one question to leave', (
       tester,
     ) async {
       _setSize(tester);
@@ -794,151 +1078,395 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-
-      Future<void> frames(int count) async {
-        for (var i = 0; i < count; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-      }
-
-      Future<void> check() async {
-        await tester.runAsync(() async {
-          await tester.tap(find.text('Next Step'));
-          await Future<void>.delayed(const Duration(milliseconds: 400));
-        });
-        await frames(8);
-      }
-
       await _tap(tester, find.text('Plus'));
-      await _tap(tester, find.text('Use these photos'));
-      await check();
-      expect(find.text('AI Analysis in Progress'), findsOneWidget);
+      expect(find.text('Photo Upload'), findsOneWidget);
+      expect(find.text('Manual Part Entry'), findsNothing);
+      await addPhoto(tester, 'Main');
 
-      // Back: the photos again, still there.
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-      await frames(8);
-      expect(find.text('AI Analysis in Progress'), findsNothing);
-      await check();
-      await frames(90);
-      expect(find.text('AI Identification Results'), findsOneWidget);
-      expect(find.text('81170-02E60'), findsOneWidget);
+      await _tap(tester, find.text('Manual'));
+      expect(find.text('Manual Part Entry'), findsOneWidget);
+      expect(find.text('Photo Upload'), findsNothing);
+      expect(find.byTooltip('Back'), findsOneWidget);
+      await tester.enterText(_field('e.g. Valeo, Bosch'), 'Valeo');
 
-      // The label comes next; back from it returns to the results.
-      await _tap(tester, find.text('Use These Details'));
-      expect(find.text('OCR Results'), findsOneWidget);
-      await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
-      expect(find.text('AI Identification Results'), findsOneWidget);
-      await _tap(tester, find.text('Use These Details'));
-      expect(find.text('Extracted Information'), findsOneWidget);
+      await _tap(tester, find.text('AI mode'));
+      expect(find.text('Add photo'), findsNWidgets(4));
+      await _tap(tester, find.text('Manual'));
+      expect(find.text('Valeo'), findsOneWidget);
 
-      // Then the vehicles; back from them returns to the label.
-      await _tap(tester, find.text('Use These Details'));
-      expect(find.text('Compatible Vehicles (4)'), findsOneWidget);
-      await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
-      expect(find.text('Extracted Information'), findsOneWidget);
-      await _tap(tester, find.text('Use These Details'));
-      // The count follows the ticks.
-      for (final count in [3, 4]) {
-        await _tap(tester, find.text('Toyota Yaris'));
-        expect(find.text('Compatible Vehicles ($count)'), findsOneWidget);
-      }
-      await _tap(tester, find.text('Toyota Axio'));
+      // The system's back and the button ask the same, once.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await _tap(tester, find.text('Keep editing'));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Valeo'), findsOneWidget);
+      await _tap(tester, find.byTooltip('Back'));
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await _tap(tester, find.text('Leave'));
+      expect(find.text('Plus'), findsOneWidget);
+    });
 
-      // Last the price; back from it the Yaris is still ticked, as the form
-      // shows below.
-      await _tap(tester, find.text('Continue Listing'));
-      expect(find.text('AI Price Recommendation'), findsOneWidget);
-      await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
-      expect(find.text('Compatible Vehicles (3)'), findsOneWidget);
-      await _tap(tester, find.text('Continue Listing'));
-      expect(find.text('Condition: Used'), findsOneWidget);
+    testWidgets('"+": an untouched Manual tab closes at once', (tester) async {
+      _setSize(tester);
+      await tester.pumpWidget(
+        _app(
+          listings: _repo(listings: []),
+          initialLocation: '/tabs',
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Plus'));
+      await _tap(tester, find.text('Manual'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Plus'), findsOneWidget);
+    });
 
+    testWidgets('"+": listed from the Manual tab', (tester) async {
+      _setSize(tester);
+      final listings = _repo(listings: []);
+      await tester.pumpWidget(
+        _app(listings: listings, initialLocation: '/tabs'),
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Plus'));
+      await _tap(tester, find.text('Manual'));
+
+      await tester.enterText(
+        _field('e.g. Alternator Valeo – Peugeot 208'),
+        'Alternateur 208',
+      );
+      await _tap(tester, find.text('Choose').first);
+      await _tap(tester, find.text('Alternators').last);
+      await tester.enterText(_field('e.g. Valeo, Bosch'), 'Valeo');
+      await tester.enterText(_field('e.g. 27060-0D120'), '27060-0D120');
+      await _tap(tester, find.text('Choose').first);
+      await _tap(tester, find.text('Used').last);
+      await tester.enterText(_field('49.90'), '129,90');
+      await tester.enterText(
+        _field("Condition, mileage, what's included, any marks…"),
+        'Alternateur testé sur banc, démonté d’une 208.',
+      );
+      await _tap(tester, find.text('Add vehicles'));
+      await _tap(tester, find.text('Peugeot'));
+      await _tap(tester, find.text('208'));
+      await _tap(tester, find.text('Done (1)'));
+
+      // Its photos open on their own page, without the tabs.
+      await _tap(tester, find.text('Add photos'));
+      expect(find.text('AI mode'), findsNothing);
+      await addPhoto(tester, 'Main');
       await tester.runAsync(() async {
-        await tester.tap(find.text('Use Suggested Price'));
-        await tester.pump();
-        await Future<void>.delayed(const Duration(milliseconds: 200));
+        await tester.tap(find.text('Next Step'));
+        await Future<void>.delayed(const Duration(milliseconds: 400));
       });
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Preview Listing'));
+      expect(find.text('Listing Preview'), findsOneWidget);
+      await _tap(tester, find.text('Publish Listing'));
+
+      expect(find.text('Take off sale to edit'), findsOneWidget);
+      final saved = (await listings.list()).single;
+      expect(saved.status, ListingStatus.published);
+      expect(saved.photos, hasLength(1));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Plus'), findsOneWidget);
+    });
+
+    testWidgets('"+": the Manual tab saves a draft with only a name', (
+      tester,
+    ) async {
+      _setSize(tester);
+      final listings = _repo(listings: []);
+      await tester.pumpWidget(
+        _app(listings: listings, initialLocation: '/tabs'),
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Plus'));
+      await _tap(tester, find.text('Manual'));
+
+      // The photos come first, then the rest as in the design.
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      final order = [
+        for (final title in [
+          'Product images',
+          'Part information',
+          'Vehicle compatibility',
+          'Pricing',
+          'Product details',
+        ])
+          top(title),
+      ];
+      expect(order, [...order]..sort());
+      // Brand and OEM number each have their own row.
+      expect(
+        tester.getTopLeft(_field('e.g. 27060-0D120')).dy,
+        greaterThan(tester.getBottomLeft(_field('e.g. Valeo, Bosch')).dy),
+      );
+
+      // Both buttons keep their text on one line.
+      expect(tester.getSize(find.text('Preview Listing')).height, lessThan(35));
+
+      // Without a name, or with a wrong price, there is nothing to save.
+      await tester.enterText(_field('49.90'), 'abc');
+      await _tap(tester, find.text('Save as Draft'));
+      expect(find.text('At least 5 characters'), findsOneWidget);
+      expect(find.text('Enter a price, e.g. 49.90'), findsOneWidget);
+      expect(find.text('Enter the brand'), findsNothing);
+      expect(find.text('Choose a category'), findsNothing);
+      expect(find.text('Add at least one photo'), findsNothing);
+      expect(await listings.list(), isEmpty);
+
+      await tester.enterText(
+        _field('e.g. Alternator Valeo – Peugeot 208'),
+        'Alternateur 208',
+      );
+      await tester.enterText(_field('49.90'), '');
+      await _tap(tester, find.byTooltip('Increase quantity'));
+      await _tap(tester, find.byTooltip('Increase quantity'));
+      await _tap(tester, find.byTooltip('Decrease quantity'));
+      // The message above the buttons goes first.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Save as Draft'));
+      expect(find.text('Saved as a draft in your listings'), findsOneWidget);
+      expect(find.text('Plus'), findsOneWidget);
+      final saved = (await listings.list()).single;
+      expect(saved.status, ListingStatus.draft);
+      expect(saved.title, 'Alternateur 208');
+      expect(saved.quantity, 2);
+      expect(saved.priceCents, isNull);
+    });
+
+    testWidgets('"+": both tabs fit a small phone, French, large text', (
+      tester,
+    ) async {
+      _setSize(tester, const Size(320, 640));
+      await tester.pumpWidget(
+        _app(
+          listings: _repo(listings: []),
+          initialLocation: '/tabs',
+          locale: const Locale('fr'),
+          textScale: 1.6,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Plus'));
+      expect(find.text('Ajout de photos'), findsOneWidget);
+      await _tap(tester, find.text('Manuel'));
+      expect(find.text('Saisie manuelle'), findsOneWidget);
+      await _tap(tester, find.text('Mode IA'));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('with the AI: a bad photo stops at the check', (tester) async {
+      _setSize(tester);
+      await tester.pumpWidget(
+        _app(listings: _BlurryRepository(), initialLocation: '/tabs'),
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Plus'));
+      // Straight to the boxes, without the camera page.
+      expect(find.text('Photo Upload'), findsOneWidget);
+      expect(find.text('Add photo'), findsNWidgets(5));
+      await addPhoto(tester, 'Main');
+      await tester.tap(find.text('Next Step'));
+      await work(tester);
+      expect(find.text('Image Quality Check'), findsOneWidget);
+      expect(find.text('Issues Found'), findsOneWidget);
+      expect(find.text('AI Analysis in Progress'), findsNothing);
+
+      // Back: the photos, still there.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Photo Upload'), findsOneWidget);
+      expect(find.text('Add photo'), findsNWidgets(4));
+    });
+
+    testWidgets('with the AI: back and Edit Listing from the preview', (
+      tester,
+    ) async {
+      _setSize(tester);
+      final listings = _repo(listings: []);
+      await tester.pumpWidget(
+        _app(listings: listings, initialLocation: '/tabs'),
+      );
+      await tester.pumpAndSettle();
+      await scan(tester);
+      await toPrice(tester);
+      await _tap(tester, find.text('Continue with €96'));
+      expect(find.text('Listing Preview'), findsOneWidget);
+      expect(find.text('56.0 × 28.0 × 25.0 cm'), findsOneWidget);
+      expect(find.text('Headlights'), findsOneWidget);
+
+      // Back: the price.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await work(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Set Your Price'), findsOneWidget);
+
+      // "Edit Listing": the review, with everything kept.
+      await _tap(tester, find.text('Continue with €96'));
+      await _tap(tester, find.text('Edit Listing'));
+      expect(find.text('Review Part'), findsOneWidget);
+      expect(find.text('96.00'), findsOneWidget);
+      expect(await listings.list(), isEmpty);
+      await toPrice(tester);
+      await _tap(tester, find.text('Continue with €96'));
+      await _tap(tester, find.text('Publish Listing'));
+      expect((await listings.list()).single.status, ListingStatus.published);
+    });
+
+    testWidgets('with the AI: not verified yet, kept as a draft', (
+      tester,
+    ) async {
+      _setSize(tester);
+      final listings = _repo(listings: [], verified: false);
+      await tester.pumpWidget(
+        _app(listings: listings, initialLocation: '/tabs'),
+      );
+      await tester.pumpAndSettle();
+      await scan(tester);
+      await toPrice(tester);
+      await _tap(tester, find.text('Continue with €96'));
+      expect(find.text('Listing Preview'), findsOneWidget);
+      await _tap(tester, find.text('Publish Listing'));
+      expect(find.textContaining('Saved as a draft.'), findsOneWidget);
+      expect(find.text('Edit listing'), findsOneWidget);
+      expect((await listings.list()).single.status, ListingStatus.draft);
+    });
+
+    testWidgets('with the AI: the form opens for what is missing', (
+      tester,
+    ) async {
+      _setSize(tester);
+      final listings = _repo(listings: []);
+      await tester.pumpWidget(
+        _app(listings: listings, initialLocation: '/tabs'),
+      );
+      await tester.pumpAndSettle();
+      await scan(tester);
+
+      // Without the one vehicle the catalogue has.
+      await _tap(tester, find.text('Fits 4 vehicles'));
+      await _tap(tester, find.text('Toyota Yaris'));
+      await _tap(tester, find.text('Confirm Vehicles'));
+      await toPrice(tester);
+      expect(find.text('Still needed: Vehicles.'), findsOneWidget);
+      expect(find.textContaining('Continue with'), findsNothing);
+
+      await tester.tap(find.text('Add Missing Details'));
+      await frames(tester, 8);
+      await work(tester);
       await tester.pumpAndSettle();
       expect(find.text('Add new part'), findsOneWidget);
       expect(find.text('Headlight (Left)'), findsOneWidget);
-      expect(find.text('Toyota'), findsOneWidget);
-      expect(find.text('81170-02E60'), findsOneWidget);
-      expect(find.text('Headlights'), findsOneWidget);
-      expect(find.text('Cover'), findsOneWidget);
-      // The catalogue has the Yaris, not the Vitz nor a Corolla of those
-      // years; the Axio was unticked.
-      expect(find.text('Toyota Yaris (2011–2020)'), findsOneWidget);
-      expect(
-        find.textContaining('automatically: Toyota Vitz, Toyota Corolla.'),
-        findsOneWidget,
-      );
-      expect(find.text('Used'), findsOneWidget);
       expect(find.text('96.00'), findsOneWidget);
+      // Only what is missing is marked.
+      expect(find.text('Add at least one vehicle'), findsOneWidget);
+      expect(find.text('Choose a category'), findsNothing);
+      expect(find.text('Add at least one photo'), findsNothing);
+      expect(await listings.list(), isEmpty);
+
+      // Back from the form: the price again.
+      await _tap(tester, find.byTooltip('Back'));
+      await _tap(tester, find.text('Leave'));
+      await work(tester);
+      expect(find.text('Set Your Price'), findsOneWidget);
+      await tester.tap(find.text('Add Missing Details'));
+      await frames(tester, 8);
+      await work(tester);
+      await tester.pumpAndSettle();
+
+      await _tap(tester, find.text('Add vehicles'));
+      await _tap(tester, find.text('Peugeot'));
+      await _tap(tester, find.text('208'));
+      await _tap(tester, find.text('Done (1)'));
+      await _tap(tester, find.text('Preview Listing'));
+      expect(find.text('Listing Preview'), findsOneWidget);
+      await _tap(tester, find.text('Publish Listing'));
+      expect(find.text('Take off sale to edit'), findsOneWidget);
+      final saved = (await listings.list()).single;
+      expect(saved.fitments.single.modelId, 'model-208');
+      // The form passes the packaging on.
+      expect(saved.packaging.widthCm, 28);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Plus'), findsOneWidget);
     });
 
-    testWidgets('with the AI: details edited on the results themselves', (
+    testWidgets('with the AI: details edited on the review itself', (
       tester,
     ) async {
       _setSize(tester);
+      final listings = _repo(listings: []);
       await tester.pumpWidget(
-        _app(
-          listings: _repo(listings: []),
-          initialLocation: '/tabs',
-        ),
+        _app(listings: listings, initialLocation: '/tabs'),
       );
       await tester.pumpAndSettle();
 
-      Future<void> check() async {
-        await tester.runAsync(() async {
-          await tester.tap(find.text('Next Step'));
-          await Future<void>.delayed(const Duration(milliseconds: 400));
-        });
-        for (var i = 0; i < 8; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-      }
-
-      await _tap(tester, find.text('Plus'));
-      await _tap(tester, find.text('Use these photos'));
-      await check();
-      for (var i = 0; i < 90; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
+      await scan(tester);
       // The category's name on the pill and in the details.
       expect(find.text('Headlights'), findsNWidgets(2));
-      expect(find.text('Not added yet'), findsNWidgets(2));
+      // Fields from the start, and what is left to the seller.
+      expect(find.text('6 of 9 details filled in by AI'), findsOneWidget);
+      expect(find.text('Edit Details'), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Toyota'), findsOneWidget);
 
-      // Leaving asks first, then keeps what was there.
-      await _tap(tester, find.text('Edit Details'));
-      expect(find.text('Edit Part Information'), findsOneWidget);
-      expect(find.text('Add new part'), findsNothing);
+      // The choice of vehicles outlives changes to the details, and the
+      // other way round.
       await tester.enterText(_field('e.g. Valeo, Bosch'), 'Denso');
+      await _tap(tester, find.text('Fits 4 vehicles'));
+      await _tap(tester, find.text('Toyota Vitz'));
+      await _tap(tester, find.text('Confirm Vehicles'));
+      expect(find.text('Fits 3 vehicles'), findsOneWidget);
+      expect(find.text('Denso'), findsOneWidget);
+
+      // Leaving asks first.
       await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
       await _tap(tester, find.text('Keep editing'));
       expect(find.text('Denso'), findsOneWidget);
-      await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
-      await _tap(tester, find.text('Leave'));
-      expect(find.text('Denso'), findsNothing);
-      expect(find.text('TOYOTA'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Keep editing'));
+      expect(find.text('Review Part'), findsOneWidget);
 
-      await _tap(tester, find.text('Edit Details'));
+      // The heading follows the name; what is wrong stops here, and its
+      // message goes once it is right.
       await tester.enterText(
         _field('e.g. Alternator Valeo – Peugeot 208'),
         'Left headlight',
       );
+      await tester.pump();
+      expect(find.text('Left headlight'), findsNWidgets(2));
+      await tester.enterText(_field('e.g. Valeo, Bosch'), '');
       await tester.enterText(_field('49.90'), 'abc');
-      await _tap(tester, find.text('Save changes'));
+      await _tap(tester, find.text('Use These Details'));
+      expect(find.text('Review Part'), findsOneWidget);
+      expect(find.text('Enter the brand'), findsOneWidget);
       expect(find.text('Enter a price, e.g. 49.90'), findsOneWidget);
       await tester.enterText(_field('49.90'), '75.50');
+      await tester.pump();
+      expect(find.text('Enter a price, e.g. 49.90'), findsNothing);
+      expect(find.text('Enter the brand'), findsOneWidget);
+      await tester.enterText(_field('e.g. Valeo, Bosch'), 'D');
+      await tester.pump();
+      expect(find.text('Enter the brand'), findsNothing);
 
       // The AI's own details come back; the price is the seller's.
-      await _tap(tester, find.byTooltip('Remove Toyota Yaris'));
       await _tap(tester, find.text('Used'));
       await _tap(tester, find.text('Refurbished').last);
       await _tap(tester, find.text('Reset to AI Details'));
+      await _tap(tester, find.text('Keep editing'));
+      expect(find.text('Left headlight'), findsNWidgets(2));
+      await _tap(tester, find.text('Reset to AI Details'));
+      await _tap(tester, find.text('Reset'));
       expect(find.text('Left headlight'), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Toyota'), findsOneWidget);
       expect(find.text('Used'), findsOneWidget);
-      expect(find.byTooltip('Remove Toyota Yaris'), findsOneWidget);
       expect(find.text('75.50'), findsOneWidget);
       await tester.enterText(
         _field('e.g. Alternator Valeo – Peugeot 208'),
@@ -951,68 +1479,28 @@ void main() {
         _field('e.g. 1st floor - left shelf B2'),
         'Shelf A1',
       );
-      await _tap(tester, find.byTooltip('Remove Toyota Vitz'));
       await _tap(tester, find.text('Headlights').last);
       await _tap(tester, find.text('Alternators'));
       await _tap(tester, find.text('Edit photos'));
-      await _tap(tester, find.text('Use these photos'));
-      await check();
-      await _tap(tester, find.text('Save changes'));
+      expect(find.text('Photo Upload'), findsOneWidget);
+      await addPhoto(tester, 'Back');
+      await tester.tap(find.text('Next Step'));
+      await work(tester);
 
-      // Still the results, now with the changes.
-      expect(find.text('AI Identification Results'), findsOneWidget);
+      // Back on the review, with the changes.
+      expect(find.text('Review Part'), findsOneWidget);
       expect(find.text('Left headlight'), findsNWidgets(2));
       expect(find.text('Alternators'), findsNWidgets(2));
-      expect(find.text('€75.50'), findsOneWidget);
+      expect(find.text('75.50'), findsOneWidget);
       expect(find.text('Shelf A1'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
-      expect(find.text('Not added yet'), findsNothing);
       expect(
         find.text('Toyota Axio, Toyota Corolla, Toyota Yaris'),
         findsOneWidget,
       );
 
-      // Kept when coming back from the next page, and on to the form.
-      await _tap(tester, find.text('Use These Details'));
-      await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
-      expect(find.text('€75.50'), findsOneWidget);
-      await _tap(tester, find.text('Use These Details'));
-
-      // The label's values are edited in place too.
-      await _tap(tester, find.text('Edit Manually'));
-      await tester.enterText(_field('e.g. 27060-0D120'), '');
-      await _tap(tester, find.text('Save changes'));
-      expect(find.text('Enter the OEM / part number'), findsOneWidget);
-      // Resetting brings the label's values and clears the error.
-      expect(find.text('Left headlight'), findsWidgets);
-      await _tap(tester, find.text('Reset to AI Details'));
-      expect(find.text('Enter the OEM / part number'), findsNothing);
-      expect(find.text('81170-02E60'), findsOneWidget);
-      expect(find.text('Headlamp Assembly (Left)'), findsOneWidget);
-      // Leaving asks first, and keeps the seller's name for the part.
-      await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
-      await _tap(tester, find.text('Leave'));
-      expect(find.text('OCR Results'), findsOneWidget);
-      expect(find.text('Headlamp Assembly (Left)'), findsNothing);
-      await _tap(tester, find.text('Edit Manually'));
-      expect(find.text('Edit Part Information'), findsOneWidget);
-      await tester.enterText(_field('e.g. 27060-0D120'), '81170-02E61');
-      await tester.enterText(_field('e.g. Valeo, Bosch'), 'Koito');
-      await _tap(tester, find.text('Save changes'));
-      expect(find.text('OCR Results'), findsOneWidget);
-      expect(find.text('81170-02E61'), findsOneWidget);
-
-      // The phone's back button keeps them as well.
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.text('AI Identification Results'), findsOneWidget);
-      expect(find.text('81170-02E61'), findsOneWidget);
-      expect(find.text('Koito'), findsOneWidget);
-      expect(find.text('Left headlight'), findsNWidgets(2));
-      await _tap(tester, find.text('Use These Details'));
-      await _tap(tester, find.text('Use These Details'));
-      expect(find.text('Compatible Vehicles (3)'), findsOneWidget);
-
+      // The vehicles' own page.
+      await _tap(tester, find.text('Fits 3 vehicles'));
       // Edited in place: remove, add from the catalogue, or start again.
       await _tap(tester, find.text('Edit Compatibility'));
       await _tap(tester, find.byTooltip('Remove Toyota Axio'));
@@ -1038,42 +1526,45 @@ void main() {
       await _tap(tester, find.text('Save changes'));
       expect(find.text('Added by you'), findsOneWidget);
 
-      // Kept when going back and forth.
-      await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
-      expect(find.text('OCR Results'), findsOneWidget);
-      await _tap(tester, find.text('Use These Details'));
-      expect(find.text('Peugeot 208'), findsOneWidget);
-
-      // A price of their own, starting from the one entered before.
-      await _tap(tester, find.text('Continue Listing'));
-      await _tap(tester, find.text('Set My Own Price'));
-      expect(find.text('75.50'), findsOneWidget);
-      await tester.enterText(_field('96.00'), '0');
-      await _tap(tester, find.text('Use My Price'));
-      expect(find.text('Enter a price, e.g. 49.90'), findsOneWidget);
-      await _tap(tester, find.byIcon(Icons.arrow_back_rounded));
-      expect(find.text('Use Suggested Price'), findsOneWidget);
-      await _tap(tester, find.text('Set My Own Price'));
-      await tester.enterText(_field('96.00'), '82.50');
-      await tester.runAsync(() async {
-        await tester.tap(find.text('Use My Price'));
-        await tester.pump();
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
+      // The phone's back button keeps them as well.
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Add new part'), findsOneWidget);
-      for (final text in [
-        'Left headlight',
-        '81170-02E61',
-        'Koito',
-        'Alternators',
-        '82.50',
-        'Shelf A1',
-      ]) {
-        expect(find.text(text), findsOneWidget);
-      }
-      expect(find.text('Peugeot 208 (2012–2019)'), findsOneWidget);
-      expect(find.byTooltip('Remove photo'), findsNWidgets(2));
+      expect(find.text('Fits 1 vehicle'), findsOneWidget);
+
+      // The price entered with the details is the one to publish.
+      await toPrice(tester);
+      expect(find.text('Continue with €75.50'), findsOneWidget);
+      expect(find.text('75.50'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), '0');
+      await tester.pump();
+      await _tap(tester, find.text('Continue'));
+      expect(find.text('Enter a price, e.g. 49.90'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), '82.50');
+      await tester.pump();
+
+      // Kept when going back and forth.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Packaging Information'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('82.50'), findsOneWidget);
+      await toPrice(tester);
+
+      // Published with all of it.
+      await _tap(tester, find.text('Continue with €82.50'));
+      expect(find.text('Listing Preview'), findsOneWidget);
+      await _tap(tester, find.text('Publish Listing'));
+      final saved = (await listings.list()).single;
+      expect(saved.status, ListingStatus.published);
+      expect(saved.title, 'Left headlight');
+      expect(saved.categoryId, 'cat-alternators');
+      expect(saved.priceCents, 8250);
+      expect(saved.quantity, 2);
+      expect(saved.storageLocation, 'Shelf A1');
+      expect(saved.packaging.heightCm, 25);
+      expect(saved.fitments.single.modelId, 'model-208');
+      expect(saved.photos, hasLength(2));
     });
 
     testWidgets('by hand: the photos never go to the AI', (tester) async {
@@ -1086,7 +1577,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await _tap(tester, find.text('Add photos'));
-      await _tap(tester, find.text('Use these photos'));
+      await addPhoto(tester, 'Main');
       await tester.runAsync(() async {
         await tester.tap(find.text('Next Step'));
         await Future<void>.delayed(const Duration(milliseconds: 400));
@@ -1122,14 +1613,16 @@ void main() {
       await _tap(tester, find.text('208'));
       await _tap(tester, find.text('Done (1)'));
       await _tap(tester, find.text('Add photos'));
-      await _tap(tester, find.text('Use these photos'));
+      await addPhoto(tester, 'Main');
       await tester.runAsync(() async {
         await tester.tap(find.text('Next Step'));
         await Future<void>.delayed(const Duration(milliseconds: 400));
       });
       await tester.pump();
 
-      await _tap(tester, find.text('List part on Thriio'));
+      await _tap(tester, find.text('Preview Listing'));
+      expect(find.text('Listing Preview'), findsOneWidget);
+      await _tap(tester, find.text('Publish Listing'));
 
       expect(
         find.text(
@@ -1250,6 +1743,67 @@ void main() {
       expect((await listings.list()).single.status, ListingStatus.draft);
     });
 
+    testWidgets('the packaging: seen, finished later, and cleared', (
+      tester,
+    ) async {
+      _setSize(tester);
+      final listings = _repo(
+        listings: [
+          const SellerListing(
+            id: 'l-new',
+            title: 'Alternateur Valeo',
+            status: ListingStatus.draft,
+            packaging: PartPackaging(
+              lengthCm: 56,
+              widthCm: 28.5,
+              options: {PackingOption.standard},
+              notes: 'Handle with care.',
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        _app(
+          listings: listings,
+          initialLocation: AppRoutes.sellerListing('l-new'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Finder field(String label) => find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is SellerTextField && widget.label == label,
+        ),
+        matching: find.byType(TextFormField),
+      );
+      expect(find.text('56'), findsOneWidget);
+      expect(find.text('28.5'), findsOneWidget);
+      expect(find.text('Handle with care.'), findsOneWidget);
+      // Opening it changes nothing.
+      final save = find.widgetWithText(OutlinedButton, 'Save draft');
+      expect(tester.widget<OutlinedButton>(save).onPressed, isNull);
+
+      await tester.enterText(field('Height (cm)'), '1200');
+      await tester.enterText(field('Weight (kg)'), '0');
+      await tester.pump();
+      await _tap(tester, find.text('Save draft'));
+      expect(find.text('Too large'), findsOneWidget);
+      expect(find.text('Enter a number above 0'), findsOneWidget);
+
+      await tester.enterText(field('Height (cm)'), '25');
+      await tester.enterText(field('Weight (kg)'), '4,8');
+      await tester.enterText(field('Length (cm)'), '');
+      await _tap(tester, find.text('Fragile Item'));
+      await _tap(tester, find.text('Save draft'));
+      expect(find.text('Draft saved'), findsOneWidget);
+      final saved = (await listings.list()).single.packaging;
+      expect(saved.lengthCm, isNull);
+      expect(saved.widthCm, 28.5);
+      expect(saved.heightCm, 25);
+      expect(saved.weightKg, 4.8);
+      expect(saved.options, {PackingOption.standard, PackingOption.fragile});
+      expect(saved.notes, 'Handle with care.');
+    });
+
     testWidgets('an unverified seller is told why it waits', (tester) async {
       _setSize(tester);
       await tester.pumpWidget(
@@ -1264,6 +1818,107 @@ void main() {
       expect(find.text('Verification first'), findsOneWidget);
       await _tap(tester, find.text('See verification'));
       expect(find.text('Status page'), findsOneWidget);
+    });
+
+    testWidgets('by hand: the parcel is optional and saved', (tester) async {
+      _setSize(tester);
+      Finder packaging(Type type) => find.descendant(
+        of: find.byType(PackagingFields),
+        matching: find.byType(type),
+      );
+      Future<PartPackaging> saveDraft(Future<void> Function() fill) async {
+        final listings = _repo(listings: []);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          _app(listings: listings, initialLocation: AppRoutes.sellerNewListing),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField).first, 'Phare avant');
+        await fill();
+        await _tap(tester, find.text('Save as Draft'));
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        return (await listings.list()).single.packaging;
+      }
+
+      final untouched = await saveDraft(() async {});
+      expect(untouched.lengthCm, isNull);
+      expect(untouched.options, isEmpty);
+
+      final filled = await saveDraft(() async {
+        for (final (i, text) in ['56', '28', '25', '4.8'].indexed) {
+          await tester.enterText(packaging(TextFormField).at(i), text);
+        }
+        await _tap(tester, find.text('Fragile Item'));
+      });
+      expect(filled.lengthCm, 56);
+      expect(filled.weightKg, 4.8);
+      expect(filled.options, {PackingOption.fragile});
+    });
+
+    testWidgets('the vehicle picker finds a model, generation or year', (
+      tester,
+    ) async {
+      _setSize(tester);
+      await tester.pumpWidget(
+        _app(
+          listings: _repo(listings: []),
+          initialLocation: AppRoutes.sellerNewListing,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Add vehicles'));
+      await _tap(tester, find.text('Renault'));
+
+      expect(find.text('Search a model, generation or year'), findsOneWidget);
+      final search = find.byType(TextField);
+      Future<void> shows(String query, List<String> titles) async {
+        await tester.enterText(search, query);
+        await tester.pumpAndSettle();
+        for (final title in ['Clio IV', 'Clio V', 'Mégane']) {
+          expect(
+            find.text(title),
+            titles.contains(title) ? findsOneWidget : findsNothing,
+            reason: '"$query": $title',
+          );
+        }
+      }
+
+      await shows('', ['Clio IV', 'Clio V', 'Mégane']);
+      await shows('clio', ['Clio IV', 'Clio V']);
+      await shows('Clio 4', ['Clio IV']);
+      await shows('clio v', ['Clio V']);
+      await shows('megane', ['Mégane']);
+      await shows('2013', ['Clio IV']);
+      await shows('clio 2022', ['Clio V']);
+      await shows('zzz', []);
+      expect(find.text('No model matches your search.'), findsOneWidget);
+
+      await shows('clio 4', ['Clio IV']);
+      await _tap(tester, find.text('Clio IV'));
+      await _tap(tester, find.text('Done (1)'));
+      expect(find.text('Renault Clio IV (2012–2020)'), findsOneWidget);
+    });
+
+    testWidgets('brand and OEM number have a row each', (tester) async {
+      _setSize(tester);
+      await tester.pumpWidget(
+        _app(
+          listings: _repo(listings: [_complete]),
+          initialLocation: AppRoutes.sellerListing(_complete.id),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final fields = [
+        for (final label in ['Brand', 'OEM / part number'])
+          tester.getRect(
+            find.byWidgetPredicate(
+              (widget) => widget is SellerTextField && widget.label == label,
+            ),
+          ),
+      ];
+      expect(fields[1].top, greaterThan(fields[0].bottom));
+      expect(fields[1].left, fields[0].left);
     });
 
     testWidgets('leaving with unsaved changes asks first', (tester) async {
@@ -1368,9 +2023,7 @@ void main() {
         await _tap(
           tester,
           find.text(
-            locale.languageCode == 'fr'
-                ? 'Publier sur Thriio'
-                : 'List part on Thriio',
+            locale.languageCode == 'fr' ? 'Voir l’aperçu' : 'Preview Listing',
           ),
         );
         expect(tester.takeException(), isNull);

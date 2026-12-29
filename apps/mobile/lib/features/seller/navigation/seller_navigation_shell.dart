@@ -107,7 +107,7 @@ class SellerBottomNavigation extends ConsumerWidget {
                     Expanded(
                       child: _AddPartButton(
                         label: l10n.sellerNavAddPart,
-                        onTap: () => startAiAddPart(context),
+                        onTap: () => startAddPart(context),
                       ),
                     ),
                   Expanded(

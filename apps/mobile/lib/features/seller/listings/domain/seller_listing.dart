@@ -1,4 +1,5 @@
 import 'listing_catalogue.dart';
+import '../../ai_scan/domain/part_packaging.dart';
 
 import 'dart:typed_data';
 
@@ -127,6 +128,7 @@ class ListingFitment {
     required this.makeId,
     required this.makeName,
     required this.modelName,
+    this.generation,
     this.yearFrom,
     this.yearTo,
   });
@@ -136,6 +138,7 @@ class ListingFitment {
     makeId: json['makeId'] as String? ?? '',
     makeName: json['makeName'] as String? ?? '',
     modelName: json['modelName'] as String? ?? '',
+    generation: json['generation'] as String?,
     yearFrom: (json['yearFrom'] as num?)?.toInt(),
     yearTo: (json['yearTo'] as num?)?.toInt(),
   );
@@ -146,6 +149,7 @@ class ListingFitment {
         makeId: make.id,
         makeName: make.name,
         modelName: model.name,
+        generation: model.generation,
         yearFrom: model.yearFrom,
         yearTo: model.yearTo,
       );
@@ -154,6 +158,9 @@ class ListingFitment {
   final String makeId;
   final String makeName;
   final String modelName;
+
+  /// "IV", "E90"; null when the name had only one generation.
+  final String? generation;
   final int? yearFrom;
   final int? yearTo;
 
@@ -164,9 +171,9 @@ class ListingFitment {
     _ => '',
   };
 
-  /// "Renault Clio (2012–2019)"
+  /// "Renault Clio IV (2012–2020)"
   String get label {
-    final name = '$makeName $modelName'.trim();
+    final name = '$makeName $modelName ${generation ?? ''}'.trim();
     return years.isEmpty ? name : '$name ($years)';
   }
 
@@ -192,6 +199,7 @@ class SellerListing {
     this.oemNumber,
     this.brand,
     this.storageLocation,
+    this.packaging = const PartPackaging(options: {}),
     this.deliveryDaysMin,
     this.deliveryDaysMax,
     this.quantity = 1,
@@ -217,6 +225,7 @@ class SellerListing {
       oemNumber: json['oemNumber'] as String?,
       brand: json['brand'] as String?,
       storageLocation: json['storageLocation'] as String?,
+      packaging: PartPackaging.fromJson(json),
       deliveryDaysMin: (json['deliveryDaysMin'] as num?)?.toInt(),
       deliveryDaysMax: (json['deliveryDaysMax'] as num?)?.toInt(),
       quantity: (json['quantity'] as num?)?.toInt() ?? 1,
@@ -254,6 +263,9 @@ class SellerListing {
 
   /// Where the seller keeps the part, free text ("1st floor - left shelf B2").
   final String? storageLocation;
+
+  /// The parcel. Only the seller sees it.
+  final PartPackaging packaging;
   final int? deliveryDaysMin;
   final int? deliveryDaysMax;
 
@@ -291,6 +303,7 @@ class SellerListing {
     String? Function()? oemNumber,
     String? Function()? brand,
     String? Function()? storageLocation,
+    PartPackaging? packaging,
     int? Function()? deliveryDaysMin,
     int? Function()? deliveryDaysMax,
     int? quantity,
@@ -311,6 +324,7 @@ class SellerListing {
     storageLocation: storageLocation == null
         ? this.storageLocation
         : storageLocation(),
+    packaging: packaging ?? this.packaging,
     deliveryDaysMin: deliveryDaysMin == null
         ? this.deliveryDaysMin
         : deliveryDaysMin(),
@@ -336,6 +350,7 @@ class ListingChanges {
     this.oemNumber,
     this.brand,
     this.storageLocation,
+    this.packaging,
     this.deliveryDaysMin,
     this.deliveryDaysMax,
     this.clearDeliveryDays = false,
@@ -353,6 +368,7 @@ class ListingChanges {
 
   /// Empty string clears it.
   final String? storageLocation;
+  final PartPackaging? packaging;
   final int? deliveryDaysMin;
   final int? deliveryDaysMax;
   final bool clearDeliveryDays;
@@ -374,6 +390,7 @@ class ListingChanges {
     'oemNumber': ?oemNumber,
     'brand': ?brand,
     'storageLocation': ?storageLocation,
+    ...?packaging?.toJson(),
     if (clearDeliveryDays) ...{
       'deliveryDaysMin': null,
       'deliveryDaysMax': null,

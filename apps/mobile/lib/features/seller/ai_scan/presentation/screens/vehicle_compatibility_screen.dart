@@ -12,7 +12,7 @@ import '../widgets/ai_top_bar.dart';
 import '../widgets/vehicle_compatibility_art.dart';
 import 'ai_results_screen.dart' show AiResultsRequest;
 
-/// "Vehicle Compatibility": the vehicles the AI says the part fits, and the
+/// "Vehicle Compatibility", opened from the review: the vehicles the AI says the part fits, and the
 /// ones the seller added. A tap ticks or unticks one; all start
 /// ticked. "Edit Compatibility" lets the seller remove and add vehicles on
 /// this screen.
@@ -28,7 +28,6 @@ class VehicleCompatibilityScreen extends StatefulWidget {
   /// Its back button is replaced by one that leaves the editing first.
   final AiTopBar topBar;
 
-  /// Its result has vehicles.
   final AiResultsRequest request;
 
   /// Both with the seller's changes.
@@ -140,14 +139,7 @@ class _VehicleCompatibilityScreenState
         if (!didPop) _back();
       },
       child: AiResultsFrame(
-        topBar: AiTopBar(
-          logo: bar.logo,
-          onBack: _back,
-          onNotifications: bar.onNotifications,
-          onCart: bar.onCart,
-          cartCount: bar.cartCount,
-          hasNotifications: bar.hasNotifications,
-        ),
+        topBar: AiTopBar(logo: bar.logo, onBack: _back),
         icon: _editing
             ? aiEditIcon
             : const Icon(

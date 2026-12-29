@@ -1,5 +1,7 @@
 import '../../../../../shared/widgets/text/fitting_font_size.dart';
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +83,7 @@ class SellerScaffold extends ConsumerWidget {
     this.onBack,
     this.scrollController,
     this.bottomBar,
+    this.embedded = false,
   });
 
   final List<Widget> children;
@@ -89,6 +92,9 @@ class SellerScaffold extends ConsumerWidget {
 
   /// Stays under the scrolling content, e.g. the main button of a form.
   final Widget? bottomBar;
+
+  /// Inside a page that already has its own top row.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -113,39 +119,45 @@ class SellerScaffold extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 600),
               child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
-                    child: Row(
-                      children: [
-                        _HeaderButton(
-                          icon: Icons.arrow_back_rounded,
-                          tooltip: l10n.back,
-                          onPressed: back,
-                        ),
-                        const Expanded(
-                          child: Center(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: AppLogo(width: 150),
+                  if (!embedded)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+                      child: Row(
+                        children: [
+                          _HeaderButton(
+                            icon: Icons.arrow_back_rounded,
+                            tooltip: l10n.back,
+                            onPressed: back,
+                          ),
+                          const Expanded(
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: AppLogo(width: 150),
+                              ),
                             ),
                           ),
-                        ),
-                        _HeaderButton(
-                          icon: Icons.notifications_none_rounded,
-                          tooltip: l10n.notifications,
-                          onPressed: () =>
-                              context.push(AppRoutes.notifications),
-                        ),
-                      ],
+                          _HeaderButton(
+                            icon: Icons.notifications_none_rounded,
+                            tooltip: l10n.notifications,
+                            onPressed: () =>
+                                context.push(AppRoutes.notifications),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                   Expanded(
-                    child: ListView(
+                    // Not a lazy list: a form only checks the fields that
+                    // exist, also those scrolled far away.
+                    child: SingleChildScrollView(
                       controller: scrollController,
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.fromLTRB(12, 4, 12, 28),
-                      children: children,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: children,
+                      ),
                     ),
                   ),
                   if (bottomBar != null)
@@ -591,6 +603,100 @@ InputDecoration sellerInputDecoration({required IconData icon, String? hint}) {
   );
 }
 
+/// "−  1  +": a number between two buttons, all three the same height and on
+/// one line. An error under the number leaves the buttons where they are.
+class SellerQuantityRow extends StatelessWidget {
+  const SellerQuantityRow({
+    super.key,
+    required this.controller,
+    required this.onStep,
+    required this.style,
+    required this.decoration,
+    required this.buttonColor,
+    required this.iconColor,
+    this.fieldKey,
+    this.validator,
+    this.enabled = true,
+    this.size = 48,
+    this.gap = 8,
+    this.radius = 12,
+  });
+
+  final TextEditingController controller;
+
+  /// Called with -1 or 1.
+  final ValueChanged<int> onStep;
+  final TextStyle style;
+  final InputDecoration decoration;
+  final Color buttonColor;
+  final Color iconColor;
+  final Key? fieldKey;
+  final FormFieldValidator<String>? validator;
+  final bool enabled;
+  final double size;
+  final double gap;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // Large text needs a taller box; the buttons grow with it.
+    final text = MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16);
+    final height = math.max(size, text * 1.5 + 12);
+
+    Widget button(IconData icon, String tooltip, int by) => IconButton(
+      onPressed: enabled ? () => onStep(by) : null,
+      tooltip: tooltip,
+      icon: Icon(icon, size: 24),
+      style: IconButton.styleFrom(
+        foregroundColor: iconColor,
+        backgroundColor: buttonColor,
+        padding: EdgeInsets.zero,
+        fixedSize: Size(size, height),
+        minimumSize: Size.zero,
+        // Else some platforms shrink the button or pad around it.
+        visualDensity: VisualDensity.standard,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      ),
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: gap,
+      children: [
+        button(Icons.remove_rounded, l10n.cartDecrease, -1),
+        Expanded(
+          child: TextFormField(
+            key: fieldKey,
+            controller: controller,
+            enabled: enabled,
+            textAlign: TextAlign.center,
+            textAlignVertical: TextAlignVertical.center,
+            keyboardType: TextInputType.number,
+            style: style,
+            decoration: decoration.copyWith(
+              isDense: true,
+              visualDensity: VisualDensity.standard,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              // An empty icon of the buttons' height sets the box's own.
+              prefixIcon: const SizedBox.shrink(),
+              prefixIconConstraints: BoxConstraints.tightFor(
+                width: 0,
+                height: height,
+              ),
+            ),
+            validator: validator,
+          ),
+        ),
+        button(Icons.add_rounded, l10n.cartIncrease, 1),
+      ],
+    );
+  }
+}
+
 class SellerTextField extends StatelessWidget implements PairableField {
   const SellerTextField({
     super.key,
@@ -750,6 +856,7 @@ class SellerPrimaryButton extends StatelessWidget {
     this.leadingIcon,
     this.trailingIcon,
     this.isLoading = false,
+    this.singleLine = false,
   });
 
   final String text;
@@ -758,9 +865,24 @@ class SellerPrimaryButton extends StatelessWidget {
   final IconData? trailingIcon;
   final bool isLoading;
 
+  /// Beside another button: the text gets smaller instead of a second line.
+  final bool singleLine;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !isLoading;
+    final gap = SizedBox(width: singleLine ? 8 : 12);
+    final label = Text(
+      text,
+      textAlign: TextAlign.center,
+      maxLines: singleLine ? 1 : null,
+      style: const TextStyle(
+        fontFamily: AppTypography.headingFont,
+        color: Colors.white,
+        fontSize: 19,
+        fontWeight: FontWeight.w700,
+      ),
+    );
 
     return Semantics(
       button: true,
@@ -797,28 +919,26 @@ class SellerPrimaryButton extends StatelessWidget {
                           ),
                         )
                       : Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: singleLine ? 10 : 16,
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (leadingIcon != null) ...[
                                 Icon(leadingIcon, color: Colors.white),
-                                const SizedBox(width: 12),
+                                gap,
                               ],
                               Flexible(
-                                child: Text(
-                                  text,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontFamily: AppTypography.headingFont,
-                                    color: Colors.white,
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
+                                child: singleLine
+                                    ? FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: label,
+                                      )
+                                    : label,
                               ),
                               if (trailingIcon != null) ...[
-                                const SizedBox(width: 12),
+                                gap,
                                 Icon(trailingIcon, color: Colors.white),
                               ],
                             ],

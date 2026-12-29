@@ -357,6 +357,7 @@ class FakeSellerListingsRepository implements SellerListingsRepository {
             : () => changes.storageLocation!.isEmpty
                   ? null
                   : changes.storageLocation,
+        packaging: changes.packaging,
         deliveryDaysMin: changes.clearDeliveryDays
             ? () => null
             : changes.deliveryDaysMin == null

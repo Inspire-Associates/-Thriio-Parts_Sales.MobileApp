@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thriio/features/seller/ai_scan/presentation/screens/ai_analysis_screen.dart';
+import 'package:thriio/features/seller/ai_scan/presentation/screens/photo_upload_screen.dart';
 import 'package:thriio/l10n/app_localizations.dart';
 
 Widget _app(
@@ -19,15 +20,17 @@ Widget _app(
   home: home,
 );
 
-const _mockup = AiAnalysisScreen(
-  logo: SizedBox(width: 114, height: 36),
-  progress: AiAnalysisProgress(
+final _mockup = AiAnalysisScreen(
+  logo: const SizedBox(width: 114, height: 36),
+  photos: const [
+    PartPhoto(id: '1', angle: PhotoAngle.main, demoAsset: 'headlight_main.png'),
+  ],
+  onBack: () {},
+  progress: const AiAnalysisProgress(
     value: 0.68,
     step: AiAnalysisStep.details,
     partName: 'Headlight',
   ),
-  cartCount: 3,
-  hasNotifications: true,
 );
 
 void main() {
@@ -39,11 +42,16 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(_mockup));
 
-    expect(find.textContaining('68%', findRichText: true), findsOneWidget);
+    // In the steps at the top, and large.
+    expect(find.textContaining('68%', findRichText: true), findsNWidgets(2));
+    expect(find.bySemanticsLabel('Step 2 of 5: Analysis'), findsOneWidget);
+    expect(find.text('Your photos (1)'), findsOneWidget);
+    expect(find.text('Cancel Analysis'), findsOneWidget);
     expect(find.text('Identifying the part (Headlight)'), findsOneWidget);
     expect(find.byIcon(Icons.check_rounded), findsNWidgets(3));
     expect(find.byIcon(Icons.schedule_rounded), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
+    expect(find.byIcon(Icons.shopping_cart_outlined), findsNothing);
+    expect(find.byIcon(Icons.notifications_none_rounded), findsNothing);
   });
 
   for (final size in const [
@@ -75,7 +83,7 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     expect(done, 0);
     await tester.pump(const Duration(seconds: 5));
-    expect(find.textContaining('100%', findRichText: true), findsOneWidget);
+    expect(find.textContaining('100%', findRichText: true), findsNWidgets(2));
     expect(done, 1);
   });
 
