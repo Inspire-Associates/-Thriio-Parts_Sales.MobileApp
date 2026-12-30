@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/network/api_client.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../common/auth/presentation/widgets/auth_ui.dart';
+import '../../../ai_scan/domain/ai_identification.dart';
 import '../../../ai_scan/domain/part_packaging.dart';
 import '../../../ai_scan/presentation/widgets/ai_analysis_art.dart';
 import '../../../ai_scan/presentation/widgets/ai_results_widgets.dart';
@@ -13,6 +15,8 @@ import '../../../ai_scan/presentation/widgets/ai_top_bar.dart';
 import '../../../dashboard/presentation/providers/seller_dashboard_providers.dart';
 import '../../../dashboard/presentation/widgets/dashboard_widgets.dart'
     show formatMoney;
+import '../../../registration/presentation/widgets/seller_ui.dart'
+    show SellerLoadError, SellerLoading;
 import '../../domain/seller_listing.dart';
 import '../listing_submission.dart';
 import '../providers/seller_listings_providers.dart';
@@ -59,21 +63,9 @@ class ListingPreviewScreen extends ConsumerStatefulWidget {
 }
 
 class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
-  /// More vehicles than this wait behind "Show all".
-  static const _fewVehicles = 6;
-
   var _publishing = false;
-  var _allVehicles = false;
 
-  NewListing get _part => widget.request.part;
-
-  String get _lang => Localizations.localeOf(context).languageCode;
-
-  String get _price {
-    final cents = _part.priceCents ?? 0;
-    // Whole euros without the cents.
-    return formatMoney(cents, _lang, decimals: cents % 100 == 0 ? 0 : 2);
-  }
+  late final _part = widget.request.part.asListing;
 
   Future<void> _publish() async {
     if (_publishing) return;
@@ -82,17 +74,18 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
     try {
       final (:listing, :problem) = await submitNewListing(
         ref.read(sellerListingsRepositoryProvider),
-        _part,
+        widget.request.part,
       );
       if (!mounted) return;
       ref.invalidate(sellerListingsProvider);
       ref.invalidate(sellerDashboardProvider);
-      showAuthSnackBar(
-        context,
-        problem == null
-            ? l10n.listingPublished
-            : l10n.addPartSavedAsDraft(listingFailureMessage(l10n, problem)),
-      );
+      // On sale, "Listing Published!" says so.
+      if (problem != null) {
+        showAuthSnackBar(
+          context,
+          l10n.addPartSavedAsDraft(listingFailureMessage(l10n, problem)),
+        );
+      }
       // Still busy while the page closes: a second tap must not publish again.
       widget.onAnswer((listingId: listing.id, edit: false));
     } on ListingFailure catch (failure) {
@@ -126,23 +119,13 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
           cartCount: bar.cartCount,
         ),
         step: widget.request.withAi ? AiAddStep.publish : null,
-        icon: const Icon(
-          Icons.visibility_outlined,
-          color: AiColors.violet,
-          size: 40,
-        ),
+        icon: _previewIcon,
         title: l10n.previewTitle,
         body: l10n.previewBody,
-        art: Image.asset(
-          'assets/images/listing_preview/clipboard.png',
-          width: 181,
-        ),
+        art: _previewArt,
         artInset: 104,
         cards: [
-          _summary(l10n),
-          _details(l10n),
-          _vehicles(l10n),
-          _packagingAndDescription(l10n),
+          _PreviewCards(part: _part, brandLogo: widget.request.brandLogo),
         ],
         editLabel: l10n.previewEdit,
         useIcon: Icons.send_rounded,
@@ -151,6 +134,150 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
         onEdit: () => widget.onAnswer((listingId: null, edit: true)),
         onUse: _publish,
       ),
+    );
+  }
+}
+
+const _previewIcon = Icon(
+  Icons.visibility_outlined,
+  color: AiColors.violet,
+  size: 40,
+);
+
+const _previewArt = Image(
+  image: AssetImage('assets/images/listing_preview/clipboard.png'),
+  width: 181,
+);
+
+/// "View Listing": the same preview of a listing that is saved already, so
+/// without "Publish Listing".
+class SavedListingPreviewScreen extends ConsumerWidget {
+  const SavedListingPreviewScreen({
+    super.key,
+    required this.id,
+    required this.topBar,
+    this.onEdit,
+    this.found,
+    this.title,
+    this.body,
+  });
+
+  final String id;
+  final AiTopBar topBar;
+
+  /// Null when it can't be changed any more.
+  final VoidCallback? onEdit;
+
+  /// By the AI, for the logo of the brand.
+  final AiIdentification? found;
+
+  /// In place of the preview's own.
+  final String? title;
+  final String? body;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return ref
+        .watch(sellerListingProvider(id))
+        .when(
+          skipLoadingOnReload: true,
+          loading: () => const SellerLoading(),
+          error: (error, _) => SellerLoadError(
+            error: error,
+            onRetry: () => ref.invalidate(sellerListingProvider(id)),
+          ),
+          data: (part) => AiResultsFrame(
+            topBar: topBar,
+            icon: _previewIcon,
+            title: title ?? l10n.previewTitle,
+            body: body ?? l10n.previewSavedBody,
+            art: _previewArt,
+            artInset: 104,
+            cards: [
+              if (part.status != ListingStatus.published)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ListingStatusPill(status: part.status),
+                ),
+              _PreviewCards(
+                part: part,
+                brandLogo: found?.logoOf(part.brand ?? ''),
+              ),
+              if ((part.storageLocation ?? '').trim() case final place
+                  when place.isNotEmpty)
+                _StorageCard(place),
+            ],
+            useIcon: Icons.edit_outlined,
+            useLabel: onEdit == null ? null : l10n.previewEdit,
+            onUse: onEdit,
+          ),
+        );
+  }
+}
+
+/// Where the part is kept: for the seller, to find it once it is sold.
+class _StorageCard extends StatelessWidget {
+  const _StorageCard(this.place);
+
+  final String place;
+
+  @override
+  Widget build(BuildContext context) => AiCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        AiCardTitle(
+          icon: Icons.location_on_outlined,
+          text: AppLocalizations.of(context).aiResultsStorage,
+        ),
+        _Boxed(child: Text(place, style: aiValueStyle)),
+      ],
+    ),
+  );
+}
+
+/// The whole part, on cards.
+class _PreviewCards extends ConsumerStatefulWidget {
+  const _PreviewCards({required this.part, this.brandLogo});
+
+  final SellerListing part;
+  final String? brandLogo;
+
+  @override
+  ConsumerState<_PreviewCards> createState() => _PreviewCardsState();
+}
+
+class _PreviewCardsState extends ConsumerState<_PreviewCards> {
+  /// More vehicles than this wait behind "Show all".
+  static const _fewVehicles = 6;
+
+  var _allVehicles = false;
+
+  SellerListing get _part => widget.part;
+  String get _brand => _part.brand?.trim() ?? '';
+  String get _oem => _part.oemNumber?.trim() ?? '';
+
+  String get _lang => Localizations.localeOf(context).languageCode;
+
+  String get _price {
+    final cents = _part.priceCents ?? 0;
+    // Whole euros without the cents.
+    return formatMoney(cents, _lang, decimals: cents % 100 == 0 ? 0 : 2);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      spacing: 10,
+      children: [
+        _summary(l10n),
+        _details(l10n),
+        _vehicles(l10n),
+        _packagingAndDescription(l10n),
+      ],
     );
   }
 
@@ -169,8 +296,9 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
               _part.title.trim().replaceFirst(' (', '\n('),
               style: aiHeadingStyle.copyWith(fontSize: 18, height: 1.2),
             ),
-            AiBrand(name: _part.brand.trim(), logo: widget.request.brandLogo),
-            AiOemPill(_part.oemNumber.trim()),
+            if (_brand.isNotEmpty)
+              AiBrand(name: _brand, logo: widget.brandLogo),
+            if (_oem.isNotEmpty) AiOemPill(_oem),
             if (condition != null)
               AiPill(
                 color: AiColors.greenSoft,
@@ -219,11 +347,15 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
         l10n.listingCategoryLabel,
         category?.name(_lang) ?? '…',
       ),
-      _Detail(Icons.sell_outlined, l10n.listingBrandLabel, _part.brand.trim()),
+      _Detail(
+        Icons.sell_outlined,
+        l10n.listingBrandLabel,
+        _brand.isEmpty ? '–' : _brand,
+      ),
       _Detail(
         CupertinoIcons.barcode,
         l10n.previewPartNumber,
-        _part.oemNumber.trim(),
+        _oem.isEmpty ? '–' : _oem,
         oneLine: true,
       ),
       _Detail(
@@ -413,7 +545,7 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
   }
 
   Widget _packaging(AppLocalizations l10n) {
-    final packaging = _part.packaging ?? const PartPackaging(options: {});
+    final packaging = _part.packaging;
     final perUnit = packaging.inInches ? 2.54 : 1.0;
     String number(double value, int decimals) {
       final text = value.toStringAsFixed(decimals);
@@ -513,7 +645,7 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
 class _PhotoGallery extends StatefulWidget {
   const _PhotoGallery({required this.photos, required this.beside});
 
-  final List<PickedListingPhoto> photos;
+  final List<ListingPhoto> photos;
 
   /// To the right of the large photo; below it when there is no room.
   final Widget beside;
@@ -688,13 +820,16 @@ class _PhotoGalleryState extends State<_PhotoGallery> {
 }
 
 Widget _photo(
-  PickedListingPhoto photo, {
+  ListingPhoto photo, {
   BoxFit fit = BoxFit.cover,
   int? cacheWidth,
-}) => Image.memory(
-  photo.bytes,
+}) => Image(
+  image: ResizeImage.resizeIfNeeded(cacheWidth, null, switch (photo) {
+    ListingPhoto(:final bytes?) => MemoryImage(bytes),
+    ListingPhoto(:final asset?) => AssetImage(asset),
+    _ => NetworkImage(resolveMediaUrl(photo.url ?? '')),
+  }),
   fit: fit,
-  cacheWidth: cacheWidth,
   gaplessPlayback: true,
   errorBuilder: (_, _, _) => const ColoredBox(
     color: AiColors.lavender,
@@ -706,7 +841,7 @@ Widget _photo(
 class _FullPhotos extends StatefulWidget {
   const _FullPhotos({required this.photos, required this.initial});
 
-  final List<PickedListingPhoto> photos;
+  final List<ListingPhoto> photos;
   final int initial;
 
   @override

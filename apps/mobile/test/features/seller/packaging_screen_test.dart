@@ -95,23 +95,21 @@ void main() {
     }
   }
 
-  testWidgets('everything is optional', (tester) async {
+  testWidgets('the sizes and weight are required to continue', (tester) async {
     PartPackaging? done;
     await open(tester, onContinue: (packaging) => done = packaging);
-    expect(find.textContaining('*', findRichText: true), findsNothing);
     expect(
-      find.text('Package Dimensions (Optional)', findRichText: true),
+      find.text('Package Dimensions', findRichText: true),
       findsOneWidget,
     );
-    expect(
-      find.text('Package Weight (Optional)', findRichText: true),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Continue to Publish'));
+    expect(find.text('Package Weight', findRichText: true), findsOneWidget);
+    // Packing and notes stay optional.
+    expect(find.textContaining('Optional', findRichText: true), findsOneWidget);
+
+    await tester.tap(find.text('Continue to Price'));
     await tester.pumpAndSettle();
-    expect(done, isNotNull);
-    expect(done?.lengthCm, isNull);
-    expect(done?.weightKg, isNull);
+    expect(find.text('Required to sell this part'), findsNWidgets(4));
+    expect(done, isNull);
   });
 
   testWidgets('what is filled in goes on', (tester) async {
@@ -128,7 +126,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Handle with care.');
     await tester.pump();
     expect(find.text('17 / 200'), findsOneWidget);
-    await tester.tap(find.text('Continue to Publish'));
+    await tester.tap(find.text('Continue to Price'));
     await tester.pumpAndSettle();
 
     expect(find.text('28.5 cm'), findsOneWidget);
@@ -193,7 +191,7 @@ void main() {
     for (final (i, text) in ['5600', '28', '25', '4800'].indexed) {
       await tester.enterText(fields.at(i), text);
     }
-    await tester.tap(find.text('Continue to Publish'));
+    await tester.tap(find.text('Continue to Price'));
     await tester.pumpAndSettle();
     expect(find.text('Too large'), findsNWidgets(2));
     expect(done, isNull);
@@ -226,7 +224,7 @@ void main() {
     PartPackaging? done;
     await open(tester, onContinue: (packaging) => done = packaging);
     await tester.enterText(find.byType(TextFormField).first, '0');
-    await tester.tap(find.text('Continue to Publish'));
+    await tester.tap(find.text('Continue to Price'));
     await tester.pumpAndSettle();
     expect(find.text('Enter a number above 0'), findsOneWidget);
     expect(done, isNull);
@@ -235,7 +233,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, '');
     await tester.pumpAndSettle();
     expect(find.text('Enter a number above 0'), findsNothing);
-    await tester.tap(find.text('Continue to Publish'));
+    await tester.tap(find.text('Continue to Price'));
     expect(done?.lengthCm, isNull);
   });
 
@@ -260,7 +258,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('56.0 cm'), findsOneWidget);
 
-    await tester.tap(find.text('Continue to Publish'));
+    await tester.tap(find.text('Continue to Price'));
     await tester.pumpAndSettle();
     expect(done?.lengthCm, 56);
     expect(done?.widthCm, closeTo(25.4, 0.001));

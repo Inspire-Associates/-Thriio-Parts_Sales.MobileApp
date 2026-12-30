@@ -363,7 +363,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen>
     if (widget.onListed case final onListed?) return onListed(id);
     if (widget.prefill != null) return context.pop(id);
     // Back from the listing goes to where "Add part" was tapped.
-    context.pushReplacement(AppRoutes.sellerListing(id));
+    context.pushReplacement(AppRoutes.sellerListingPublished(id));
   }
 
   // ---- leaving
@@ -799,7 +799,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen>
         padding: const EdgeInsets.fromLTRB(6, 12, 6, 4),
         child: SellerSectionHeader(
           icon: Icons.inventory_2_outlined,
-          title: '${l10n.packagingTitle} ${l10n.packagingOptional}',
+          title: l10n.packagingTitle,
           subtitle: l10n.packagingBody,
         ),
       ),
@@ -809,6 +809,8 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen>
           roomy: true,
           initial: const PartPackaging(options: {}),
           onChanged: (packaging) => setState(() => _packaging = packaging),
+          // A draft may be kept with the parcel still to come.
+          isRequired: () => !_drafting,
         ),
       ),
     ],

@@ -9,7 +9,7 @@ import '../../domain/seller_listing.dart';
 import '../providers/seller_listings_providers.dart';
 
 /// Accents and case ignored: "electricite" finds "Électricité".
-String _folded(String text) {
+String foldListingText(String text) {
   const from = 'àâäáãåçéèêëíìîïñóòôöõúùûüýÿœæ';
   const to = 'aaaaaaceeeeiiiinooooouuuuyyoa';
   final lower = text.toLowerCase();
@@ -25,7 +25,7 @@ String _folded(String text) {
 /// generation ("clio iv" or "clio 4"), a year it was made in, or several.
 bool _modelMatches(VehicleModelOption model, String query) {
   String plain(String text) =>
-      _folded(text).replaceAll(RegExp('[^a-z0-9]'), '');
+      foldListingText(text).replaceAll(RegExp('[^a-z0-9]'), '');
   const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
 
   final name = plain(model.name);
@@ -163,9 +163,10 @@ class _CategoryPickerPageState extends ConsumerState<_CategoryPickerPage> {
           onRetry: () => ref.invalidate(listingCategoriesProvider),
         ),
         data: (all) {
-          final query = _folded(_query.trim());
+          final query = foldListingText(_query.trim());
           bool matches(CatalogueCategory category) =>
-              query.isEmpty || _folded(category.name(lang)).contains(query);
+              query.isEmpty ||
+              foldListingText(category.name(lang)).contains(query);
 
           final groups = [
             for (final group in CategoryGroup.of(all))
@@ -300,10 +301,11 @@ class _VehiclePickerPageState extends ConsumerState<_VehiclePickerPage> {
       error: (_, _) =>
           _LoadFailed(onRetry: () => ref.invalidate(listingMakesProvider)),
       data: (all) {
-        final query = _folded(_query.trim());
+        final query = foldListingText(_query.trim());
         final shown = [
           for (final make in all)
-            if (query.isEmpty || _folded(make.name).contains(query)) make,
+            if (query.isEmpty || foldListingText(make.name).contains(query))
+              make,
         ];
         return Column(
           children: [

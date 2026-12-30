@@ -160,7 +160,6 @@ Widget _app(
       ),
       for (final (path, label) in [
         (AppRoutes.buyerHome, 'Buyer home'),
-        (AppRoutes.sellerNewListing, 'New listing page'),
         (AppRoutes.sellerAddPart, 'Add part page'),
         (AppRoutes.sellerPayouts, 'Payouts page'),
         (AppRoutes.sellerStatus, 'Status page'),
@@ -503,9 +502,9 @@ void main() {
       await tester.pumpAndSettle();
 
       await _tap(tester, find.text('Add a part'));
-      expect(find.text('New listing page'), findsOneWidget);
+      expect(find.text('Add part page'), findsOneWidget);
 
-      GoRouter.of(tester.element(find.text('New listing page'))).pop();
+      GoRouter.of(tester.element(find.text('Add part page'))).pop();
       await tester.pumpAndSettle();
       await _tap(tester, find.text('View listings'));
       expect(find.text('Listings tab'), findsOneWidget);

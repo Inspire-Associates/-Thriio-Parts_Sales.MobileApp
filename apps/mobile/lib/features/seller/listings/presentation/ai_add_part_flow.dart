@@ -12,18 +12,30 @@ import 'screens/listing_preview_screen.dart';
 import 'screens/new_listing_screen.dart' show NewListingPrefill;
 import 'screens/part_photo_review_screen.dart' show PhotoReviewRequest;
 
-/// How adding a part ended: the listing to show, or no id when the part was
-/// saved for later.
-typedef AddPartEnd = ({String? listingId});
+/// How adding a part ended: the listing to show, with what the AI had found
+/// when it was used, or no id when the part was saved for later.
+typedef AddPartEnd = ({String? listingId, AiIdentification? found});
 
-/// The "+": the Add part page with its two tabs, "AI mode" and "Manual", then
-/// the new listing.
-Future<void> startAddPart(BuildContext context) async {
+/// The "+" and every "Add part" button: the Add part page with its two tabs,
+/// "AI mode" and "Manual", then "Listing Published!".
+Future<void> startAddPart(BuildContext context) =>
+    _addPart(GoRouter.of(context));
+
+/// "Add Another Part", in place of the page it is on.
+Future<void> addAnotherPart(BuildContext context) {
   final router = GoRouter.of(context);
+  if (router.canPop()) {
+    router.pop();
+  } else {
+    router.go(AppRoutes.sellerListings);
+  }
+  return _addPart(router);
+}
+
+Future<void> _addPart(GoRouter router) async {
   final end = await router.push<AddPartEnd>(AppRoutes.sellerAddPart);
-  if (!context.mounted) return;
-  if (end?.listingId case final id?) {
-    await router.push(AppRoutes.sellerListing(id));
+  if (end case (listingId: final id?, :final found)) {
+    await router.push(AppRoutes.sellerListingPublished(id), extra: found);
   }
 }
 
@@ -78,7 +90,7 @@ Future<AddPartEnd?> _reviewAndPublish(
       if (!context.mounted) return null;
       switch (answer) {
         case AiPackagingSaved():
-          return (listingId: null);
+          return (listingId: null, found: null);
         case AiPackagingBack():
           request = answer.request;
           packing = false;
@@ -87,7 +99,9 @@ Future<AddPartEnd?> _reviewAndPublish(
             context,
             answer.request,
           );
-          if (listingId != null) return (listingId: listingId);
+          if (listingId != null) {
+            return (listingId: listingId, found: priced.result);
+          }
           // Back: the packaging again.
           request = priced;
           // "Edit Listing" on the preview: the review has the details.

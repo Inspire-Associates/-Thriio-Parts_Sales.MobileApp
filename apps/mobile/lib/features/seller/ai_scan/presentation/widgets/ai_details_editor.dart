@@ -11,30 +11,34 @@ import '../../../listings/presentation/widgets/listing_pickers.dart';
 import '../../../listings/presentation/widgets/listing_widgets.dart';
 import '../../../registration/presentation/widgets/seller_ui.dart';
 import '../../domain/ai_part_details.dart';
-import '../screens/photo_upload_screen.dart' show PartPhoto;
 import 'ai_analysis_art.dart';
 import 'ai_form_fields.dart';
 import 'ai_results_widgets.dart';
 
-/// Opens the camera and the quality check with [photos]; the new list, or
-/// null when the seller backs out.
-typedef EditPartPhotos = Future<List<PartPhoto>?> Function(
-  List<PartPhoto> photos,
-);
+/// How much of the details must be there.
+enum DetailsCheck {
+  /// Only a name; the rest may wait.
+  draft,
 
-/// The detected details as fields, on the review itself; the vehicles have
-/// their own page. What the analysis can't know may stay empty here: the
-/// listing form asks for it.
+  /// What the AI should have found. What it can't know may stay empty: the
+  /// steps after the review ask for it.
+  review,
+
+  /// Everything a part on sale needs.
+  sale,
+}
+
+/// The details of a part as fields: on the review of a new part, and where a
+/// listing is edited. The vehicles and the parcel have their own cards.
 class AiDetailsEditor extends StatefulWidget {
   const AiDetailsEditor({
     super.key,
     required this.details,
     required this.found,
-    required this.photos,
+    required this.images,
     required this.onChanged,
-    required this.onPhotosChanged,
     this.brandLogo,
-    this.onEditPhotos,
+    this.listing = false,
   });
 
   /// What the fields start with, then follows them through [onChanged].
@@ -45,12 +49,15 @@ class AiDetailsEditor extends StatefulWidget {
 
   /// Of the brand in [details].
   final String? brandLogo;
-  final List<PartPhoto> photos;
-  final EditPartPhotos? onEditPhotos;
+
+  /// The photos, with what changes them.
+  final Widget images;
+
+  /// With the labels of "Edit Part Information".
+  final bool listing;
 
   /// After every change, checked or not.
   final ValueChanged<AiPartDetails> onChanged;
-  final ValueChanged<List<PartPhoto>> onPhotosChanged;
 
   @override
   State<AiDetailsEditor> createState() => AiDetailsEditorState();
@@ -82,7 +89,10 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
   /// Never cuts a longer text that is already there.
   late final _descriptionMax = math.max(
     _descriptionLength,
-    widget.details.description.length,
+    math.max(
+      widget.details.description.length,
+      widget.found.description.length,
+    ),
   );
 
   AiPartDetails get _details => widget.details;
@@ -185,8 +195,12 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
         _details.condition != found.condition;
   }
 
+  /// The last one asked for: an error stays until its field passes it.
+  var _check = DetailsCheck.review;
+
   /// Whether every field is right; shows and scrolls to what is not.
-  bool validate() {
+  bool validate([DetailsCheck check = DetailsCheck.review]) {
+    _check = check;
     final invalid = _form.currentState!.validateGranularly();
     if (invalid.isEmpty) return true;
     Scrollable.ensureVisible(
@@ -197,17 +211,12 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
     return false;
   }
 
-  Future<void> _pickCategory() async {
+  Future<void> _pickCategory(FormFieldState<String> field) async {
     final picked = await pickListingCategory(context, selectedId: _category.id);
     if (picked == null || !mounted) return;
     _category = (id: picked.id, slug: picked.slug, name: picked.name(_lang));
+    field.didChange(picked.id);
     _changed();
-  }
-
-  Future<void> _editPhotos() async {
-    final photos = await widget.onEditPhotos!(widget.photos);
-    if (photos == null || photos.isEmpty || !mounted) return;
-    widget.onPhotosChanged(photos);
   }
 
   @override
@@ -215,8 +224,17 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
     final l10n = AppLocalizations.of(context);
     String? tooShort(String? value, int min) =>
         (value ?? '').trim().length < min ? l10n.listingTooShort(min) : null;
+    // Of a field that may be empty: until [check], or always on a draft.
+    String? unlessEmpty(
+      String? value,
+      DetailsCheck check,
+      String? Function() error,
+    ) => (value ?? '').trim().isEmpty && _check.index < check.index
+        ? null
+        : error();
 
     final logo = widget.brandLogo;
+    final listing = widget.listing;
 
     return Form(
       key: _form,
@@ -234,12 +252,16 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
               maxLines: 2,
               hint: l10n.listingTitleHint,
               capitalization: TextCapitalization.sentences,
-              validator: (value) => tooShort(value, minListingTitleLength),
+              // Not even a draft is without a name.
+              validator: (value) =>
+                  _check == DetailsCheck.draft && value!.trim().isNotEmpty
+                  ? null
+                  : tooShort(value, minListingTitleLength),
             ),
           ),
           AiFieldRow(
             icon: Icons.apartment_rounded,
-            label: l10n.listingBrandLabel,
+            label: listing ? l10n.editPartBrand : l10n.listingBrandLabel,
             child: AiTextField(
               controller: _brand,
               hint: l10n.listingBrandHint,
@@ -247,45 +269,44 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
               prefix: logo != null
                   ? Image.asset(logo, height: 20, excludeFromSemantics: true)
                   : null,
-              validator: (value) => (value ?? '').trim().isEmpty
-                  ? l10n.listingRequiredBrand
-                  : null,
-            ),
-          ),
-          AiFieldRow(
-            icon: CupertinoIcons.barcode,
-            label: l10n.aiResultsOem,
-            child: AiTextField(
-              controller: _oem,
-              hint: l10n.listingOemHint,
-              capitalization: TextCapitalization.characters,
-              validator: (value) =>
-                  (value ?? '').trim().isEmpty ? l10n.listingRequiredOem : null,
-            ),
-          ),
-          AiFieldRow(
-            icon: Icons.layers_outlined,
-            label: l10n.listingCategoryLabel,
-            child: Semantics(
-              button: true,
-              child: InkWell(
-                onTap: _pickCategory,
-                borderRadius: BorderRadius.circular(9),
-                child: InputDecorator(
-                  decoration: aiFieldDecoration(suffix: _arrow),
-                  child: Text(_category.name, style: aiValueStyle),
-                ),
+              validator: (value) => unlessEmpty(
+                value,
+                DetailsCheck.review,
+                () => (value ?? '').trim().isEmpty
+                    ? l10n.listingRequiredBrand
+                    : null,
               ),
             ),
           ),
           AiFieldRow(
+            icon: CupertinoIcons.barcode,
+            label: listing ? l10n.listingOemLabel : l10n.aiResultsOem,
+            child: AiTextField(
+              controller: _oem,
+              hint: l10n.listingOemHint,
+              capitalization: TextCapitalization.characters,
+              validator: (value) => unlessEmpty(
+                value,
+                DetailsCheck.review,
+                () => (value ?? '').trim().isEmpty
+                    ? l10n.listingRequiredOem
+                    : null,
+              ),
+            ),
+          ),
+          AiFieldRow(
+            icon: Icons.layers_outlined,
+            label: listing ? l10n.editPartCategory : l10n.listingCategoryLabel,
+            child: _categoryField(l10n),
+          ),
+          AiFieldRow(
             icon: Icons.verified_user_outlined,
             label: l10n.listingConditionLabel,
-            child: _conditionField(l10n),
+            child: _conditionField(l10n, good: listing && _condition != null),
           ),
           AiFieldRow(
             icon: Icons.inventory_2_outlined,
-            label: l10n.listingQuantityLabel,
+            label: listing ? l10n.previewQuantity : l10n.listingQuantityLabel,
             child: _quantityField(l10n),
           ),
           AiFieldRow(
@@ -313,9 +334,13 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
               textCapitalization: TextCapitalization.sentences,
               style: aiValueStyle.copyWith(height: 1.3),
               decoration: aiFieldDecoration(hint: l10n.listingDescriptionHint),
-              validator: (value) => (value ?? '').trim().isEmpty
+              validator: (value) => _check == DetailsCheck.draft
                   ? null
-                  : tooShort(value, minListingDescriptionLength),
+                  : unlessEmpty(
+                      value,
+                      DetailsCheck.sale,
+                      () => tooShort(value, minListingDescriptionLength),
+                    ),
             ),
           ),
           AiFieldRow(
@@ -325,17 +350,44 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
               controller: _price,
               hint: priceText(4990, _lang),
               keyboard: const TextInputType.numberWithOptions(decimal: true),
-              validator: (value) => (value ?? '').trim().isEmpty
-                  ? null
-                  : listingPriceError(l10n, value),
+              validator: (value) => unlessEmpty(
+                value,
+                DetailsCheck.sale,
+                () => listingPriceError(l10n, value),
+              ),
             ),
           ),
           AiFieldRow(
             icon: Icons.image_outlined,
             label: l10n.addPartImagesSection,
-            child: _images(l10n),
+            child: widget.images,
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _categoryField(AppLocalizations l10n) {
+    final name = _category.name;
+    return FormField<String>(
+      validator: (_) => _check == DetailsCheck.sale && _category.id == null
+          ? l10n.listingRequiredCategory
+          : null,
+      builder: (field) => Semantics(
+        button: true,
+        child: InkWell(
+          onTap: () => _pickCategory(field),
+          borderRadius: BorderRadius.circular(9),
+          child: InputDecorator(
+            decoration: aiFieldDecoration(
+              suffix: _arrow,
+            ).copyWith(errorText: field.errorText),
+            child: Text(
+              name.isEmpty ? l10n.addPartChoose : name,
+              style: aiValueStyle,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -348,10 +400,14 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
     color: AiColors.navy,
   );
 
-  Widget _conditionField(AppLocalizations l10n) {
+  Widget _conditionField(AppLocalizations l10n, {bool good = false}) {
     // The theme's font: a bare style falls back to the platform's.
     final style = (Theme.of(context).textTheme.bodyLarge ?? const TextStyle())
-        .merge(aiValueStyle);
+        .merge(aiValueStyle)
+        .copyWith(
+          color: good ? AiColors.green : null,
+          fontWeight: good ? FontWeight.w700 : null,
+        );
     return DropdownButtonFormField<ListingCondition>(
       // Built again when a reset changes the value.
       key: ValueKey(_condition),
@@ -363,7 +419,10 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
       dropdownColor: Colors.white,
       hint: Text(l10n.addPartChoose, style: aiValueStyle),
       style: style,
-      decoration: aiFieldDecoration(),
+      decoration: aiFieldDecoration(good: good),
+      validator: (value) => _check == DetailsCheck.sale && value == null
+          ? l10n.listingRequiredCondition
+          : null,
       items: [
         for (final condition in ListingCondition.values)
           DropdownMenuItem(
@@ -397,26 +456,4 @@ class AiDetailsEditorState extends State<AiDetailsEditor> {
       ),
     ),
   );
-
-  Widget _images(AppLocalizations l10n) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      AiPhotoStrip(widget.photos, size: 64),
-      if (widget.onEditPhotos != null) ...[
-        const SizedBox(height: 10),
-        _button(Icons.add_a_photo_outlined, l10n.listingPhotoEdit, _editPhotos),
-      ],
-    ],
-  );
-
-  Widget _button(IconData icon, String label, VoidCallback onPressed) =>
-      OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon),
-        label: Text(label),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: SellerColors.purple,
-          side: const BorderSide(color: SellerColors.purple),
-        ),
-      );
 }

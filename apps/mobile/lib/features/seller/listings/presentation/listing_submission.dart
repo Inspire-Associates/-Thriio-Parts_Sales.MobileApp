@@ -52,6 +52,28 @@ class NewListing {
     oemNumber: oemNumber,
     fitmentCount: fitments.length,
     photoCount: photos.length,
+    hasParcel: packaging?.hasParcel ?? false,
+  );
+
+  /// As it will be once it is saved, for the preview.
+  SellerListing get asListing => SellerListing(
+    id: '',
+    title: title,
+    status: ListingStatus.draft,
+    description: description,
+    categoryId: categoryId,
+    priceCents: priceCents,
+    condition: condition,
+    brand: brand,
+    oemNumber: oemNumber,
+    quantity: quantity,
+    storageLocation: storageLocation,
+    fitments: fitments,
+    photos: [
+      for (final (index, photo) in photos.indexed)
+        ListingPhoto(id: '$index', bytes: photo.bytes),
+    ],
+    packaging: packaging ?? const PartPackaging(options: {}),
   );
 }
 
@@ -93,6 +115,87 @@ Future<({SellerListing listing, ListingFailure? problem})> submitNewListing(
     return (listing: listing, problem: failure);
   }
   return (listing: listing, problem: null);
+}
+
+/// `listing` is as the server has it now, also after a `problem`; the first
+/// `photosSent` of the new photos are on it.
+typedef SavedListing = ({
+  SellerListing listing,
+  int photosSent,
+  ListingFailure? problem,
+});
+
+/// Saves what changed on a draft, and with [publish] puts it on sale. The API
+/// only changes drafts, so a listing that is on sale leaves the sale for a
+/// moment and comes back with the changes, or without them when they are
+/// refused.
+Future<SavedListing> saveListing(
+  SellerListingsRepository repository,
+  SellerListing listing, {
+  required ListingChanges changes,
+  Set<String> removedPhotos = const {},
+  List<PickedListingPhoto> newPhotos = const [],
+  bool publish = false,
+}) async {
+  final id = listing.id;
+  var current = listing;
+  var sent = 0;
+  ListingFailure? problem;
+
+  /// The server may have done more than it could tell.
+  Future<void> look() async {
+    try {
+      current = await repository.get(id);
+    } on ListingFailure {
+      // What is known stays.
+    }
+  }
+
+  final wasOnSale = listing.status == ListingStatus.published;
+  if (wasOnSale) {
+    try {
+      current = await repository.unpublish(id);
+    } on ListingFailure catch (failure) {
+      await look();
+      if (!current.isDraft) {
+        return (listing: current, photosSent: 0, problem: failure);
+      }
+    }
+  }
+
+  Future<void> removePhotos() async {
+    for (final photoId in removedPhotos) {
+      current = await repository.removePhoto(id, photoId);
+    }
+  }
+
+  try {
+    if (!changes.isEmpty) current = await repository.update(id, changes);
+    // The new ones first when there is room: nothing is lost if they fail.
+    final room = current.photos.length + newPhotos.length <= maxListingPhotos;
+    if (!room) await removePhotos();
+    for (final photo in newPhotos) {
+      current = await repository.addPhoto(
+        id,
+        photo.bytes,
+        filename: photo.filename,
+      );
+      sent++;
+    }
+    if (room) await removePhotos();
+  } on ListingFailure catch (failure) {
+    problem = failure;
+  }
+
+  if (wasOnSale || (publish && problem == null)) {
+    try {
+      current = await repository.publish(id);
+    } on ListingFailure catch (failure) {
+      problem ??= failure;
+    }
+  }
+  if (problem != null) await look();
+  return (listing: current, photosSent: sent, problem: problem);
 }
 
 /// The files as the listing sends them. [names] keeps the filenames of the

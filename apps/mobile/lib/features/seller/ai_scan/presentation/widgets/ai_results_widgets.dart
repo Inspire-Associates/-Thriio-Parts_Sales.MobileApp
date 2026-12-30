@@ -42,9 +42,9 @@ class AiResultsFrame extends StatelessWidget {
     required this.body,
     required this.cards,
     this.editLabel,
-    required this.useLabel,
+    this.useLabel,
     this.onEdit,
-    required this.onUse,
+    this.onUse,
     this.art = const Image(
       image: AssetImage('assets/images/ai_analysis/robot.png'),
       width: 182,
@@ -67,9 +67,11 @@ class AiResultsFrame extends StatelessWidget {
 
   /// Of the first button; without it there is only the second.
   final String? editLabel;
-  final String useLabel;
+
+  /// Of the second button; without it there are none.
+  final String? useLabel;
   final VoidCallback? onEdit;
-  final VoidCallback onUse;
+  final VoidCallback? onUse;
 
   /// At the end of the header; the robot unless told otherwise.
   final Widget art;
@@ -128,7 +130,7 @@ class AiResultsFrame extends StatelessWidget {
                       ),
                     ),
                   ),
-                  _buttons(),
+                  if (useLabel case final useLabel?) _buttons(useLabel),
                 ],
               ),
             ),
@@ -192,7 +194,7 @@ class AiResultsFrame extends StatelessWidget {
     );
   }
 
-  Widget _buttons() {
+  Widget _buttons(String useLabel) {
     Widget label(IconData icon, String text, Color color) => FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(
@@ -288,6 +290,31 @@ class AiCard extends StatelessWidget {
   );
 }
 
+/// Outlined, inside a card.
+class AiSmallButton extends StatelessWidget {
+  const AiSmallButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: onPressed,
+    icon: Icon(icon),
+    label: Text(label),
+    style: OutlinedButton.styleFrom(
+      foregroundColor: AiColors.violet,
+      side: const BorderSide(color: AiColors.violet),
+    ),
+  );
+}
+
 /// Brings the card with [key] into view once it is laid out: its values just
 /// became fields, or the other way round. The page's top when the card
 /// already shows well from there, unless [always].
@@ -306,6 +333,29 @@ void showAiCard(GlobalKey key, {bool always = false}) {
       curve: Curves.easeOut,
     );
   });
+}
+
+/// Whether to replace the seller's changes with what the AI found.
+Future<bool> confirmAiReset(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  final reset = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.aiResetTitle),
+      content: Text(l10n.aiResetBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.listingKeepEditing),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.aiResetConfirm),
+        ),
+      ],
+    ),
+  );
+  return reset ?? false;
 }
 
 /// Whether to leave the fields although changes would be lost.
@@ -663,6 +713,78 @@ class AiPhotoStrip extends StatelessWidget {
         ),
     ],
   );
+}
+
+/// A large photo over the small ones to choose it from.
+class AiPhotoGallery extends StatefulWidget {
+  const AiPhotoGallery({super.key, required this.images});
+
+  /// Each fills its space.
+  final List<Widget> images;
+
+  @override
+  State<AiPhotoGallery> createState() => _AiPhotoGalleryState();
+}
+
+class _AiPhotoGalleryState extends State<AiPhotoGallery> {
+  var _selected = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final images = widget.images;
+    if (images.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      children: [
+        AspectRatio(
+          aspectRatio: 461 / 297,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox.expand(child: images[_selected]),
+          ),
+        ),
+        const SizedBox(height: 4),
+        // Four fit; more scroll sideways.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const gap = 4.0;
+            final width = (constraints.maxWidth - 3 * gap) / 4;
+            return SizedBox(
+              height: width * 0.8,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: images.length,
+                separatorBuilder: (_, _) => const SizedBox(width: gap),
+                itemBuilder: (_, index) => Semantics(
+                  button: true,
+                  selected: index == _selected,
+                  label: l10n.aiResultsPhoto(index + 1),
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selected = index),
+                    child: Container(
+                      width: width,
+                      foregroundDecoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(6),
+                        border: index == _selected
+                            ? Border.all(color: AiColors.violet, width: 1.6)
+                            : null,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: images[index],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
 }
 
 /// One of the seller's photos, filling its space.

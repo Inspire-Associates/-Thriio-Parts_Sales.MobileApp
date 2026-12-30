@@ -83,4 +83,12 @@ class PartPackaging {
 
   /// The unit the seller chose for the sizes.
   final bool inInches;
+
+  /// The three sizes and the weight are all given: needed to go on sale.
+  /// The packing and the notes are not part of it.
+  bool get hasParcel =>
+      lengthCm != null &&
+      widthCm != null &&
+      heightCm != null &&
+      weightKg != null;
 }

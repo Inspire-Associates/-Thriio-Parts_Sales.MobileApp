@@ -537,6 +537,7 @@ class _PriceRecommendationScreenState extends State<PriceRecommendationScreen> {
         ListingField.oemNumber => l10n.aiResultsOem,
         ListingField.fitment => l10n.publishVehicles,
         ListingField.photos => l10n.publishPhotos,
+        ListingField.packaging => l10n.packagingTitle,
       };
 
   Widget _range(AppLocalizations l10n) => AiCard(

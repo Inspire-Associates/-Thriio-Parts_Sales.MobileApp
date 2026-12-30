@@ -188,6 +188,58 @@ void main() {
     expect(used, hasLength(2));
   });
 
+  for (final (label, source) in [
+    ('Choose from gallery', ImageSource.gallery),
+    ('Take a photo', ImageSource.camera),
+  ]) {
+    testWidgets('a photo with a warning is replaced: $label', (tester) async {
+      final before = ImagePickerPlatform.instance;
+      final picker = _FakePicker();
+      ImagePickerPlatform.instance = picker;
+      addTearDown(() => ImagePickerPlatform.instance = before);
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      List<PartPhoto>? used;
+      final photos = [_photo(0), _photo(1), _photo(2)];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PhotoUploadScreen(
+            logo: const SizedBox(width: 110),
+            initialPhotos: photos,
+            initialResults: {
+              'p0': [],
+              'p1': [PhotoIssue.lowResolution],
+              'p2': [PhotoIssue.lowResolution],
+            },
+            onCheckQuality: (photos) async => [
+              for (final p in photos) PhotoQualityResult(p.id, const []),
+            ],
+            onContinue: (photos, primaryId) async => used = photos,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Replace photo').first);
+      await tester.pumpAndSettle();
+      expect(picker.sources, isEmpty);
+      await _tapAndWait(tester, label);
+      await tester.pumpAndSettle();
+      expect(picker.sources, [source]);
+      // Its old warning is gone; the other photo keeps its own.
+      expect(find.text('Image 2 – Low resolution'), findsNothing);
+      expect(find.text('Image 3 – Low resolution'), findsOneWidget);
+
+      await _tapAndWait(tester, 'Use Updated Images');
+      expect(used?.map((p) => (p.id, p.angle)), [
+        for (final p in photos) (p.id, p.angle),
+      ]);
+      expect(used?[1].file, isNot(same(photos[1].file)));
+      expect(used?[2].file, same(photos[2].file));
+    });
+  }
+
   testWidgets('an unreadable photo cannot be used anyway', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

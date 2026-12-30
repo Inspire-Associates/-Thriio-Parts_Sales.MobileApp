@@ -50,6 +50,9 @@ class AiIdentification {
 
   /// Null when there are too few similar parts to tell.
   final PriceSuggestion? price;
+
+  /// The logo belongs to the brand that was found, not to another one.
+  String? logoOf(String brand) => brand == this.brand ? brandLogo : null;
 }
 
 /// What similar parts sell for, and the price to ask.

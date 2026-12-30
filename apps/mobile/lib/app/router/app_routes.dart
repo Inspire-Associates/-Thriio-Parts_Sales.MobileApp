@@ -84,10 +84,22 @@ class AppRoutes {
       '/seller/price-recommendation';
   static const String sellerListingPreview = '/seller/listing-preview';
 
-  /// One of the seller's listings: edit a draft, or see where it stands.
+  /// One of the seller's listings, to edit; a sold one only to look at. Its
+  /// extra, as for the two pages below, is what the AI found: only right after
+  /// adding the part with the AI.
   static const String sellerListingPattern = '/seller/listings/:id';
   static String sellerListing(String id) =>
       '/seller/listings/${Uri.encodeComponent(id)}';
+
+  /// "Listing Published!", after adding a part.
+  static const String sellerListingPublishedPattern =
+      '/seller/listings/:id/published';
+  static String sellerListingPublished(String id) =>
+      '${sellerListing(id)}/published';
+
+  /// "View Listing": the listing preview of a part that is already on sale.
+  static const String sellerListingViewPattern = '/seller/listings/:id/view';
+  static String sellerListingView(String id) => '${sellerListing(id)}/view';
 
   static const String sellerPayouts = '/seller/payouts';
 

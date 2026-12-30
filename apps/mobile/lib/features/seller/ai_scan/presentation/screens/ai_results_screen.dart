@@ -75,10 +75,14 @@ class AiResultsRequest {
   String get fullTitle =>
       renamed ? title : result.compatibility?.partTitle ?? title;
 
-  /// The logo belongs to the brand that was found, not to another one.
-  String? get brandLogo =>
-      details.brand == result.brand ? result.brandLogo : null;
+  String? get brandLogo => result.logoOf(details.brand);
 }
+
+/// Opens the camera and the quality check with [photos]; the new list, or
+/// null when the seller backs out.
+typedef EditPartPhotos = Future<List<PartPhoto>?> Function(
+  List<PartPhoto> photos,
+);
 
 /// Opens the vehicles; the request with the seller's choice, or null when
 /// nothing changed.
@@ -116,7 +120,6 @@ class AiResultsScreen extends StatefulWidget {
 class _AiResultsScreenState extends State<AiResultsScreen> {
   final _editor = GlobalKey<AiDetailsEditorState>();
   late var _request = widget.request;
-  var _selected = 0;
 
   /// What the AI found, to go back to.
   late final _found = AiPartDetails.of(_request.result);
@@ -137,30 +140,8 @@ class _AiResultsScreenState extends State<AiResultsScreen> {
   Future<void> _reset() async {
     final editor = _editor.currentState!;
     FocusManager.instance.primaryFocus?.unfocus();
-    if (editor.differsFromFound && !await _confirmReset()) return;
+    if (editor.differsFromFound && !await confirmAiReset(context)) return;
     if (mounted) editor.reset();
-  }
-
-  Future<bool> _confirmReset() async {
-    final l10n = AppLocalizations.of(context);
-    final reset = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.aiResetTitle),
-        content: Text(l10n.aiResetBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.listingKeepEditing),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.aiResetConfirm),
-          ),
-        ],
-      ),
-    );
-    return reset ?? false;
   }
 
   void _use() {
@@ -193,7 +174,16 @@ class _AiResultsScreenState extends State<AiResultsScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(flex: 178, child: _gallery(l10n)),
+                Expanded(
+                  flex: 178,
+                  child: AiPhotoGallery(
+                    // Other photos start at the first one again.
+                    key: ObjectKey(_request.photos),
+                    images: [
+                      for (final photo in _request.photos) AiPartPhoto(photo),
+                    ],
+                  ),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   flex: 164,
@@ -231,61 +221,6 @@ class _AiResultsScreenState extends State<AiResultsScreen> {
     _found.condition?.name ?? '',
     _found.description,
   ].where((value) => value.isNotEmpty).length;
-
-  Widget _gallery(AppLocalizations l10n) {
-    final photos = _request.photos;
-    if (photos.isEmpty) return const SizedBox.shrink();
-
-    return Column(
-      children: [
-        AspectRatio(
-          aspectRatio: 461 / 297,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox.expand(child: AiPartPhoto(photos[_selected])),
-          ),
-        ),
-        const SizedBox(height: 4),
-        // Four fit; more scroll sideways.
-        LayoutBuilder(
-          builder: (context, constraints) {
-            const gap = 4.0;
-            final width = (constraints.maxWidth - 3 * gap) / 4;
-            return SizedBox(
-              height: width * 0.8,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: photos.length,
-                separatorBuilder: (_, _) => const SizedBox(width: gap),
-                itemBuilder: (_, index) => Semantics(
-                  button: true,
-                  selected: index == _selected,
-                  label: l10n.aiResultsPhoto(index + 1),
-                  excludeSemantics: true,
-                  child: GestureDetector(
-                    onTap: () => setState(() => _selected = index),
-                    child: Container(
-                      width: width,
-                      foregroundDecoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6),
-                        border: index == _selected
-                            ? Border.all(color: AiColors.violet, width: 1.6)
-                            : null,
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: AiPartPhoto(photos[index]),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
 
   // ---- the vehicles
 
@@ -400,17 +335,34 @@ class _AiResultsScreenState extends State<AiResultsScreen> {
             details: _request.details,
             found: _found,
             brandLogo: _request.brandLogo,
-            photos: _request.photos,
-            onEditPhotos: widget.onEditPhotos,
+            images: _images(l10n),
             onChanged: (details) =>
                 setState(() => _request = _request.withDetails(details)),
-            onPhotosChanged: (photos) => setState(() {
-              _selected = 0;
-              _request = _request.withDetails(_request.details, photos: photos);
-            }),
           ),
         ),
       ],
     ),
   );
+
+  Widget _images(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 10,
+    children: [
+      AiPhotoStrip(_request.photos, size: 64),
+      if (widget.onEditPhotos != null)
+        AiSmallButton(
+          icon: Icons.add_a_photo_outlined,
+          label: l10n.listingPhotoEdit,
+          onPressed: _editPhotos,
+        ),
+    ],
+  );
+
+  Future<void> _editPhotos() async {
+    final photos = await widget.onEditPhotos!(_request.photos);
+    if (photos == null || photos.isEmpty || !mounted) return;
+    setState(
+      () => _request = _request.withDetails(_request.details, photos: photos),
+    );
+  }
 }

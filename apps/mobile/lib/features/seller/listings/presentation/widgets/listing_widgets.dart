@@ -131,6 +131,46 @@ class ListingStatusPill extends StatelessWidget {
   }
 }
 
+/// The brand of a part, with its logo when the app has it.
+class ListingBrand extends StatelessWidget {
+  const ListingBrand(this.name, {super.key});
+
+  final String name;
+
+  static const _red = Color(0xFFEB0A1E);
+  static const _logos = {
+    'toyota': ('assets/images/my_inventory/toyota.png', _red),
+    'honda': ('assets/images/my_inventory/honda.png', _red),
+    'suzuki': ('assets/images/my_inventory/suzuki.png', Color(0xFF00007A)),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final known = _logos[name.toLowerCase()];
+    final text = Text(
+      known == null ? name : name.toUpperCase(),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: known?.$2 ?? const Color(0xFF0B0A5E),
+        fontSize: known == null ? 13 : 14,
+        height: 1.2,
+        letterSpacing: -0.2,
+        fontWeight: known == null ? FontWeight.w600 : FontWeight.w800,
+      ),
+    );
+    if (known == null) return text;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        ExcludeSemantics(child: Image.asset(known.$1, height: 13)),
+        Flexible(child: text),
+      ],
+    );
+  }
+}
+
 /// A listing photo from the API, the phone or the samples; a part icon
 /// when there is none.
 class ListingPicture extends StatelessWidget {

@@ -664,43 +664,46 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen>
     title: tr('Other Photos', 'Autres photos'),
     subtitle:
         '(${widget.maxPhotos - _photos.length} ${tr('remaining', 'restantes')})',
-    onPressed: () => _addTo(PhotoAngle.extra),
+    onPressed: () => _choose(angle: PhotoAngle.extra),
   );
 
   Widget _angleTile(PhotoAngle angle) => _emptyBox(
     icon: Icons.add_photo_alternate_outlined,
     title: _angleName(angle),
     subtitle: tr('Add photo', 'Ajouter'),
-    onPressed: () => _addTo(angle),
+    onPressed: () => _choose(angle: angle),
   );
 
-  /// Camera or gallery, for the box of [angle] or as an extra photo.
-  Future<void> _addTo(PhotoAngle angle) => showModalBottomSheet<void>(
-    context: context,
-    builder: (sheetContext) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: Text(tr('Take a photo', 'Prendre la photo')),
-            onTap: () {
-              Navigator.pop(sheetContext);
-              _pick(camera: true, angle: angle);
-            },
+  /// Camera or gallery, for the box of [angle] or in place of photo [replace].
+  Future<void> _choose({PhotoAngle? angle, int? replace}) =>
+      showModalBottomSheet<void>(
+        context: context,
+        builder: (sheetContext) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: Text(tr('Take a photo', 'Prendre la photo')),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _pick(camera: true, angle: angle, replace: replace);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: Text(
+                  tr('Choose from gallery', 'Choisir dans la galerie'),
+                ),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _pick(angle: angle, replace: replace);
+                },
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: Text(tr('Choose from gallery', 'Choisir dans la galerie')),
-            onTap: () {
-              Navigator.pop(sheetContext);
-              _pick(angle: angle);
-            },
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   Widget _tile(int index, bool quality) {
     final photo = _photos[index];
@@ -938,8 +941,8 @@ class _PhotoUploadScreenState extends State<PhotoUploadScreen>
           ),
           subtitle: Text(issues.map(_issueAdvice).join(' ')),
           trailing: IconButton(
-            tooltip: tr('Retake', 'Reprendre'),
-            onPressed: _busy ? null : () => _pick(camera: true, replace: i),
+            tooltip: tr('Replace photo', 'Remplacer la photo'),
+            onPressed: _busy ? null : () => _choose(replace: i),
             icon: const Icon(Icons.photo_camera_outlined),
           ),
         ),

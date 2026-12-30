@@ -13,6 +13,7 @@ import '../../../../../shared/widgets/rating/seller_stars.dart';
 import '../../../../buyer/orders/domain/order.dart';
 import '../../../../common/account/presentation/widgets/account_widgets.dart';
 import '../../../../common/auth/presentation/providers/current_user_provider.dart';
+import '../../../listings/presentation/ai_add_part_flow.dart';
 import '../../../registration/domain/seller_application.dart';
 import '../../../registration/presentation/widgets/seller_ui.dart';
 import '../../domain/seller_dashboard.dart';
@@ -1127,7 +1128,7 @@ class _QuickActions extends StatelessWidget {
                   label: l10n.sellerDashAddPart,
                   icon: Icons.add_circle_outline_rounded,
                   highlighted: true,
-                  onTap: () => context.push(AppRoutes.sellerNewListing),
+                  onTap: () => startAddPart(context),
                 ),
                 _Action(
                   label: l10n.sellerDashManageListings,

@@ -10,7 +10,8 @@ import 'ai_results_screen.dart' show AiResultsRequest;
 const _assets = 'assets/images/packaging/';
 
 /// "Packaging Information": the size and weight of the parcel, and how the
-/// part is packed. All of it is optional.
+/// part is packed. The sizes and weight are required to continue; saving for
+/// later does not need them.
 class PackagingScreen extends StatefulWidget {
   const PackagingScreen({
     super.key,

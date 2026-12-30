@@ -55,6 +55,9 @@ enum ListingField {
   oemNumber,
   fitment,
   photos,
+
+  /// The parcel's three sizes and weight.
+  packaging,
 }
 
 /// Shortest title and description the API accepts for publishing.
@@ -90,6 +93,7 @@ Set<ListingField> missingForPublish({
   required String? oemNumber,
   required int fitmentCount,
   required int photoCount,
+  required bool hasParcel,
 }) => {
   if (title.trim().length < minListingTitleLength) ListingField.title,
   if (description.trim().length < minListingDescriptionLength)
@@ -101,6 +105,7 @@ Set<ListingField> missingForPublish({
   if ((oemNumber ?? '').trim().isEmpty) ListingField.oemNumber,
   if (fitmentCount == 0) ListingField.fitment,
   if (photoCount == 0) ListingField.photos,
+  if (!hasParcel) ListingField.packaging,
 };
 
 class ListingPhoto {
@@ -291,6 +296,7 @@ class SellerListing {
     oemNumber: oemNumber,
     fitmentCount: fitments.length,
     photoCount: photos.length,
+    hasParcel: packaging.hasParcel,
   );
 
   SellerListing copyWith({

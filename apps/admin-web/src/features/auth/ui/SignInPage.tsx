@@ -99,7 +99,7 @@ export function SignInPage() {
           {FEATURES.map(({ key, Icon }) => (
             <div
               key={key}
-              className="flex min-h-22 flex-col items-center justify-center gap-[5px] rounded-[13px] border border-[rgba(174,165,255,0.25)] bg-[rgba(20,27,76,0.36)] text-center text-[11px] leading-[1.25] font-semibold whitespace-pre-line text-white max-[390px]:min-h-[82px] max-[390px]:text-xs min-[600px]:min-h-[104px] min-[600px]:text-sm min-[1024px]:min-h-[100px] min-[1024px]:gap-2 min-[1024px]:rounded-[21px] min-[1024px]:text-[clamp(12px,1.05vw,17px)] min-[1101px]:min-h-[112px] short:min-h-[84px]"
+              className="flex min-h-22 flex-col items-center justify-center gap-[5px] rounded-[13px] border border-[rgba(174,165,255,0.25)] bg-[rgba(20,27,76,0.36)] text-center text-[11px] leading-[1.25] font-semibold whitespace-pre-line text-white max-[390px]:min-h-[82px] max-[390px]:text-xs min-[600px]:min-h-[104px] min-[600px]:text-sm min-256:min-h-250 min-256:gap-2 min-256:rounded-[21px] min-256:text-[clamp(12px,1.05vw,17px)] min-[1101px]:min-h-[112px] short:min-h-[84px]"
             >
               <Icon strokeWidth={1.8} aria-hidden="true" className="size-[25px] text-[#bd83ff] min-[600px]:size-[30px] min-[1024px]:size-[34px] short:size-7" />
               <span>{t(`auth.features.${key}`)}</span>

@@ -66,6 +66,8 @@ flutter:
     - assets/images/ai_analysis/
     - assets/images/packaging/
     - assets/images/listing_preview/
+    - assets/images/listing_published/
+    - assets/images/my_inventory/
     - assets/images/welcome/
     - assets/images/home/banners/
     - assets/images/categories/

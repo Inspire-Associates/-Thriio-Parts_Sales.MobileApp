@@ -21,6 +21,15 @@ class AiTopBar extends StatelessWidget {
   final VoidCallback? onCart;
   final int cartCount;
 
+  /// The same bar, with a page's own way back.
+  AiTopBar withBack(VoidCallback onBack) => AiTopBar(
+    logo: logo,
+    onBack: onBack,
+    onNotifications: onNotifications,
+    onCart: onCart,
+    cartCount: cartCount,
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

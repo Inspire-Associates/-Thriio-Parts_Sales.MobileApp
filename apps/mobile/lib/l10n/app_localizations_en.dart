@@ -2447,7 +2447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sellerListingsSubtitle =>
-      'One listing per part. Drafts stay private until you publish them.';
+      'Manage all your listed parts, check status, update or remove them.';
 
   @override
   String get sellerListingsFilterAll => 'All';
@@ -2745,6 +2745,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packagingTooLarge => 'Too large';
 
   @override
+  String get packagingRequired => 'Required to sell this part';
+
+  @override
   String get packagingHandling => 'Handling & Packing';
 
   @override
@@ -2783,7 +2786,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packagingSaveLater => 'Save & Continue Later';
 
   @override
-  String get packagingContinue => 'Continue to Publish';
+  String get packagingContinue => 'Continue to Price';
 
   @override
   String get packagingSaved => 'Saved as a draft in your listings';
@@ -3012,7 +3015,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingStatusDraft => 'Draft';
 
   @override
-  String get listingStatusPublished => 'On sale';
+  String get listingStatusPublished => 'Live';
 
   @override
   String get listingStatusReserved => 'Reserved';
@@ -3033,9 +3036,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingConditionRefurbished => 'Refurbished';
 
   @override
-  String get listingEditTitle => 'Edit listing';
-
-  @override
   String get listingViewTitle => 'Listing';
 
   @override
@@ -3047,14 +3047,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String listingTooShort(int min) {
     return 'At least $min characters';
-  }
-
-  @override
-  String get listingPhotosSection => 'Photos';
-
-  @override
-  String listingPhotosHint(int max) {
-    return 'Up to $max. The first one is the cover: clear, well-lit photos sell faster.';
   }
 
   @override
@@ -3092,9 +3084,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingPhotoRemove => 'Remove photo';
 
   @override
-  String get listingDetailsSection => 'The part';
-
-  @override
   String get listingCategoryLabel => 'Category';
 
   @override
@@ -3127,9 +3116,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get listingDescriptionHint =>
       'Condition, mileage, what\'s included, any marks…';
-
-  @override
-  String get listingStorageLabel => 'Storage location (optional)';
 
   @override
   String get listingStorageHint => 'e.g. 1st floor - left shelf B2';
@@ -3211,10 +3197,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingPublished => 'Your part is on sale';
 
   @override
-  String get listingUnpublish => 'Take off sale to edit';
+  String get publishedTitle => 'Listing Published!';
 
   @override
-  String get listingUnpublished => 'Back to a draft: you can change it now';
+  String get publishedBody =>
+      'Your part has been successfully listed on Thriio Marketplace.';
+
+  @override
+  String get publishedLiveBadge => 'Live';
+
+  @override
+  String get publishedLive => 'Your listing is now live and visible to buyers.';
+
+  @override
+  String get publishedView => 'View Listing';
+
+  @override
+  String get publishedAddAnother => 'Add Another Part';
+
+  @override
+  String get publishedMyListings => 'Go to My Listings';
+
+  @override
+  String get updatedTitle => 'Listing Updated!';
+
+  @override
+  String get updatedBody =>
+      'Your changes have been saved on Thriio Marketplace.';
+
+  @override
+  String get updatedViewHint => 'Check your changes, or edit them there';
+
+  @override
+  String get previewSavedBody => 'Your part listing, with all its details.';
+
+  @override
+  String get editPartTitle => 'Edit Part Information';
+
+  @override
+  String get editPartBodyAi =>
+      'Review and correct the AI-generated details of your part.';
+
+  @override
+  String get editPartBody => 'Review and correct the details of your part.';
+
+  @override
+  String get editPartDetails => 'Part Details';
+
+  @override
+  String get editPartBrand => 'Manufacturer / Brand';
+
+  @override
+  String get editPartCategory => 'Part category';
+
+  @override
+  String get editPartUndo => 'Undo Changes';
+
+  @override
+  String get editPartSave => 'Save Changes';
+
+  @override
+  String get editPartSaved => 'Changes saved. Your part is on sale.';
+
+  @override
+  String editPartOffSale(String reason) {
+    return 'Your part is off sale for now and kept as a draft. $reason';
+  }
+
+  @override
+  String get listingUnpublish => 'Take off sale';
+
+  @override
+  String get listingUnpublished => 'Off sale: kept as a draft';
 
   @override
   String get listingArchive => 'Archive';
@@ -3228,10 +3282,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingArchived => 'Listing archived';
-
-  @override
-  String get listingBannerPublished =>
-      'On sale: buyers can find and buy it. To change it, take it off sale first.';
 
   @override
   String get listingBannerReserved =>
@@ -3322,7 +3372,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingVehiclesNone => 'No models for this make yet.';
 
   @override
-  String get sellerListingsTitle => 'My listings';
+  String get sellerListingsTitle => 'My Inventory';
+
+  @override
+  String get inventorySearch => 'Search by part name, OEM or brand…';
+
+  @override
+  String get inventoryClearSearch => 'Clear search';
+
+  @override
+  String get inventoryFilter => 'Sort and filter';
+
+  @override
+  String inventoryCount(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String inventoryOem(String number) {
+    return 'OEM: $number';
+  }
+
+  @override
+  String inventoryStock(int count) {
+    return 'Stock: $count';
+  }
+
+  @override
+  String inventorySoldOn(String date) {
+    return 'Sold on: $date';
+  }
+
+  @override
+  String get inventoryRemoveFilter => 'Remove this filter';
+
+  @override
+  String get inventoryActions => 'More actions';
+
+  @override
+  String get inventoryAdd => 'Add New Listing';
+
+  @override
+  String get inventoryNoMatch => 'No parts found';
+
+  @override
+  String get inventoryShowAll => 'Show all parts';
+
+  @override
+  String get inventorySort => 'Sort by';
+
+  @override
+  String get inventorySortNewest => 'Newest';
+
+  @override
+  String get inventorySortPriceLow => 'Lowest price';
+
+  @override
+  String get inventorySortPriceHigh => 'Highest price';
+
+  @override
+  String get inventorySortStock => 'Lowest stock';
+
+  @override
+  String get inventoryAnyCondition => 'All';
+
+  @override
+  String get inventoryApply => 'Show parts';
 
   @override
   String get sellerOrdersTitle => 'Orders received';

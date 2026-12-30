@@ -9,14 +9,16 @@ import 'ai_results_widgets.dart';
 const _assets = 'assets/images/packaging/';
 const _cmPerInch = 2.54;
 
-/// The size, weight and packing of the parcel, a card each. All of it is
-/// optional. Belongs in a [Form], which checks what is typed.
+/// The size, weight and packing of the parcel, a card each. The three sizes
+/// and the weight are required; the packing and the notes are optional.
+/// Belongs in a [Form], which checks what is typed.
 class PackagingFields extends StatefulWidget {
   const PackagingFields({
     super.key,
     required this.initial,
     required this.onChanged,
     this.roomy = false,
+    this.isRequired = _alwaysRequired,
   });
 
   final PartPackaging initial;
@@ -24,6 +26,12 @@ class PackagingFields extends StatefulWidget {
 
   /// More space around everything, as on the form for adding by hand.
   final bool roomy;
+
+  /// Asked each time the form is checked: false while a draft is saved, so
+  /// the parcel may still be left empty.
+  final bool Function() isRequired;
+
+  static bool _alwaysRequired() => true;
 
   @override
   State<PackagingFields> createState() => _PackagingFieldsState();
@@ -106,6 +114,7 @@ class _PackagingFieldsState extends State<PackagingFields> {
               value: cm == null ? null : cm / factor,
               decimals: 1,
               max: maxPackageSideCm / factor,
+              isRequired: widget.isRequired,
               onChanged: (value) =>
                   onChanged(value == null ? null : value * factor),
             ),
@@ -121,7 +130,6 @@ class _PackagingFieldsState extends State<PackagingFields> {
           _CardHeading(
             art: 'dimensions',
             title: l10n.packagingDimensions,
-            optional: true,
             body: l10n.packagingDimensionsBody,
             info: l10n.packagingDimensionsInfo,
             trailing: _UnitSwitch(
@@ -164,7 +172,6 @@ class _PackagingFieldsState extends State<PackagingFields> {
         _CardHeading(
           art: 'weight',
           title: l10n.packagingWeightTitle,
-          optional: true,
           body: l10n.packagingWeightBody,
         ),
         SizedBox(height: _space(8, 16)),
@@ -184,6 +191,7 @@ class _PackagingFieldsState extends State<PackagingFields> {
                   value: _weight,
                   decimals: 2,
                   max: maxPackageWeightKg,
+                  isRequired: widget.isRequired,
                   outlined: false,
                   textAlign: TextAlign.start,
                   onChanged: (value) {
@@ -406,7 +414,6 @@ class _CardHeading extends StatelessWidget {
     required this.art,
     required this.title,
     required this.body,
-    this.optional = false,
     this.info,
     this.trailing,
   });
@@ -414,9 +421,6 @@ class _CardHeading extends StatelessWidget {
   final String art;
   final String title;
   final String body;
-
-  /// Says so after the title.
-  final bool optional;
 
   /// Behind an "i" after the title.
   final String? info;
@@ -447,20 +451,7 @@ class _CardHeading extends StatelessWidget {
                   child: Semantics(
                     header: true,
                     child: Text.rich(
-                      TextSpan(
-                        text: title,
-                        children: [
-                          if (optional)
-                            TextSpan(
-                              text: ' ${l10n.packagingOptional}',
-                              style: const TextStyle(
-                                color: AiColors.text,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                        ],
-                      ),
+                      TextSpan(text: title),
                       style: aiHeadingStyle.copyWith(fontSize: 17, height: 1.2),
                     ),
                   ),
@@ -566,6 +557,7 @@ class _MeasureField extends StatefulWidget {
     required this.decimals,
     required this.max,
     required this.onChanged,
+    this.isRequired = PackagingFields._alwaysRequired,
     this.outlined = true,
     this.textAlign = TextAlign.center,
     this.padding = 8,
@@ -581,6 +573,9 @@ class _MeasureField extends StatefulWidget {
 
   /// Null when it isn't a size or weight.
   final ValueChanged<double?> onChanged;
+
+  /// Asked when the form is checked; see [PackagingFields.isRequired].
+  final bool Function() isRequired;
   final bool outlined;
   final TextAlign textAlign;
 
@@ -670,9 +665,12 @@ class _MeasureFieldState extends State<_MeasureField> {
       onChanged: (text) =>
           widget.onChanged(_value = _allowed(parseMeasure(text))),
       validator: (_) {
-        // Every size may be left out; what is typed must be right.
-        if (_value != null || _text.text.trim().isEmpty) return null;
         final l10n = AppLocalizations.of(context);
+        if (_text.text.trim().isEmpty) {
+          return widget.isRequired() ? l10n.packagingRequired : null;
+        }
+        // What is typed must be right.
+        if (_value != null) return null;
         return parseMeasure(_text.text) == null
             ? l10n.packagingInvalid
             : l10n.packagingTooLarge;

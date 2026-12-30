@@ -2467,7 +2467,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sellerListingsSubtitle =>
-      'Une annonce par pièce. Les brouillons restent privés jusqu’à leur publication.';
+      'Gérez vos pièces : statut, modification ou retrait de la vente.';
 
   @override
   String get sellerListingsFilterAll => 'Toutes';
@@ -2765,6 +2765,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get packagingTooLarge => 'Trop grand';
 
   @override
+  String get packagingRequired => 'Obligatoire pour mettre la pièce en vente';
+
+  @override
   String get packagingHandling => 'Manutention et emballage';
 
   @override
@@ -2803,7 +2806,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get packagingSaveLater => 'Enregistrer pour plus tard';
 
   @override
-  String get packagingContinue => 'Continuer';
+  String get packagingContinue => 'Continuer vers le prix';
 
   @override
   String get packagingSaved => 'Enregistrée en brouillon dans vos annonces';
@@ -3031,7 +3034,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listingStatusDraft => 'Brouillon';
 
   @override
-  String get listingStatusPublished => 'En vente';
+  String get listingStatusPublished => 'En ligne';
 
   @override
   String get listingStatusReserved => 'Réservée';
@@ -3052,9 +3055,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listingConditionRefurbished => 'Reconditionné';
 
   @override
-  String get listingEditTitle => 'Modifier l’annonce';
-
-  @override
   String get listingViewTitle => 'Annonce';
 
   @override
@@ -3066,14 +3066,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String listingTooShort(int min) {
     return 'Au moins $min caractères';
-  }
-
-  @override
-  String get listingPhotosSection => 'Photos';
-
-  @override
-  String listingPhotosHint(int max) {
-    return 'Jusqu’à $max. La première sert de couverture : des photos nettes et bien éclairées se vendent plus vite.';
   }
 
   @override
@@ -3111,9 +3103,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listingPhotoRemove => 'Retirer la photo';
 
   @override
-  String get listingDetailsSection => 'La pièce';
-
-  @override
   String get listingCategoryLabel => 'Catégorie';
 
   @override
@@ -3146,9 +3135,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get listingDescriptionHint =>
       'État, kilométrage, ce qui est inclus, défauts éventuels…';
-
-  @override
-  String get listingStorageLabel => 'Emplacement de stockage (facultatif)';
 
   @override
   String get listingStorageHint => 'ex. 1er étage - étagère gauche B2';
@@ -3230,11 +3216,81 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listingPublished => 'Votre pièce est en vente';
 
   @override
-  String get listingUnpublish => 'Retirer de la vente pour modifier';
+  String get publishedTitle => 'Annonce publiée !';
 
   @override
-  String get listingUnpublished =>
-      'Repassée en brouillon : vous pouvez la modifier';
+  String get publishedBody =>
+      'Votre pièce est maintenant en vente sur la marketplace Thriio.';
+
+  @override
+  String get publishedLiveBadge => 'En ligne';
+
+  @override
+  String get publishedLive =>
+      'Votre annonce est en ligne et visible par les acheteurs.';
+
+  @override
+  String get publishedView => 'Voir l’annonce';
+
+  @override
+  String get publishedAddAnother => 'Ajouter une autre pièce';
+
+  @override
+  String get publishedMyListings => 'Voir mes annonces';
+
+  @override
+  String get updatedTitle => 'Annonce mise à jour !';
+
+  @override
+  String get updatedBody =>
+      'Vos modifications sont enregistrées sur la marketplace Thriio.';
+
+  @override
+  String get updatedViewHint => 'Vérifiez vos modifications ou corrigez-les';
+
+  @override
+  String get previewSavedBody => 'Votre annonce, avec toutes ses informations.';
+
+  @override
+  String get editPartTitle => 'Modifier la pièce';
+
+  @override
+  String get editPartBodyAi =>
+      'Vérifiez et corrigez les informations trouvées par l’IA.';
+
+  @override
+  String get editPartBody =>
+      'Vérifiez et corrigez les informations de votre pièce.';
+
+  @override
+  String get editPartDetails => 'Informations de la pièce';
+
+  @override
+  String get editPartBrand => 'Fabricant / marque';
+
+  @override
+  String get editPartCategory => 'Catégorie';
+
+  @override
+  String get editPartUndo => 'Annuler';
+
+  @override
+  String get editPartSave => 'Enregistrer';
+
+  @override
+  String get editPartSaved =>
+      'Modifications enregistrées. Votre pièce est en vente.';
+
+  @override
+  String editPartOffSale(String reason) {
+    return 'Votre pièce n’est plus en vente pour l’instant : elle est gardée en brouillon. $reason';
+  }
+
+  @override
+  String get listingUnpublish => 'Retirer de la vente';
+
+  @override
+  String get listingUnpublished => 'Retirée de la vente et gardée en brouillon';
 
   @override
   String get listingArchive => 'Archiver';
@@ -3248,10 +3304,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listingArchived => 'Annonce archivée';
-
-  @override
-  String get listingBannerPublished =>
-      'En vente : les acheteurs peuvent la trouver et l’acheter. Pour la modifier, retirez-la d’abord de la vente.';
 
   @override
   String get listingBannerReserved =>
@@ -3345,7 +3397,72 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun modèle pour cette marque pour l’instant.';
 
   @override
-  String get sellerListingsTitle => 'Mes annonces';
+  String get sellerListingsTitle => 'Mon stock';
+
+  @override
+  String get inventorySearch => 'Nom, référence OEM ou marque…';
+
+  @override
+  String get inventoryClearSearch => 'Effacer la recherche';
+
+  @override
+  String get inventoryFilter => 'Trier et filtrer';
+
+  @override
+  String inventoryCount(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String inventoryOem(String number) {
+    return 'OEM : $number';
+  }
+
+  @override
+  String inventoryStock(int count) {
+    return 'Stock : $count';
+  }
+
+  @override
+  String inventorySoldOn(String date) {
+    return 'Vendue le $date';
+  }
+
+  @override
+  String get inventoryRemoveFilter => 'Retirer ce filtre';
+
+  @override
+  String get inventoryActions => 'Plus d’actions';
+
+  @override
+  String get inventoryAdd => 'Ajouter une annonce';
+
+  @override
+  String get inventoryNoMatch => 'Aucune pièce trouvée';
+
+  @override
+  String get inventoryShowAll => 'Voir toutes les pièces';
+
+  @override
+  String get inventorySort => 'Trier par';
+
+  @override
+  String get inventorySortNewest => 'Plus récentes';
+
+  @override
+  String get inventorySortPriceLow => 'Prix croissant';
+
+  @override
+  String get inventorySortPriceHigh => 'Prix décroissant';
+
+  @override
+  String get inventorySortStock => 'Stock le plus bas';
+
+  @override
+  String get inventoryAnyCondition => 'Tous';
+
+  @override
+  String get inventoryApply => 'Voir les pièces';
 
   @override
   String get sellerOrdersTitle => 'Commandes reçues';

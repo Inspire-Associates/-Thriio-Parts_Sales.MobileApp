@@ -37,6 +37,7 @@ import '../../features/seller/listings/presentation/ai_add_part_flow.dart';
 import '../../features/seller/listings/presentation/screens/add_part_screen.dart';
 import '../../features/seller/listings/presentation/screens/ai_packaging_screen.dart';
 import '../../features/seller/listings/presentation/screens/listing_preview_screen.dart';
+import '../../features/seller/listings/presentation/screens/listing_published_screen.dart';
 import '../../features/seller/listings/presentation/screens/ai_publish_screen.dart';
 import '../../features/seller/listings/presentation/screens/part_photo_review_screen.dart';
 import '../../features/seller/dashboard/presentation/screens/seller_dashboard_screen.dart';
@@ -223,7 +224,17 @@ GoRouter createAppRouter({required ValueListenable<AuthUser?> currentUser}) {
               GoRoute(
                 path: AppRoutes.sellerListings,
                 name: 'sellerListings',
-                builder: (context, state) => const SellerListingsScreen(),
+                builder: (context, state) => Consumer(
+                  builder: (context, ref, _) => SellerListingsScreen(
+                    topBar: AiTopBar(
+                      logo: const AppLogo(width: 114),
+                      cartCount: ref.watch(cartItemCountProvider),
+                      onNotifications: () =>
+                          context.push(AppRoutes.notifications),
+                      onCart: () => context.push(AppRoutes.cart),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -402,8 +413,62 @@ GoRouter createAppRouter({required ValueListenable<AuthUser?> currentUser}) {
       GoRoute(
         path: AppRoutes.sellerListingPattern,
         name: 'sellerListing',
-        builder: (context, state) =>
-            ListingEditorScreen(id: state.pathParameters['id']!),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => ListingEditorScreen(
+            id: state.pathParameters['id']!,
+            topBar: AiTopBar(
+              logo: const AppLogo(width: 114),
+              cartCount: ref.watch(cartItemCountProvider),
+              onNotifications: () => context.push(AppRoutes.notifications),
+              onCart: () => context.push(AppRoutes.cart),
+            ),
+            found: state.extra as AiIdentification?,
+          ),
+        ),
+      ),
+
+      GoRoute(
+        path: AppRoutes.sellerListingPublishedPattern,
+        name: 'sellerListingPublished',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          final found = state.extra as AiIdentification?;
+          return ListingPublishedScreen(
+            id: id,
+            logo: const AppLogo(width: 112),
+            found: found,
+            onView: () =>
+                context.push(AppRoutes.sellerListingView(id), extra: found),
+            onEdit: () =>
+                context.push(AppRoutes.sellerListing(id), extra: found),
+            onAddAnother: () => addAnotherPart(context),
+            onMyListings: () => context.go(AppRoutes.sellerListings),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.sellerListingViewPattern,
+        name: 'sellerListingView',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          final found = state.extra as AiIdentification?;
+          return Consumer(
+            builder: (context, ref, _) => SavedListingPreviewScreen(
+              id: id,
+              topBar: AiTopBar(
+                logo: const AppLogo(width: 114),
+                onBack: () => context.pop(),
+                cartCount: ref.watch(cartItemCountProvider),
+                onNotifications: () => context.push(AppRoutes.notifications),
+                onCart: () => context.push(AppRoutes.cart),
+              ),
+              found: found,
+              onEdit: () =>
+                  context.push(AppRoutes.sellerListing(id), extra: found),
+            ),
+          );
+        },
       ),
 
       _placeholderRoute(

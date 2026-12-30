@@ -9,17 +9,19 @@ import 'ai_results_widgets.dart';
 
 /// The fields of the screens where the seller corrects what the AI found.
 
+/// [good] is on green.
 InputDecoration aiFieldDecoration({
   String? hint,
   Widget? prefix,
   Widget? suffix,
+  bool good = false,
 }) {
   OutlineInputBorder border(Color color, [double width = 1.1]) =>
       OutlineInputBorder(
         borderRadius: BorderRadius.circular(9),
         borderSide: BorderSide(color: color, width: width),
       );
-  const line = Color(0xFFD5D0EE);
+  final line = good ? const Color(0xFFB4E8BB) : const Color(0xFFD5D0EE);
   const tight = BoxConstraints(minWidth: 34, minHeight: 24);
   return InputDecoration(
     hintText: hint,
@@ -35,7 +37,7 @@ InputDecoration aiFieldDecoration({
     suffixIcon: suffix,
     suffixIconConstraints: tight,
     filled: true,
-    fillColor: Colors.white,
+    fillColor: good ? const Color(0xFFEAFDEC) : Colors.white,
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
     errorMaxLines: 3,

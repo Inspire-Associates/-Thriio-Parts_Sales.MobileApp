@@ -4421,7 +4421,7 @@ abstract class AppLocalizations {
   /// No description provided for @sellerListingsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'One listing per part. Drafts stay private until you publish them.'**
+  /// **'Manage all your listed parts, check status, update or remove them.'**
   String get sellerListingsSubtitle;
 
   /// No description provided for @sellerListingsFilterAll.
@@ -4940,6 +4940,12 @@ abstract class AppLocalizations {
   /// **'Too large'**
   String get packagingTooLarge;
 
+  /// No description provided for @packagingRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required to sell this part'**
+  String get packagingRequired;
+
   /// No description provided for @packagingHandling.
   ///
   /// In en, this message translates to:
@@ -5015,7 +5021,7 @@ abstract class AppLocalizations {
   /// No description provided for @packagingContinue.
   ///
   /// In en, this message translates to:
-  /// **'Continue to Publish'**
+  /// **'Continue to Price'**
   String get packagingContinue;
 
   /// No description provided for @packagingSaved.
@@ -5399,7 +5405,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingStatusPublished.
   ///
   /// In en, this message translates to:
-  /// **'On sale'**
+  /// **'Live'**
   String get listingStatusPublished;
 
   /// No description provided for @listingStatusReserved.
@@ -5438,12 +5444,6 @@ abstract class AppLocalizations {
   /// **'Refurbished'**
   String get listingConditionRefurbished;
 
-  /// No description provided for @listingEditTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit listing'**
-  String get listingEditTitle;
-
   /// No description provided for @listingViewTitle.
   ///
   /// In en, this message translates to:
@@ -5467,18 +5467,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'At least {min} characters'**
   String listingTooShort(int min);
-
-  /// No description provided for @listingPhotosSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Photos'**
-  String get listingPhotosSection;
-
-  /// No description provided for @listingPhotosHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to {max}. The first one is the cover: clear, well-lit photos sell faster.'**
-  String listingPhotosHint(int max);
 
   /// No description provided for @listingPhotoCover.
   ///
@@ -5539,12 +5527,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove photo'**
   String get listingPhotoRemove;
-
-  /// No description provided for @listingDetailsSection.
-  ///
-  /// In en, this message translates to:
-  /// **'The part'**
-  String get listingDetailsSection;
 
   /// No description provided for @listingCategoryLabel.
   ///
@@ -5611,12 +5593,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Condition, mileage, what\'s included, any marks…'**
   String get listingDescriptionHint;
-
-  /// No description provided for @listingStorageLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Storage location (optional)'**
-  String get listingStorageLabel;
 
   /// No description provided for @listingStorageHint.
   ///
@@ -5762,16 +5738,142 @@ abstract class AppLocalizations {
   /// **'Your part is on sale'**
   String get listingPublished;
 
+  /// No description provided for @publishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing Published!'**
+  String get publishedTitle;
+
+  /// No description provided for @publishedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part has been successfully listed on Thriio Marketplace.'**
+  String get publishedBody;
+
+  /// No description provided for @publishedLiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get publishedLiveBadge;
+
+  /// No description provided for @publishedLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing is now live and visible to buyers.'**
+  String get publishedLive;
+
+  /// No description provided for @publishedView.
+  ///
+  /// In en, this message translates to:
+  /// **'View Listing'**
+  String get publishedView;
+
+  /// No description provided for @publishedAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Another Part'**
+  String get publishedAddAnother;
+
+  /// No description provided for @publishedMyListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to My Listings'**
+  String get publishedMyListings;
+
+  /// No description provided for @updatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing Updated!'**
+  String get updatedTitle;
+
+  /// No description provided for @updatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes have been saved on Thriio Marketplace.'**
+  String get updatedBody;
+
+  /// No description provided for @updatedViewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your changes, or edit them there'**
+  String get updatedViewHint;
+
+  /// No description provided for @previewSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part listing, with all its details.'**
+  String get previewSavedBody;
+
+  /// No description provided for @editPartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Part Information'**
+  String get editPartTitle;
+
+  /// No description provided for @editPartBodyAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and correct the AI-generated details of your part.'**
+  String get editPartBodyAi;
+
+  /// No description provided for @editPartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and correct the details of your part.'**
+  String get editPartBody;
+
+  /// No description provided for @editPartDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Part Details'**
+  String get editPartDetails;
+
+  /// No description provided for @editPartBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer / Brand'**
+  String get editPartBrand;
+
+  /// No description provided for @editPartCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Part category'**
+  String get editPartCategory;
+
+  /// No description provided for @editPartUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo Changes'**
+  String get editPartUndo;
+
+  /// No description provided for @editPartSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get editPartSave;
+
+  /// No description provided for @editPartSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved. Your part is on sale.'**
+  String get editPartSaved;
+
+  /// No description provided for @editPartOffSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part is off sale for now and kept as a draft. {reason}'**
+  String editPartOffSale(String reason);
+
   /// No description provided for @listingUnpublish.
   ///
   /// In en, this message translates to:
-  /// **'Take off sale to edit'**
+  /// **'Take off sale'**
   String get listingUnpublish;
 
   /// No description provided for @listingUnpublished.
   ///
   /// In en, this message translates to:
-  /// **'Back to a draft: you can change it now'**
+  /// **'Off sale: kept as a draft'**
   String get listingUnpublished;
 
   /// No description provided for @listingArchive.
@@ -5797,12 +5899,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listing archived'**
   String get listingArchived;
-
-  /// No description provided for @listingBannerPublished.
-  ///
-  /// In en, this message translates to:
-  /// **'On sale: buyers can find and buy it. To change it, take it off sale first.'**
-  String get listingBannerPublished;
 
   /// No description provided for @listingBannerReserved.
   ///
@@ -5945,8 +6041,122 @@ abstract class AppLocalizations {
   /// No description provided for @sellerListingsTitle.
   ///
   /// In en, this message translates to:
-  /// **'My listings'**
+  /// **'My Inventory'**
   String get sellerListingsTitle;
+
+  /// No description provided for @inventorySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by part name, OEM or brand…'**
+  String get inventorySearch;
+
+  /// No description provided for @inventoryClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get inventoryClearSearch;
+
+  /// No description provided for @inventoryFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort and filter'**
+  String get inventoryFilter;
+
+  /// No description provided for @inventoryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({count})'**
+  String inventoryCount(String label, int count);
+
+  /// No description provided for @inventoryOem.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM: {number}'**
+  String inventoryOem(String number);
+
+  /// No description provided for @inventoryStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock: {count}'**
+  String inventoryStock(int count);
+
+  /// No description provided for @inventorySoldOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold on: {date}'**
+  String inventorySoldOn(String date);
+
+  /// No description provided for @inventoryRemoveFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this filter'**
+  String get inventoryRemoveFilter;
+
+  /// No description provided for @inventoryActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get inventoryActions;
+
+  /// No description provided for @inventoryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Listing'**
+  String get inventoryAdd;
+
+  /// No description provided for @inventoryNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No parts found'**
+  String get inventoryNoMatch;
+
+  /// No description provided for @inventoryShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all parts'**
+  String get inventoryShowAll;
+
+  /// No description provided for @inventorySort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get inventorySort;
+
+  /// No description provided for @inventorySortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get inventorySortNewest;
+
+  /// No description provided for @inventorySortPriceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price'**
+  String get inventorySortPriceLow;
+
+  /// No description provided for @inventorySortPriceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest price'**
+  String get inventorySortPriceHigh;
+
+  /// No description provided for @inventorySortStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest stock'**
+  String get inventorySortStock;
+
+  /// No description provided for @inventoryAnyCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get inventoryAnyCondition;
+
+  /// No description provided for @inventoryApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Show parts'**
+  String get inventoryApply;
 
   /// No description provided for @sellerOrdersTitle.
   ///

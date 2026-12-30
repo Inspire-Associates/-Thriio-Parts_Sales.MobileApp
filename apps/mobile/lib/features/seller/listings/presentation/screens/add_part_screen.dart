@@ -134,8 +134,10 @@ class _AddPartScreenState extends State<AddPartScreen> {
                       if (_manualOpened)
                         NewListingScreen(
                           key: _keys[1],
-                          onListed: (id) =>
-                              context.pop<AddPartEnd>((listingId: id)),
+                          onListed: (id) => context.pop<AddPartEnd>((
+                            listingId: id,
+                            found: null,
+                          )),
                         )
                       else
                         const SizedBox.shrink(),

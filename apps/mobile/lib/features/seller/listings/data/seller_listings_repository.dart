@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../common/auth/data/repositories/http_auth_repository.dart';
 import '../../../common/auth/domain/repositories/auth_repository.dart';
+import '../../ai_scan/domain/part_packaging.dart';
 import '../domain/seller_listing.dart';
 
 /// A photo to check or send: its bytes and the name it is sent under.
@@ -200,8 +201,8 @@ class FakeSellerListingsRepository implements SellerListingsRepository {
   final bool verified;
   var _nextId = 1;
 
-  static List<SellerListing> sampleListings() => const [
-    SellerListing(
+  static List<SellerListing> sampleListings() => [
+    const SellerListing(
       id: 'sample-oil-filter',
       title: 'Filtre à huile Toyota Corolla',
       status: ListingStatus.published,
@@ -226,11 +227,11 @@ class FakeSellerListingsRepository implements SellerListingsRepository {
       photos: [
         ListingPhoto(
           id: 'photo-oil-filter',
-          asset: 'assets/images/search_parts/oil_filter.png',
+          asset: 'assets/images/my_inventory/oil_filter.png',
         ),
       ],
     ),
-    SellerListing(
+    const SellerListing(
       id: 'sample-alternator',
       title: 'Alternateur Peugeot 208',
       status: ListingStatus.draft,
@@ -256,6 +257,46 @@ class FakeSellerListingsRepository implements SellerListingsRepository {
           asset: 'assets/images/search_results/alternator_assembly.png',
         ),
       ],
+      packaging: PartPackaging(
+        lengthCm: 56,
+        widthCm: 28,
+        heightCm: 25,
+        weightKg: 4.8,
+        options: {PackingOption.standard},
+      ),
+    ),
+    const SellerListing(
+      id: 'sample-side-mirror',
+      title: 'Rétroviseur droit Suzuki Swift',
+      status: ListingStatus.draft,
+      priceCents: 12500,
+      condition: ListingCondition.used,
+      brand: 'Suzuki',
+      oemNumber: '84701M55R00',
+      photos: [
+        ListingPhoto(
+          id: 'photo-side-mirror',
+          asset: 'assets/images/my_inventory/side_mirror.png',
+        ),
+      ],
+    ),
+    const SellerListing(
+      id: 'sample-air-filter',
+      title: 'Filtre à air Honda Vezel',
+      status: ListingStatus.published,
+      description: 'Filtre à air neuf, dans son emballage d’origine.',
+      categoryId: 'cat-air-filters',
+      priceCents: 3250,
+      condition: ListingCondition.brandNew,
+      brand: 'Honda',
+      oemNumber: '17220-5AA-A00',
+      quantity: 8,
+      photos: [
+        ListingPhoto(
+          id: 'photo-air-filter',
+          asset: 'assets/images/my_inventory/air_filter.png',
+        ),
+      ],
     ),
     SellerListing(
       id: 'sample-headlight',
@@ -265,7 +306,10 @@ class FakeSellerListingsRepository implements SellerListingsRepository {
       categoryId: 'cat-headlights',
       priceCents: 8500,
       condition: ListingCondition.used,
-      fitments: [
+      brand: 'Valeo',
+      oemNumber: '260605729R',
+      updatedAt: DateTime(2026, 11, 28),
+      fitments: const [
         ListingFitment(
           modelId: 'model-clio',
           makeId: 'make-renault',
@@ -275,10 +319,27 @@ class FakeSellerListingsRepository implements SellerListingsRepository {
           yearTo: 2019,
         ),
       ],
-      photos: [
+      photos: const [
         ListingPhoto(
           id: 'photo-headlight',
-          asset: 'assets/images/search_parts/headlight.png',
+          asset: 'assets/images/my_inventory/headlight.png',
+        ),
+      ],
+    ),
+    SellerListing(
+      id: 'sample-spark-plug',
+      title: 'Bougies d’allumage (lot de 4)',
+      status: ListingStatus.sold,
+      description: 'Quatre bougies neuves, dans leur boîte.',
+      priceCents: 8600,
+      condition: ListingCondition.brandNew,
+      brand: 'Toyota',
+      oemNumber: '90919-01247',
+      updatedAt: DateTime(2026, 11, 28),
+      photos: const [
+        ListingPhoto(
+          id: 'photo-spark-plug',
+          asset: 'assets/images/my_inventory/spark_plug.png',
         ),
       ],
     ),
